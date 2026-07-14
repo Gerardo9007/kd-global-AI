@@ -1,0 +1,100 @@
+{
+  "dbStatus": {
+    "totalSize": "12.4 GB",
+    "usedSize": "8.7 GB",
+    "usagePercent": 70,
+    "totalRecords": 284752,
+    "lastBackup": "2026-05-28 03:00",
+    "backupStatus": "success",
+    "syncStatus": "error",
+    "syncErrorCount": 2
+  },
+  "tables": [
+    { "name": "production_orders", "label": "생산지시", "records": 48210, "lastUpdated": "2026-05-28 09:25", "status": "normal" },
+    { "name": "quality_results", "label": "품질검사결과", "records": 36840, "lastUpdated": "2026-05-28 09:20", "status": "normal" },
+    { "name": "inventory_transactions", "label": "재고이동", "records": 72340, "lastUpdated": "2026-05-28 09:10", "status": "normal" },
+    { "name": "shipment_records", "label": "출하기록", "records": 18430, "lastUpdated": "2026-05-28 08:55", "status": "normal" },
+    { "name": "lot_tracking", "label": "LOT추적", "records": 24180, "lastUpdated": "2026-05-28 09:20", "status": "warning" },
+    { "name": "equipment_sensors", "label": "설비센서(MongoDB)", "records": 1840200, "lastUpdated": "2026-05-28 09:26", "status": "normal" },
+    { "name": "digital_thread", "label": "Digital Thread", "records": 12040, "lastUpdated": "2026-05-28 09:15", "status": "error" },
+    { "name": "master_items", "label": "품목마스터", "records": 342, "lastUpdated": "2026-05-27 17:30", "status": "normal" },
+    { "name": "master_equipment", "label": "설비마스터", "records": 28, "lastUpdated": "2026-05-20 11:00", "status": "normal" }
+  ],
+  "erp": {
+    "provider": "이카운트 ERP",
+    "apiUrl": "https://api.ecounterp.com/ECOUNT/V2",
+    "connectionStatus": "error",
+    "lastSyncSuccess": "2026-05-28 09:25:03",
+    "lastSyncAttempt": "2026-05-28 09:55:01",
+    "nextScheduledSync": "2026-05-28 10:25:00",
+    "syncInterval": "30분",
+    "errorMessage": "Connection timeout after 30s — 이카운트 API 서버 응답 없음",
+    "syncTargets": [
+      { "table": "수주/견적", "erpEndpoint": "/SO", "records": 1840, "lastSync": "2026-05-28 09:25", "status": "success" },
+      { "table": "입고/발주", "erpEndpoint": "/PO", "records": 5210, "lastSync": "2026-05-28 09:25", "status": "success" },
+      { "table": "출하/납품", "erpEndpoint": "/SH", "records": 2340, "lastSync": "2026-05-28 09:25", "status": "success" },
+      { "table": "품목마스터", "erpEndpoint": "/ITEM", "records": 342, "lastSync": "2026-05-28 09:24", "status": "success" },
+      { "table": "거래처마스터", "erpEndpoint": "/BP", "records": 128, "lastSync": "2026-05-28 09:24", "status": "success" },
+      { "table": "재고현황", "erpEndpoint": "/STOCK", "records": 0, "lastSync": "2026-05-28 09:55", "status": "error" },
+      { "table": "회계전표", "erpEndpoint": "/ACC", "records": 0, "lastSync": "2026-05-28 09:55", "status": "error" }
+    ],
+    "errorLog": [
+      { "timestamp": "2026-05-28 09:55:01", "code": "ERR_TIMEOUT", "message": "API 응답 초과 (30s) — /STOCK 조회 실패", "severity": "error" },
+      { "timestamp": "2026-05-28 09:55:01", "code": "ERR_TIMEOUT", "message": "API 응답 초과 (30s) — /ACC 조회 실패", "severity": "error" },
+      { "timestamp": "2026-05-28 09:25:03", "code": "SYNC_OK", "message": "전체 동기화 완료 (5개 테이블, 9,860건)", "severity": "info" },
+      { "timestamp": "2026-05-27 16:30:00", "code": "ERR_AUTH", "message": "API 인증 만료 — 토큰 자동 갱신", "severity": "warning" }
+    ]
+  },
+  "digitalThread": {
+    "stages": [
+      { "name": "도면", "lotCount": 1204, "linkRate": 99.5, "status": "normal" },
+      { "name": "BOM", "lotCount": 1198, "linkRate": 99.3, "status": "normal" },
+      { "name": "생산", "lotCount": 1180, "linkRate": 97.5, "status": "normal" },
+      { "name": "품질", "lotCount": 1150, "linkRate": 96.9, "status": "warning" },
+      { "name": "출하", "lotCount": 1142, "linkRate": 95.7, "status": "error" }
+    ],
+    "integrityIssues": [
+      { "lot": "L-24-881", "brokenStep": "BOM→생산", "reason": "생산실적 미연계", "checkedAt": "2026-05-28 09:20", "severity": "error" },
+      { "lot": "L-24-877", "brokenStep": "품질→출하", "reason": "검사결과 누락", "checkedAt": "2026-05-28 09:20", "severity": "error" },
+      { "lot": "L-24-865", "brokenStep": "품질→출하", "reason": "검사결과 경고(미결)", "checkedAt": "2026-05-28 09:18", "severity": "warning" }
+    ]
+  },
+  "backups": [
+    { "id": "BK-20260528", "type": "자동(전체)", "startedAt": "2026-05-28 03:00:00", "completedAt": "2026-05-28 03:42:15", "size": "8.7 GB", "status": "success", "location": "s3://kdgt-backup/2026/05/28/" },
+    { "id": "BK-20260527", "type": "자동(전체)", "startedAt": "2026-05-27 03:00:00", "completedAt": "2026-05-27 03:40:08", "size": "8.5 GB", "status": "success", "location": "s3://kdgt-backup/2026/05/27/" },
+    { "id": "BK-20260526", "type": "자동(전체)", "startedAt": "2026-05-26 03:00:00", "completedAt": "2026-05-26 03:38:55", "size": "8.4 GB", "status": "success", "location": "s3://kdgt-backup/2026/05/26/" },
+    { "id": "BK-M-20260525", "type": "수동", "startedAt": "2026-05-25 14:10:00", "completedAt": "2026-05-25 14:48:30", "size": "8.3 GB", "status": "success", "location": "s3://kdgt-backup/manual/20260525/", "requestedBy": "시스템관리자" }
+  ],
+  "dataQuality": {
+    "summary": {
+      "missingValues": 142,
+      "duplicates": 8,
+      "formatErrors": 23,
+      "orphanRecords": 15,
+      "lastChecked": "2026-05-28 06:00"
+    },
+    "issues": [
+      { "table": "lot_tracking", "column": "quality_result_id", "issueType": "누락값", "count": 54, "severity": "error", "description": "품질검사 결과 미연결 LOT" },
+      { "table": "production_orders", "column": "completed_at", "issueType": "누락값", "count": 38, "severity": "warning", "description": "완료일 미입력 — 진행 중 가능성" },
+      { "table": "inventory_transactions", "column": "lot_no", "issueType": "누락값", "count": 28, "severity": "warning", "description": "LOT 번호 미기재 입고건" },
+      { "table": "master_items", "column": "safety_stock", "issueType": "누락값", "count": 22, "severity": "warning", "description": "안전재고 미설정 품목" },
+      { "table": "shipment_records", "column": "tracking_no", "issueType": "누락값", "count": 12, "severity": "info", "description": "운송장번호 미기재" },
+      { "table": "quality_results", "column": "inspector_id", "issueType": "중복", "count": 8, "severity": "warning", "description": "동일 LOT 중복 검사결과" },
+      { "table": "master_items", "column": "item_code", "issueType": "형식오류", "count": 23, "severity": "error", "description": "코드 체계 불일치 (구형 코드)" }
+    ]
+  },
+  "mlDatasets": [
+    {
+      "id": "DS-001", "name": "견적 원가 예측용", "version": "v3",
+      "model": "XGBoost", "rows": 24180,
+      "accuracy": 92, "integrity": 89, "linkage": 88,
+      "status": "approved", "updatedAt": "2026-02-18"
+    },
+    {
+      "id": "DS-002", "name": "도면 객체인식용", "version": "v1",
+      "model": "YOLOv8", "rows": 8400,
+      "accuracy": 81, "integrity": 90, "linkage": 73,
+      "status": "needs_review", "updatedAt": "2026-02-15"
+    }
+  ]
+}

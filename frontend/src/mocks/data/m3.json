@@ -1,0 +1,259 @@
+{
+  "drawings": [
+    {
+      "id": "drw-001",
+      "drawing_no": "DWG-2026-001",
+      "filename": "reactor_body_v3.dwg",
+      "file_size": 2457600,
+      "mime_type": "image/vnd.dwg",
+      "status": "analyzed",
+      "customer_id": "cust-001",
+      "file_hash": "a1b2c3d4e5f6",
+      "created_at": "2026-06-01T09:00:00Z",
+      "updated_at": "2026-06-01T09:45:00Z"
+    },
+    {
+      "id": "drw-002",
+      "drawing_no": "DWG-2026-002",
+      "filename": "agitator_shaft.pdf",
+      "file_size": 1048576,
+      "mime_type": "application/pdf",
+      "status": "analyzed",
+      "customer_id": "cust-002",
+      "file_hash": "b2c3d4e5f6a1",
+      "created_at": "2026-06-02T10:00:00Z",
+      "updated_at": "2026-06-02T10:30:00Z"
+    },
+    {
+      "id": "drw-003",
+      "drawing_no": "DWG-2026-003",
+      "filename": "dryer_frame_assy.dwg",
+      "file_size": 3145728,
+      "mime_type": "image/vnd.dwg",
+      "status": "analyzing",
+      "customer_id": "cust-003",
+      "file_hash": null,
+      "created_at": "2026-06-07T08:00:00Z",
+      "updated_at": "2026-06-07T08:05:00Z"
+    },
+    {
+      "id": "drw-004",
+      "drawing_no": null,
+      "filename": "bracket_v1.pdf",
+      "file_size": 524288,
+      "mime_type": "application/pdf",
+      "status": "uploaded",
+      "customer_id": "cust-001",
+      "file_hash": null,
+      "created_at": "2026-06-07T14:00:00Z",
+      "updated_at": "2026-06-07T14:00:00Z"
+    }
+  ],
+  "analysisJobs": [
+    {
+      "id": "job-001",
+      "drawing_id": "drw-001",
+      "status": "completed",
+      "overall_progress": 100,
+      "started_at": "2026-06-01T09:05:00Z",
+      "completed_at": "2026-06-01T09:45:00Z",
+      "error_message": null
+    },
+    {
+      "id": "job-002",
+      "drawing_id": "drw-002",
+      "status": "completed",
+      "overall_progress": 100,
+      "started_at": "2026-06-02T10:05:00Z",
+      "completed_at": "2026-06-02T10:28:00Z",
+      "error_message": null
+    },
+    {
+      "id": "job-003",
+      "drawing_id": "drw-003",
+      "status": "running",
+      "overall_progress": 62,
+      "started_at": "2026-06-07T08:05:00Z",
+      "completed_at": null,
+      "error_message": null
+    }
+  ],
+  "analysisResults": [
+    {
+      "id": "ar-001",
+      "drawing_id": "drw-001",
+      "job_id": "job-001",
+      "features": {
+        "holes": 24,
+        "total_length_mm": 3240,
+        "material_thickness_mm": 12,
+        "weld_length_mm": 860,
+        "surface_area_mm2": 980000,
+        "shape": "cylinder",
+        "detected_objects": ["flange", "nozzle", "manhole", "support_leg"]
+      },
+      "ml_score": 94.7,
+      "estimated_cost": 7820000,
+      "confidence": 92.3,
+      "created_at": "2026-06-01T09:45:00Z"
+    },
+    {
+      "id": "ar-002",
+      "drawing_id": "drw-002",
+      "job_id": "job-002",
+      "features": {
+        "holes": 8,
+        "total_length_mm": 1200,
+        "material_thickness_mm": 30,
+        "weld_length_mm": 320,
+        "surface_area_mm2": 180000,
+        "shape": "shaft",
+        "detected_objects": ["keyway", "bearing_seat", "impeller_mount"]
+      },
+      "ml_score": 88.2,
+      "estimated_cost": 3250000,
+      "confidence": 85.6,
+      "created_at": "2026-06-02T10:28:00Z"
+    }
+  ],
+  "quotations": [
+    {
+      "id": "quot-001",
+      "quote_no": "QUO-202606-0001",
+      "drawing_id": "drw-001",
+      "customer_name": "한국화학(주)",
+      "quantity": 2,
+      "status": "approved",
+      "profit_rate": 18.0,
+      "subtotal": 15640000,
+      "total": 18455200,
+      "accuracy": 94.7,
+      "accuracy_status": "high",
+      "bom_status": "generated",
+      "bom_version": 2,
+      "notes": "SUS304 소재 적용, 납기 8주",
+      "delivery_date": "2026-08-01",
+      "submitted_at": "2026-06-02T10:00:00Z",
+      "approved_at": "2026-06-03T14:00:00Z",
+      "reject_reason": null,
+      "created_at": "2026-06-01T10:00:00Z",
+      "updated_at": "2026-06-03T14:00:00Z"
+    },
+    {
+      "id": "quot-002",
+      "quote_no": "QUO-202606-0002",
+      "drawing_id": "drw-002",
+      "customer_name": "대성엔지니어링",
+      "quantity": 1,
+      "status": "submitted",
+      "profit_rate": 20.0,
+      "subtotal": 3250000,
+      "total": 3900000,
+      "accuracy": 88.2,
+      "accuracy_status": "medium",
+      "bom_status": "generated",
+      "bom_version": 1,
+      "notes": "S45C 열처리 포함",
+      "delivery_date": "2026-07-15",
+      "submitted_at": "2026-06-04T09:00:00Z",
+      "approved_at": null,
+      "reject_reason": null,
+      "created_at": "2026-06-03T11:00:00Z",
+      "updated_at": "2026-06-04T09:00:00Z"
+    },
+    {
+      "id": "quot-003",
+      "quote_no": "QUO-202606-0003",
+      "drawing_id": null,
+      "customer_name": "삼성바이오로직스",
+      "quantity": 3,
+      "status": "draft",
+      "profit_rate": 18.0,
+      "subtotal": 0,
+      "total": 0,
+      "accuracy": null,
+      "accuracy_status": null,
+      "bom_status": "not_generated",
+      "bom_version": 0,
+      "notes": null,
+      "delivery_date": null,
+      "submitted_at": null,
+      "approved_at": null,
+      "reject_reason": null,
+      "created_at": "2026-06-06T15:00:00Z",
+      "updated_at": "2026-06-06T15:00:00Z"
+    },
+    {
+      "id": "quot-004",
+      "quote_no": "QUO-202606-0004",
+      "drawing_id": "drw-002",
+      "customer_name": "LG화학",
+      "quantity": 5,
+      "status": "rejected",
+      "profit_rate": 15.0,
+      "subtotal": 16250000,
+      "total": 18687500,
+      "accuracy": 88.2,
+      "accuracy_status": "medium",
+      "bom_status": "generated",
+      "bom_version": 1,
+      "notes": "마진율 재검토 필요",
+      "delivery_date": "2026-09-01",
+      "submitted_at": "2026-06-05T10:00:00Z",
+      "approved_at": null,
+      "reject_reason": "마진율이 최소 기준(17%) 미달입니다. 원가 재검토 후 재제출 바랍니다.",
+      "created_at": "2026-06-05T09:00:00Z",
+      "updated_at": "2026-06-05T16:00:00Z"
+    }
+  ],
+  "costLines": {
+    "quot-001": [
+      { "id": "cl-001-1", "process": "재료비",   "label_ko": "SUS304 플레이트",  "quantity": 2, "unit_price": 1850000, "amount": 3700000, "is_ai_generated": true,  "seq": 1 },
+      { "id": "cl-001-2", "process": "가공비",   "label_ko": "CNC 가공",          "quantity": 2, "unit_price": 980000,  "amount": 1960000, "is_ai_generated": true,  "seq": 2 },
+      { "id": "cl-001-3", "process": "용접비",   "label_ko": "TIG 용접",          "quantity": 2, "unit_price": 650000,  "amount": 1300000, "is_ai_generated": true,  "seq": 3 },
+      { "id": "cl-001-4", "process": "표면처리", "label_ko": "전해연마",           "quantity": 2, "unit_price": 420000,  "amount": 840000,  "is_ai_generated": false, "seq": 4 },
+      { "id": "cl-001-5", "process": "검사비",   "label_ko": "비파괴검사(UT)",    "quantity": 2, "unit_price": 290000,  "amount": 580000,  "is_ai_generated": true,  "seq": 5 },
+      { "id": "cl-001-6", "process": "기타",     "label_ko": "운반·포장",          "quantity": 2, "unit_price": 180000,  "amount": 360000,  "is_ai_generated": true,  "seq": 6 }
+    ],
+    "quot-002": [
+      { "id": "cl-002-1", "process": "재료비",   "label_ko": "S45C 환봉",         "quantity": 1, "unit_price": 850000,  "amount": 850000,  "is_ai_generated": true,  "seq": 1 },
+      { "id": "cl-002-2", "process": "가공비",   "label_ko": "선반 가공",          "quantity": 1, "unit_price": 1200000, "amount": 1200000, "is_ai_generated": true,  "seq": 2 },
+      { "id": "cl-002-3", "process": "열처리",   "label_ko": "고주파 열처리",      "quantity": 1, "unit_price": 650000,  "amount": 650000,  "is_ai_generated": true,  "seq": 3 },
+      { "id": "cl-002-4", "process": "검사비",   "label_ko": "치수 검사",          "quantity": 1, "unit_price": 120000,  "amount": 120000,  "is_ai_generated": true,  "seq": 4 },
+      { "id": "cl-002-5", "process": "기타",     "label_ko": "운반",               "quantity": 1, "unit_price": 80000,   "amount": 80000,   "is_ai_generated": true,  "seq": 5 }
+    ]
+  },
+  "bomItems": {
+    "quot-001": [
+      { "id": "bom-001-1", "quotation_id": "quot-001", "part_no": "P-001-001", "part_name": "동체 쉘",          "material": "SUS304 12T", "process": "롤링",    "quantity": 2, "unit": "ea", "unit_price": 2800000, "amount": 5600000, "is_ai_generated": true,  "seq": 1 },
+      { "id": "bom-001-2", "quotation_id": "quot-001", "part_no": "P-001-002", "part_name": "상부 경판",         "material": "SUS304 10T", "process": "프레스",  "quantity": 2, "unit": "ea", "unit_price": 950000,  "amount": 1900000, "is_ai_generated": true,  "seq": 2 },
+      { "id": "bom-001-3", "quotation_id": "quot-001", "part_no": "P-001-003", "part_name": "하부 경판",         "material": "SUS304 10T", "process": "프레스",  "quantity": 2, "unit": "ea", "unit_price": 950000,  "amount": 1900000, "is_ai_generated": true,  "seq": 3 },
+      { "id": "bom-001-4", "quotation_id": "quot-001", "part_no": "P-001-004", "part_name": "노즐 플랜지 DN50", "material": "SUS304",     "process": "기계가공", "quantity": 6, "unit": "ea", "unit_price": 180000,  "amount": 1080000, "is_ai_generated": true,  "seq": 4 },
+      { "id": "bom-001-5", "quotation_id": "quot-001", "part_no": "P-001-005", "part_name": "지지 레그",         "material": "SS400",      "process": "용접",    "quantity": 8, "unit": "ea", "unit_price": 95000,   "amount": 760000,  "is_ai_generated": false, "seq": 5 }
+    ],
+    "quot-002": [
+      { "id": "bom-002-1", "quotation_id": "quot-002", "part_no": "P-002-001", "part_name": "메인 샤프트",      "material": "S45C Ø80",   "process": "선반",    "quantity": 1, "unit": "ea", "unit_price": 1500000, "amount": 1500000, "is_ai_generated": true,  "seq": 1 },
+      { "id": "bom-002-2", "quotation_id": "quot-002", "part_no": "P-002-002", "part_name": "임펠러 허브",      "material": "SUS316",     "process": "CNC",     "quantity": 1, "unit": "ea", "unit_price": 850000,  "amount": 850000,  "is_ai_generated": true,  "seq": 2 },
+      { "id": "bom-002-3", "quotation_id": "quot-002", "part_no": "P-002-003", "part_name": "베어링 시트",      "material": "S45C",       "process": "연삭",    "quantity": 2, "unit": "ea", "unit_price": 220000,  "amount": 440000,  "is_ai_generated": true,  "seq": 3 }
+    ]
+  },
+  "approvalHistory": {
+    "quot-001": [
+      { "id": "ah-001-1", "quotation_id": "quot-001", "action": "submit",  "actor_id": "user-002", "comment": "견적 검토 요청드립니다.", "occurred_at": "2026-06-02T10:00:00Z" },
+      { "id": "ah-001-2", "quotation_id": "quot-001", "action": "approve", "actor_id": "user-001", "comment": "마진율 적정. 승인합니다.", "occurred_at": "2026-06-03T14:00:00Z" }
+    ],
+    "quot-002": [
+      { "id": "ah-002-1", "quotation_id": "quot-002", "action": "submit",  "actor_id": "user-002", "comment": "긴급 건입니다. 빠른 승인 부탁드립니다.", "occurred_at": "2026-06-04T09:00:00Z" }
+    ],
+    "quot-004": [
+      { "id": "ah-004-1", "quotation_id": "quot-004", "action": "submit",  "actor_id": "user-002", "comment": null, "occurred_at": "2026-06-05T10:00:00Z" },
+      { "id": "ah-004-2", "quotation_id": "quot-004", "action": "reject",  "actor_id": "user-001", "comment": "마진율이 최소 기준(17%) 미달입니다. 원가 재검토 후 재제출 바랍니다.", "occurred_at": "2026-06-05T16:00:00Z" }
+    ]
+  },
+  "summary": {
+    "totalQuotes": { "value": 4, "unit": "건" },
+    "pendingApproval": { "value": 1, "unit": "건" },
+    "approvedThisMonth": { "value": 1, "unit": "건" },
+    "avgAccuracy": { "value": 91.5, "unit": "%" }
+  }
+}

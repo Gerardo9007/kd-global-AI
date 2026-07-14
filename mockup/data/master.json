@@ -1,0 +1,53 @@
+{
+  "items": [
+    { "code": "MAT-001", "name": "SUS304 판재 6t", "type": "원자재", "unit": "EA", "spec": "2000×1000×6t", "safetyStock": 50, "status": "normal" },
+    { "code": "MAT-002", "name": "SS400 환봉 Ø50", "type": "원자재", "unit": "M", "spec": "Ø50mm 6M", "safetyStock": 20, "status": "normal" },
+    { "code": "MAT-003", "name": "용접봉 Ø3.2", "type": "소모품", "unit": "KG", "spec": "Ø3.2mm", "safetyStock": 100, "status": "warning" },
+    { "code": "MAT-004", "name": "SUS316L 판재 8t", "type": "원자재", "unit": "EA", "spec": "2000×1000×8t", "safetyStock": 30, "status": "normal" },
+    { "code": "MAT-005", "name": "탄소강 플레이트 10t", "type": "원자재", "unit": "EA", "spec": "2400×1200×10t", "safetyStock": 20, "status": "normal" },
+    { "code": "PRD-001", "name": "반응기 본체 ASSY", "type": "완제품", "unit": "EA", "spec": "V=1000L", "safetyStock": 1, "status": "normal" },
+    { "code": "PRD-002", "name": "교반기 임펠러", "type": "반제품", "unit": "EA", "spec": "Ø300", "safetyStock": 3, "status": "normal" },
+    { "code": "PRD-003", "name": "건조기 드럼 ASSY", "type": "완제품", "unit": "EA", "spec": "V=500L", "safetyStock": 1, "status": "warning" },
+    { "code": "PRD-004", "name": "노즐 플랜지 DN100", "type": "반제품", "unit": "EA", "spec": "DN100 PN16", "safetyStock": 10, "status": "normal" },
+    { "code": "CON-001", "name": "절삭유", "type": "소모품", "unit": "L", "spec": "WS-220", "safetyStock": 200, "status": "normal" }
+  ],
+  "equipment": [
+    { "code": "LASER-01", "name": "레이저커팅기1", "type": "절단", "line": "1라인", "maker": "TRUMPF", "installedAt": "2022-03-15", "iotConnected": true, "status": "normal" },
+    { "code": "LASER-02", "name": "레이저커팅기2", "type": "절단", "line": "1라인", "maker": "TRUMPF", "installedAt": "2023-06-20", "iotConnected": true, "status": "normal" },
+    { "code": "WELD-01", "name": "용접로봇1", "type": "용접", "line": "2라인", "maker": "HYUNDAI", "installedAt": "2021-07-20", "iotConnected": true, "status": "normal" },
+    { "code": "WELD-02", "name": "용접로봇2", "type": "용접", "line": "2라인", "maker": "HYUNDAI", "installedAt": "2022-11-01", "iotConnected": true, "status": "warning" },
+    { "code": "CNC-01", "name": "CNC밀링1", "type": "가공", "line": "3라인", "maker": "DMG MORI", "installedAt": "2023-01-10", "iotConnected": false, "status": "normal" },
+    { "code": "PRESS-01", "name": "유압프레스1", "type": "성형", "line": "4라인", "maker": "DOOSAN", "installedAt": "2020-05-18", "iotConnected": true, "status": "normal" },
+    { "code": "DRILL-01", "name": "자동드릴링1", "type": "가공", "line": "3라인", "maker": "FANUC", "installedAt": "2023-08-25", "iotConnected": true, "status": "normal" }
+  ],
+  "processes": [
+    { "code": "CT-001", "name": "레이저절단", "stdTime": 45, "equipment": "LASER-01", "defectTypes": "치수오차, 버(burr)", "status": "active" },
+    { "code": "WD-001", "name": "본용접", "stdTime": 120, "equipment": "WELD-01", "defectTypes": "기공, 크랙, 언더컷", "status": "active" },
+    { "code": "WD-002", "name": "가용접", "stdTime": 30, "equipment": "WELD-01", "defectTypes": "크랙, 변형", "status": "active" },
+    { "code": "MC-001", "name": "CNC가공", "stdTime": 90, "equipment": "CNC-01", "defectTypes": "치수오차, 표면조도", "status": "active" },
+    { "code": "AS-001", "name": "조립", "stdTime": 60, "equipment": "-", "defectTypes": "체결불량, 누락", "status": "active" },
+    { "code": "IN-001", "name": "수압시험", "stdTime": 180, "equipment": "-", "defectTypes": "누설, 압력강하", "status": "active" }
+  ],
+  "codes": {
+    "groups": ["품목유형", "공정유형", "설비유형", "단위", "검사결과"],
+    "품목유형": [
+      { "code": "MAT", "name": "원자재", "sortOrder": 1, "active": true },
+      { "code": "WIP", "name": "반제품", "sortOrder": 2, "active": true },
+      { "code": "FIN", "name": "완제품", "sortOrder": 3, "active": true },
+      { "code": "CON", "name": "소모품", "sortOrder": 4, "active": true }
+    ],
+    "공정유형": [
+      { "code": "CT", "name": "절단", "sortOrder": 1, "active": true },
+      { "code": "WD", "name": "용접", "sortOrder": 2, "active": true },
+      { "code": "MC", "name": "가공", "sortOrder": 3, "active": true },
+      { "code": "AS", "name": "조립", "sortOrder": 4, "active": true },
+      { "code": "IN", "name": "검사", "sortOrder": 5, "active": true }
+    ]
+  },
+  "qualityStandards": [
+    { "code": "QS-RX-001", "name": "반응기 수압시험 기준", "target": "제품/반응기", "version": "v2.1", "effectiveDate": "2026-04-01", "status": "active" },
+    { "code": "QS-AG-001", "name": "교반기 기밀기준", "target": "제품/교반기", "version": "v1.3", "effectiveDate": "2026-03-10", "status": "active" },
+    { "code": "QS-WD-001", "name": "용접 비드검사", "target": "공정/용접", "version": "v1.0", "effectiveDate": null, "status": "pending" },
+    { "code": "QS-CT-001", "name": "절단 치수공차", "target": "공정/절단", "version": "v3.0", "effectiveDate": "2026-05-01", "status": "active" }
+  ]
+}

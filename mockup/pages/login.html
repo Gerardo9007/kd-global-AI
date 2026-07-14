@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>로그인 — 경동글로벌텍 MES</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    /* ── 로그인 전용 레이아웃 ── */
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1E3A8A 0%, #1E40AF 40%, #0F766E 100%);
+      padding: var(--space-6);
+    }
+
+    .login-wrapper {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    /* 로고/헤더 영역 */
+    .login-header {
+      text-align: center;
+      color: white;
+    }
+    .login-logo-icon {
+      font-size: 56px;
+      display: block;
+      margin-bottom: var(--space-3);
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,.3));
+    }
+    .login-company {
+      font-size: var(--font-size-2xl);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: var(--space-1);
+    }
+    .login-subtitle {
+      font-size: var(--font-size-sm);
+      opacity: .75;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* 카드 */
+    .login-card {
+      background: var(--color-surface);
+      border-radius: var(--radius-xl);
+      padding: var(--space-8);
+      box-shadow: 0 20px 60px rgba(0,0,0,.25);
+    }
+
+    .login-card-title {
+      font-size: var(--font-size-lg);
+      font-weight: 700;
+      color: var(--color-text-primary);
+      margin-bottom: var(--space-6);
+      text-align: center;
+    }
+
+    /* 폼 */
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .login-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .login-label {
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    .login-input-wrap {
+      position: relative;
+    }
+    .login-input-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .login-input {
+      width: 100%;
+      padding: 12px 14px 12px 40px;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-base);
+      color: var(--color-text-primary);
+      background: var(--color-bg);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+      outline: none;
+    }
+    .login-input:focus {
+      border-color: var(--color-primary-light);
+      box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+    }
+    .login-input::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    /* 로그인 버튼 */
+    .login-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--color-primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-base);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+      margin-top: var(--space-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+    }
+    .login-btn:hover {
+      background: var(--color-primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(30,64,175,.4);
+    }
+    .login-btn:active {
+      transform: translateY(0);
+    }
+    .login-btn.loading {
+      pointer-events: none;
+      opacity: .75;
+    }
+
+    /* 도움말 */
+    .login-hint {
+      text-align: center;
+      font-size: var(--font-size-xs);
+      color: var(--color-text-muted);
+      margin-top: var(--space-3);
+    }
+
+    /* 푸터 */
+    .login-footer {
+      text-align: center;
+      color: rgba(255,255,255,.55);
+      font-size: var(--font-size-xs);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+    .login-footer-version {
+      font-size: 11px;
+      opacity: .7;
+    }
+
+    /* 에러 메시지 */
+    .login-error {
+      display: none;
+      background: #FEF2F2;
+      border: 1px solid #FCA5A5;
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+      font-size: var(--font-size-sm);
+      color: var(--color-critical);
+      text-align: center;
+    }
+    .login-error.show { display: block; }
+
+    /* 데모 뱃지 */
+    .demo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,.15);
+      color: white;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      margin-bottom: var(--space-2);
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-wrapper">
+
+  <!-- 로고 헤더 -->
+  <div class="login-header">
+    <span class="login-logo-icon">⚙️</span>
+    <div class="login-company">경동글로벌텍</div>
+    <div class="login-subtitle">Manufacturing Execution System</div>
+  </div>
+
+  <!-- 로그인 카드 -->
+  <div class="login-card">
+    <div class="login-card-title">시스템 로그인</div>
+
+    <div id="loginError" class="login-error">
+      사번 또는 비밀번호가 올바르지 않습니다.
+    </div>
+
+    <form class="login-form" id="loginForm" onsubmit="handleLogin(event)">
+      <div class="login-field">
+        <label class="login-label" for="empId">사번</label>
+        <div class="login-input-wrap">
+          <span class="login-input-icon">👤</span>
+          <input
+            type="text"
+            id="empId"
+            class="login-input"
+            placeholder="사번을 입력하세요 (예: EMP-001)"
+            autocomplete="username"
+            required
+          >
+        </div>
+      </div>
+
+      <div class="login-field">
+        <label class="login-label" for="password">비밀번호</label>
+        <div class="login-input-wrap">
+          <span class="login-input-icon">🔒</span>
+          <input
+            type="password"
+            id="password"
+            class="login-input"
+            placeholder="비밀번호를 입력하세요"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+      </div>
+
+      <button type="submit" class="login-btn" id="loginBtn">
+        <span id="loginBtnIcon">🚪</span>
+        <span id="loginBtnText">로그인</span>
+      </button>
+    </form>
+
+    <p class="login-hint">
+      비밀번호 분실 시 시스템 관리자(내선 1234)에게 문의하세요
+    </p>
+  </div>
+
+  <!-- 푸터 -->
+  <div class="login-footer">
+    <span>경동글로벌텍 (주) 스마트공장 MES</span>
+    <span class="login-footer-version">v1.0.0 · Phase 3 Mockup · 2026</span>
+  </div>
+
+</div>
+
+<script>
+  function handleLogin(e) {
+    e.preventDefault();
+    const empId = document.getElementById('empId').value.trim();
+    const pw = document.getElementById('password').value;
+    const btn = document.getElementById('loginBtn');
+    const errEl = document.getElementById('loginError');
+
+    // 에러 숨김
+    errEl.classList.remove('show');
+
+    // 로딩 상태
+    btn.classList.add('loading');
+    document.getElementById('loginBtnIcon').textContent = '⏳';
+    document.getElementById('loginBtnText').textContent = '인증 중…';
+
+    // 목업: 1.2초 후 대시보드로 이동 (사번 있으면 통과)
+    setTimeout(() => {
+      if (empId.length > 0 && pw.length > 0) {
+        window.location.href = 'dashboard.html';
+      } else {
+        errEl.classList.add('show');
+        btn.classList.remove('loading');
+        document.getElementById('loginBtnIcon').textContent = '🚪';
+        document.getElementById('loginBtnText').textContent = '로그인';
+      }
+    }, 1200);
+  }
+</script>
+</body>
+</html>

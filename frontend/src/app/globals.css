@@ -1,0 +1,185 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* shadcn/ui 기본 토큰 — 경동글로벌텍 MES 테마 */
+  --background: oklch(0.984 0.003 247.858);   /* #F8FAFC */
+  --foreground: oklch(0.129 0.042 264.695);   /* #0F172A */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.129 0.042 264.695);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.129 0.042 264.695);
+  --primary: oklch(0.424 0.165 264.376);      /* #1E40AF 경동 블루 */
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.473 0.101 180.434);    /* #0F766E 티얼 */
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.929 0.013 255.508);        /* #E2E8F0 */
+  --muted-foreground: oklch(0.554 0.046 257.417); /* #64748B */
+  --accent: oklch(0.929 0.013 255.508);
+  --accent-foreground: oklch(0.129 0.042 264.695);
+  --destructive: oklch(0.577 0.245 27.325);   /* #DC2626 */
+  --border: oklch(0.929 0.013 255.508);       /* #E2E8F0 */
+  --input: oklch(0.929 0.013 255.508);
+  --ring: oklch(0.424 0.165 264.376);
+  --chart-1: oklch(0.424 0.165 264.376);
+  --chart-2: oklch(0.473 0.101 180.434);
+  --chart-3: oklch(0.527 0.154 150.069);      /* #16A34A */
+  --chart-4: oklch(0.688 0.142 83.873);       /* #CA8A04 */
+  --chart-5: oklch(0.577 0.245 27.325);       /* #DC2626 */
+  --radius: 0.5rem;
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.424 0.165 264.376);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.929 0.013 255.508);
+  --sidebar-accent-foreground: oklch(0.424 0.165 264.376);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.424 0.165 264.376);
+
+  /* MES 전용 시맨틱 토큰 */
+  --color-mes-normal: #16A34A;
+  --color-mes-warning: #CA8A04;
+  --color-mes-critical: #DC2626;
+  --color-mes-info: #2563EB;
+  --color-mes-primary-dark: #1E3A8A;
+  --color-mes-primary-light: #3B82F6;
+
+  /* MES 레이아웃 */
+  --mes-gnb-height: 56px;
+  --mes-lnb-width: 220px;
+  --mes-lnb-width-collapsed: 56px;
+}
+
+.dark {
+  --background: oklch(0.129 0.042 264.695);   /* #0F172A */
+  --foreground: oklch(0.929 0.013 255.508);   /* #E2E8F0 */
+  --card: oklch(0.208 0.042 264.695);         /* #1E293B */
+  --card-foreground: oklch(0.929 0.013 255.508);
+  --popover: oklch(0.208 0.042 264.695);
+  --popover-foreground: oklch(0.929 0.013 255.508);
+  --primary: oklch(0.546 0.154 264.376);      /* #3B82F6 (밝게) */
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.473 0.101 180.434);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.279 0.041 264.695);        /* #334155 */
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.279 0.041 264.695);
+  --accent-foreground: oklch(0.929 0.013 255.508);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(0.279 0.041 264.695);       /* #334155 */
+  --input: oklch(0.279 0.041 264.695);
+  --ring: oklch(0.546 0.154 264.376);
+  --chart-1: oklch(0.546 0.154 264.376);
+  --chart-2: oklch(0.473 0.101 180.434);
+  --chart-3: oklch(0.527 0.154 150.069);
+  --chart-4: oklch(0.688 0.142 83.873);
+  --chart-5: oklch(0.704 0.191 22.216);
+  --sidebar: oklch(0.208 0.042 264.695);
+  --sidebar-foreground: oklch(0.929 0.013 255.508);
+  --sidebar-primary: oklch(0.546 0.154 264.376);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.279 0.041 264.695);
+  --sidebar-accent-foreground: oklch(0.929 0.013 255.508);
+  --sidebar-border: oklch(0.279 0.041 264.695);
+  --sidebar-ring: oklch(0.546 0.154 264.376);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+  }
+}
+
+/* MES 레이아웃 유틸리티 */
+@layer utilities {
+  .mes-shell {
+    display: grid;
+    grid-template-rows: var(--mes-gnb-height) 1fr;
+    grid-template-columns: var(--mes-lnb-width) 1fr;
+    grid-template-areas: "gnb gnb" "lnb content";
+    min-height: 100vh;
+  }
+  .mes-shell.lnb-collapsed {
+    grid-template-columns: var(--mes-lnb-width-collapsed) 1fr;
+  }
+  .mes-gnb-area { grid-area: gnb; }
+  .mes-lnb-area { grid-area: lnb; }
+  .mes-content-area { grid-area: content; }
+
+  /* 상태 색상 유틸리티 */
+  .text-mes-normal { color: var(--color-mes-normal); }
+  .text-mes-warning { color: var(--color-mes-warning); }
+  .text-mes-critical { color: var(--color-mes-critical); }
+  .text-mes-info { color: var(--color-mes-info); }
+  .bg-mes-normal\/10 { background-color: color-mix(in srgb, var(--color-mes-normal) 10%, transparent); }
+  .bg-mes-warning\/10 { background-color: color-mix(in srgb, var(--color-mes-warning) 10%, transparent); }
+  .bg-mes-critical\/10 { background-color: color-mix(in srgb, var(--color-mes-critical) 10%, transparent); }
+  .bg-mes-info\/10 { background-color: color-mix(in srgb, var(--color-mes-info) 10%, transparent); }
+  .border-mes-normal { border-color: var(--color-mes-normal); }
+  .border-mes-warning { border-color: var(--color-mes-warning); }
+  .border-mes-critical { border-color: var(--color-mes-critical); }
+  .border-mes-info { border-color: var(--color-mes-info); }
+
+  /* GNB 위험 알람 펄스 */
+  @keyframes pulse-alarm {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.75; }
+  }
+  .animate-pulse-alarm { animation: pulse-alarm 2s infinite; }
+}

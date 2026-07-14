@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>기준정보관리 — 경동글로벌텍 MES</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    /* ── 서브탭 ── */
+    .sub-tabs { display:flex; gap:0; border-bottom:2px solid var(--color-border); margin-bottom:var(--space-6); }
+    .sub-tab {
+      padding:var(--space-2) var(--space-5); font-size:var(--font-size-sm); font-weight:500;
+      color:var(--color-text-secondary); border:none; background:none; cursor:pointer;
+      border-bottom:2px solid transparent; margin-bottom:-2px; transition:color var(--transition-base);
+    }
+    .sub-tab:hover { color:var(--color-primary-light); }
+    .sub-tab.active { color:var(--color-primary); border-bottom-color:var(--color-primary); font-weight:600; }
+
+    /* ── 탭 패널 ── */
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    /* ── 필터바 ── */
+    .filter-bar {
+      display:flex; align-items:center; gap:var(--space-3); flex-wrap:wrap;
+      background:var(--color-surface); border:1px solid var(--color-border);
+      border-radius:var(--radius-lg); padding:var(--space-4); margin-bottom:var(--space-4);
+    }
+    .filter-search {
+      display:flex; align-items:center; gap:var(--space-2);
+      border:1px solid var(--color-border); border-radius:var(--radius-md);
+      padding:var(--space-2) var(--space-3); background:var(--color-bg); flex:1; min-width:200px;
+    }
+    .filter-search input { border:none; background:none; outline:none; font-size:var(--font-size-sm); color:var(--color-text-primary); width:100%; }
+    .filter-select {
+      border:1px solid var(--color-border); border-radius:var(--radius-md);
+      padding:var(--space-2) var(--space-3); font-size:var(--font-size-sm);
+      color:var(--color-text-primary); background:var(--color-bg); cursor:pointer; outline:none;
+    }
+    .filter-spacer { flex:1; }
+    .btn-group { display:flex; gap:var(--space-2); }
+
+    /* ── 버튼 ── */
+    .btn { display:inline-flex; align-items:center; gap:var(--space-1); padding:var(--space-2) var(--space-4); border-radius:var(--radius-md); font-size:var(--font-size-sm); font-weight:500; cursor:pointer; border:1px solid transparent; transition:all var(--transition-base); }
+    .btn-primary { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+    .btn-primary:hover { background:var(--color-primary-dark); }
+    .btn-secondary { background:var(--color-surface); color:var(--color-text-primary); border-color:var(--color-border); }
+    .btn-secondary:hover { background:var(--color-bg); }
+    .btn-sm { padding:var(--space-1) var(--space-3); font-size:var(--font-size-xs); }
+    .btn-icon { padding:var(--space-1) var(--space-2); }
+
+    /* ── 테이블 ── */
+    .data-table-wrap { background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg); overflow:hidden; }
+    .data-table { width:100%; border-collapse:collapse; font-size:var(--font-size-sm); }
+    .data-table th {
+      background:var(--color-bg); color:var(--color-text-secondary); font-weight:600;
+      padding:var(--space-3) var(--space-4); text-align:left; border-bottom:1px solid var(--color-border);
+      white-space:nowrap; user-select:none; cursor:pointer;
+    }
+    .data-table th:hover { color:var(--color-primary); }
+    .data-table td { padding:var(--space-3) var(--space-4); border-bottom:1px solid var(--color-border); color:var(--color-text-primary); vertical-align:middle; }
+    .data-table tbody tr:last-child td { border-bottom:none; }
+    .data-table tbody tr:hover { background:rgba(59,130,246,.04); cursor:pointer; }
+    .data-table .actions { display:flex; gap:var(--space-1); }
+    .code-cell { font-family:var(--font-mono); font-size:var(--font-size-xs); color:var(--color-text-secondary); }
+
+    /* ── 상태 배지 ── */
+    .badge { display:inline-flex; align-items:center; gap:4px; padding:2px var(--space-2); border-radius:var(--radius-full); font-size:var(--font-size-xs); font-weight:600; }
+    .badge-normal { background:#DCFCE7; color:#166534; }
+    .badge-warning { background:#FEF9C3; color:#854D0E; }
+    .badge-error { background:#FEE2E2; color:#991B1B; }
+    .badge-pending { background:#EFF6FF; color:#1D4ED8; }
+    .badge-inactive { background:#F1F5F9; color:#64748B; }
+    .badge-dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+    /* ── 페이지네이션 ── */
+    .pagination { display:flex; align-items:center; justify-content:space-between; padding:var(--space-3) var(--space-4); border-top:1px solid var(--color-border); font-size:var(--font-size-sm); color:var(--color-text-secondary); }
+    .page-btns { display:flex; gap:var(--space-1); }
+    .page-btn { width:32px; height:32px; display:flex; align-items:center; justify-content:center; border:1px solid var(--color-border); border-radius:var(--radius-md); font-size:var(--font-size-sm); cursor:pointer; background:var(--color-surface); color:var(--color-text-primary); }
+    .page-btn.active { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+    .page-btn:hover:not(.active) { background:var(--color-bg); }
+
+    /* ── 섹션 헤더 ── */
+    .section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-4); }
+    .section-title { font-size:var(--font-size-lg); font-weight:700; color:var(--color-text-primary); }
+    .section-meta { font-size:var(--font-size-sm); color:var(--color-text-muted); }
+
+    /* ── 코드 트리 + 그리드 ── */
+    .code-layout { display:grid; grid-template-columns:260px 1fr; gap:var(--space-4); }
+    .tree-panel { background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:var(--space-4); overflow-y:auto; max-height:500px; }
+    .tree-item { display:flex; align-items:center; gap:var(--space-2); padding:var(--space-1) var(--space-2); border-radius:var(--radius-md); cursor:pointer; font-size:var(--font-size-sm); color:var(--color-text-primary); user-select:none; }
+    .tree-item:hover { background:var(--color-bg); }
+    .tree-item.active { background:rgba(30,64,175,.08); color:var(--color-primary); font-weight:600; }
+    .tree-item.child { padding-left:var(--space-8); }
+    .tree-toggle { width:16px; height:16px; font-size:10px; color:var(--color-text-muted); }
+
+    /* ── 빈 상태 ── */
+    .empty-state { text-align:center; padding:var(--space-12) var(--space-8); color:var(--color-text-muted); }
+    .empty-state-icon { font-size:48px; margin-bottom:var(--space-3); display:block; }
+    .empty-state-title { font-size:var(--font-size-base); font-weight:600; margin-bottom:var(--space-2); }
+
+    /* ── 상태배지 품질 ── */
+    .qs-status-active::before { content:"●"; margin-right:3px; color:var(--color-normal); }
+    .qs-status-pending::before { content:"▲"; margin-right:3px; color:var(--color-warning); }
+    .qs-status-deprecated::before { content:"■"; margin-right:3px; color:var(--color-text-muted); }
+
+    /* ── IoT 연결 도트 ── */
+    .iot-dot { display:inline-flex; align-items:center; gap:5px; font-size:var(--font-size-xs); }
+    .iot-dot-on { width:8px; height:8px; border-radius:50%; background:var(--color-normal); animation:pulse 2s infinite; }
+    .iot-dot-off { width:8px; height:8px; border-radius:50%; background:var(--color-text-muted); }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    /* ── 다크모드 ── */
+    [data-theme="dark"] .filter-bar,
+    [data-theme="dark"] .data-table-wrap,
+    [data-theme="dark"] .tree-panel { background:var(--color-surface-dark); border-color:var(--color-border-dark); }
+    [data-theme="dark"] .filter-search,
+    [data-theme="dark"] .filter-select { background:var(--color-bg-dark); border-color:var(--color-border-dark); color:var(--color-text-dark); }
+    [data-theme="dark"] .data-table th { background:var(--color-bg-dark); color:#94A3B8; }
+    [data-theme="dark"] .data-table td { color:var(--color-text-dark); border-color:var(--color-border-dark); }
+    [data-theme="dark"] .data-table tbody tr:hover { background:rgba(255,255,255,.04); }
+    [data-theme="dark"] .btn-secondary { background:var(--color-surface-dark); color:var(--color-text-dark); border-color:var(--color-border-dark); }
+    [data-theme="dark"] .btn-secondary:hover { background:var(--color-bg-dark); }
+    [data-theme="dark"] .tree-item { color:var(--color-text-dark); }
+    [data-theme="dark"] .tree-item:hover { background:rgba(255,255,255,.05); }
+    [data-theme="dark"] .page-btn { background:var(--color-surface-dark); border-color:var(--color-border-dark); color:var(--color-text-dark); }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- GNB -->
+  <header class="gnb">
+    <a href="index.html" class="gnb-logo">⚙️ 경동글로벌텍 MES</a>
+    <div class="gnb-search">
+      <span class="icon">🔍</span>
+      <input type="search" placeholder="품목코드, 설비명 검색…">
+    </div>
+    <div class="gnb-actions">
+      <button class="gnb-icon-btn">🔔<span class="gnb-badge">1</span></button>
+      <button class="gnb-user"><div class="gnb-user-avatar">관</div>시스템관리자 ▾</button>
+      <button class="gnb-icon-btn" data-theme-toggle>🌙</button>
+    </div>
+  </header>
+
+  <!-- LNB -->
+  <nav class="lnb">
+    <a href="dashboard.html" class="lnb-item"><span class="lnb-icon">📊</span><span>AI 대시보드</span></a>
+    <a href="inventory.html" class="lnb-item"><span class="lnb-icon">📦</span><span>입고재고관리</span></a>
+    <a href="quotation.html" class="lnb-item"><span class="lnb-icon">💰</span><span>수주견적AI</span></a>
+    <a href="shipment.html" class="lnb-item"><span class="lnb-icon">🚚</span><span>출하물류</span></a>
+    <a href="process.html" class="lnb-item"><span class="lnb-icon">⚙️</span><span>공정관리</span></a>
+    <a href="admin.html" class="lnb-item"><span class="lnb-icon">👤</span><span>사용자/시스템</span></a>
+    <a href="master.html" class="lnb-item active"><span class="lnb-icon">📋</span><span>기준정보</span></a>
+    <a href="data-mgmt.html" class="lnb-item"><span class="lnb-icon">🗄️</span><span>데이터관리</span></a>
+    <a href="ai-agent.html" class="lnb-item"><span class="lnb-icon">🤖</span><span>AI Agent</span></a>
+    <a href="kpi.html" class="lnb-item"><span class="lnb-icon">📈</span><span>KPI 관리</span></a>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="content">
+    <div class="page-header">
+      <div>
+        <div class="breadcrumb">기준정보관리</div>
+        <h1 class="page-title">기준정보관리</h1>
+      </div>
+    </div>
+
+    <!-- 서브탭 -->
+    <nav class="sub-tabs" role="tablist" aria-label="기준정보 서브탭">
+      <button class="sub-tab active" role="tab" aria-selected="true" aria-controls="panel-item" data-tab="item">품목마스터</button>
+      <button class="sub-tab" role="tab" aria-selected="false" aria-controls="panel-vendor" data-tab="vendor">거래처마스터</button>
+      <button class="sub-tab" role="tab" aria-selected="false" aria-controls="panel-equip" data-tab="equip">설비마스터</button>
+      <button class="sub-tab" role="tab" aria-selected="false" aria-controls="panel-process" data-tab="process">공정마스터</button>
+      <button class="sub-tab" role="tab" aria-selected="false" aria-controls="panel-code" data-tab="code">코드마스터</button>
+    </nav>
+
+    <!-- ===== 품목마스터 탭 ===== -->
+    <div id="panel-item" class="tab-panel active" role="tabpanel" aria-labelledby="tab-item">
+      <div class="filter-bar">
+        <div class="filter-search">
+          <span>🔍</span>
+          <input type="search" id="item-search" placeholder="품목코드 또는 품목명 검색…" aria-label="품목 검색">
+        </div>
+        <select class="filter-select" id="item-type-filter" aria-label="품목유형 필터">
+          <option value="">품목유형 전체</option>
+          <option value="원자재">원자재</option>
+          <option value="반제품">반제품</option>
+          <option value="완제품">완제품</option>
+          <option value="소모품">소모품</option>
+        </select>
+        <select class="filter-select" id="item-status-filter" aria-label="상태 필터">
+          <option value="">상태 전체</option>
+          <option value="normal">정상</option>
+          <option value="warning">주의</option>
+        </select>
+        <span class="filter-spacer"></span>
+        <div class="btn-group">
+          <button class="btn btn-secondary btn-sm" onclick="handleExcelUpload()">⬆ 엑셀 업로드</button>
+          <button class="btn btn-secondary btn-sm" onclick="handleExcelDownload()">⬇ 다운로드</button>
+          <button class="btn btn-primary btn-sm" onclick="openItemForm()">+ 품목 등록</button>
+        </div>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="data-table" id="item-table" aria-label="품목마스터 목록">
+          <thead>
+            <tr>
+              <th data-sort="code">품목코드 ↕</th>
+              <th data-sort="name">품목명 ↕</th>
+              <th data-sort="type">유형</th>
+              <th data-sort="unit">단위</th>
+              <th>규격</th>
+              <th data-sort="safetyStock">안전재고 ↕</th>
+              <th>상태</th>
+              <th style="width:100px">관리</th>
+            </tr>
+          </thead>
+          <tbody id="item-tbody">
+            <!-- JS로 렌더 -->
+          </tbody>
+        </table>
+        <div class="pagination">
+          <span id="item-count-info">총 0건</span>
+          <div class="page-btns" id="item-pages"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 거래처마스터 탭 ===== -->
+    <div id="panel-vendor" class="tab-panel" role="tabpanel" aria-labelledby="tab-vendor">
+      <div class="filter-bar">
+        <div class="filter-search">
+          <span>🔍</span>
+          <input type="search" placeholder="거래처코드 또는 거래처명 검색…" aria-label="거래처 검색">
+        </div>
+        <select class="filter-select" aria-label="거래처유형 필터">
+          <option value="">거래처유형 전체</option>
+          <option>매입처</option>
+          <option>매출처</option>
+          <option>외주사</option>
+        </select>
+        <span class="filter-spacer"></span>
+        <div class="btn-group">
+          <button class="btn btn-secondary btn-sm" onclick="handleExcelDownload()">⬇ 다운로드</button>
+          <button class="btn btn-primary btn-sm" onclick="toast.success('거래처 등록 폼 — 준비 중')">+ 거래처 등록</button>
+        </div>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table" aria-label="거래처마스터 목록">
+          <thead>
+            <tr>
+              <th>거래처코드</th>
+              <th>거래처명</th>
+              <th>유형</th>
+              <th>사업자번호</th>
+              <th>담당자</th>
+              <th>전화</th>
+              <th>상태</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="code-cell">BP-001</td>
+              <td>포스코 강판 (주)</td>
+              <td><span class="badge badge-pending">매입처</span></td>
+              <td>123-81-00001</td>
+              <td>김강판 대리</td>
+              <td>02-1234-5678</td>
+              <td><span class="badge badge-normal"><span class="badge-dot"></span>정상</span></td>
+              <td class="actions">
+                <button class="btn btn-secondary btn-sm btn-icon" title="수정">✎</button>
+                <button class="btn btn-secondary btn-sm btn-icon" title="비활성화">⊘</button>
+              </td>
+            </tr>
+            <tr>
+              <td class="code-cell">BP-002</td>
+              <td>(주)현대제철</td>
+              <td><span class="badge badge-pending">매입처</span></td>
+              <td>123-81-00002</td>
+              <td>이철강 과장</td>
+              <td>032-1234-5678</td>
+              <td><span class="badge badge-normal"><span class="badge-dot"></span>정상</span></td>
+              <td class="actions">
+                <button class="btn btn-secondary btn-sm btn-icon" title="수정">✎</button>
+                <button class="btn btn-secondary btn-sm btn-icon" title="비활성화">⊘</button>
+              </td>
+            </tr>
+            <tr>
+              <td class="code-cell">BP-010</td>
+              <td>○○화학 (주)</td>
+              <td><span class="badge" style="background:#F0FDF4;color:#166534">매출처</span></td>
+              <td>234-81-00010</td>
+              <td>박구매 부장</td>
+              <td>051-9876-5432</td>
+              <td><span class="badge badge-normal"><span class="badge-dot"></span>정상</span></td>
+              <td class="actions">
+                <button class="btn btn-secondary btn-sm btn-icon" title="수정">✎</button>
+                <button class="btn btn-secondary btn-sm btn-icon" title="비활성화">⊘</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="pagination">
+          <span>총 3건</span>
+          <div class="page-btns"><button class="page-btn active">1</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 설비마스터 탭 ===== -->
+    <div id="panel-equip" class="tab-panel" role="tabpanel" aria-labelledby="tab-equip">
+      <div class="filter-bar">
+        <div class="filter-search">
+          <span>🔍</span>
+          <input type="search" placeholder="설비코드 또는 설비명 검색…" aria-label="설비 검색">
+        </div>
+        <select class="filter-select" aria-label="설비유형 필터">
+          <option value="">설비유형 전체</option>
+          <option>절단</option>
+          <option>용접</option>
+          <option>가공</option>
+          <option>성형</option>
+        </select>
+        <select class="filter-select" aria-label="라인 필터">
+          <option value="">라인 전체</option>
+          <option>1라인</option>
+          <option>2라인</option>
+          <option>3라인</option>
+          <option>4라인</option>
+        </select>
+        <span class="filter-spacer"></span>
+        <div class="btn-group">
+          <button class="btn btn-primary btn-sm" onclick="toast.success('설비 등록 폼 — 준비 중')">+ 설비 등록</button>
+        </div>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table" id="equip-table" aria-label="설비마스터 목록">
+          <thead>
+            <tr>
+              <th>설비코드</th>
+              <th>설비명</th>
+              <th>유형</th>
+              <th>라인</th>
+              <th>제조사</th>
+              <th>설치일</th>
+              <th>IoT연결</th>
+              <th>상태</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody id="equip-tbody">
+            <!-- JS로 렌더 -->
+          </tbody>
+        </table>
+        <div class="pagination">
+          <span id="equip-count-info">총 0건</span>
+          <div class="page-btns"><button class="page-btn active">1</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 공정마스터 탭 ===== -->
+    <div id="panel-process" class="tab-panel" role="tabpanel" aria-labelledby="tab-process">
+      <div class="filter-bar">
+        <div class="filter-search">
+          <span>🔍</span>
+          <input type="search" placeholder="공정코드 또는 공정명 검색…" aria-label="공정 검색">
+        </div>
+        <span class="filter-spacer"></span>
+        <div class="btn-group">
+          <button class="btn btn-primary btn-sm" onclick="toast.success('공정 등록 폼 — 준비 중')">+ 공정 등록</button>
+        </div>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table" id="process-table" aria-label="공정마스터 목록">
+          <thead>
+            <tr>
+              <th>공정코드</th>
+              <th>공정명</th>
+              <th>표준시간(분)</th>
+              <th>사용설비</th>
+              <th>불량유형</th>
+              <th>상태</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody id="process-tbody">
+            <!-- JS로 렌더 -->
+          </tbody>
+        </table>
+        <div class="pagination">
+          <span id="process-count-info">총 0건</span>
+          <div class="page-btns"><button class="page-btn active">1</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 코드마스터 탭 ===== -->
+    <div id="panel-code" class="tab-panel" role="tabpanel" aria-labelledby="tab-code">
+      <div class="filter-bar">
+        <select class="filter-select" id="code-group-select" aria-label="코드그룹 선택">
+          <option value="품목유형">품목유형</option>
+          <option value="공정유형">공정유형</option>
+          <option value="설비유형">설비유형</option>
+          <option value="단위">단위</option>
+        </select>
+        <span class="filter-spacer"></span>
+        <div class="btn-group">
+          <button class="btn btn-secondary btn-sm" onclick="handleExcelUpload()">⬆ 엑셀 업로드</button>
+          <button class="btn btn-secondary btn-sm" onclick="handleExcelDownload()">⬇ 다운로드</button>
+          <button class="btn btn-primary btn-sm" onclick="toast.success('코드 추가 — 인라인 편집 모드')">+ 코드 추가</button>
+        </div>
+      </div>
+      <div class="code-layout">
+        <!-- 트리 패널 -->
+        <div class="tree-panel" role="tree" aria-label="코드 계층 트리">
+          <div class="tree-item active" role="treeitem" aria-expanded="true" aria-selected="true" data-group="품목유형">
+            <span class="tree-toggle">▾</span>
+            <span>📁 품목유형</span>
+          </div>
+          <div class="tree-item child" role="treeitem" data-group="품목유형">
+            <span>📄 원자재 (MAT)</span>
+          </div>
+          <div class="tree-item child" role="treeitem">
+            <span>📄 반제품 (WIP)</span>
+          </div>
+          <div class="tree-item child" role="treeitem">
+            <span>📄 완제품 (FIN)</span>
+          </div>
+          <div class="tree-item child" role="treeitem">
+            <span>📄 소모품 (CON)</span>
+          </div>
+          <div class="tree-item" role="treeitem" aria-expanded="false" style="margin-top:var(--space-2)" data-group="공정유형">
+            <span class="tree-toggle">▸</span>
+            <span>📁 공정유형</span>
+          </div>
+          <div class="tree-item" role="treeitem" aria-expanded="false" data-group="설비유형">
+            <span class="tree-toggle">▸</span>
+            <span>📁 설비유형</span>
+          </div>
+          <div class="tree-item" role="treeitem" data-group="단위">
+            <span class="tree-toggle">▸</span>
+            <span>📁 단위</span>
+          </div>
+        </div>
+        <!-- 코드 그리드 -->
+        <div class="data-table-wrap">
+          <table class="data-table" id="code-table" aria-label="코드 목록">
+            <thead>
+              <tr>
+                <th>코드</th>
+                <th>코드명</th>
+                <th>상위</th>
+                <th>정렬</th>
+                <th>사용여부</th>
+                <th>관리</th>
+              </tr>
+            </thead>
+            <tbody id="code-tbody">
+              <!-- JS로 렌더 -->
+            </tbody>
+          </table>
+          <div class="pagination">
+            <span id="code-count-info">총 0건</span>
+            <div class="page-btns"><button class="page-btn active">1</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main><!-- /content -->
+</div><!-- /shell -->
+
+<script src="../scripts/app.js"></script>
+<script>
+/* ─── 초기화 ─── */
+document.addEventListener('DOMContentLoaded', async () => {
+  initTheme();
+  initNav();
+
+  // 테마 토글
+  document.querySelector('[data-theme-toggle]').addEventListener('click', themeToggle);
+
+  // 서브탭 전환
+  document.querySelectorAll('.sub-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sub-tab').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected','true');
+      const panel = document.getElementById('panel-' + btn.dataset.tab);
+      if (panel) panel.classList.add('active');
+    });
+  });
+
+  // 데이터 로드
+  try {
+    const res = await fetch('../data/master.json');
+    const data = await res.json();
+    renderItems(data.items);
+    renderEquipment(data.equipment);
+    renderProcesses(data.processes);
+    renderCodes(data.codes['품목유형'], '품목유형');
+  } catch(e) {
+    console.warn('데이터 로드 실패, 샘플 데이터 사용');
+    renderItemsFallback();
+  }
+
+  // 품목 검색/필터
+  document.getElementById('item-search').addEventListener('input', filterItems);
+  document.getElementById('item-type-filter').addEventListener('change', filterItems);
+  document.getElementById('item-status-filter').addEventListener('change', filterItems);
+
+  // 코드 그룹 변경
+  document.getElementById('code-group-select').addEventListener('change', async (e) => {
+    try {
+      const res = await fetch('../data/master.json');
+      const data = await res.json();
+      const group = e.target.value;
+      renderCodes(data.codes[group] || [], group);
+    } catch(err) {
+      toast.error('코드 데이터 로드 실패');
+    }
+  });
+
+  // 트리 클릭
+  document.querySelectorAll('.tree-item[data-group]').forEach(item => {
+    item.addEventListener('click', async () => {
+      document.querySelectorAll('.tree-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+      const group = item.dataset.group;
+      document.getElementById('code-group-select').value = group;
+      try {
+        const res = await fetch('../data/master.json');
+        const data = await res.json();
+        renderCodes(data.codes[group] || [], group);
+      } catch(err) {
+        toast.error('데이터 로드 실패');
+      }
+    });
+  });
+});
+
+/* ─── 전역 품목 데이터 ─── */
+let allItems = [];
+
+function renderItems(items) {
+  allItems = items;
+  renderItemsTable(items);
+}
+
+function filterItems() {
+  const q = document.getElementById('item-search').value.toLowerCase();
+  const type = document.getElementById('item-type-filter').value;
+  const status = document.getElementById('item-status-filter').value;
+  const filtered = allItems.filter(it => {
+    const matchQ = !q || it.code.toLowerCase().includes(q) || it.name.toLowerCase().includes(q);
+    const matchType = !type || it.type === type;
+    const matchStatus = !status || it.status === status;
+    return matchQ && matchType && matchStatus;
+  });
+  renderItemsTable(filtered);
+}
+
+function renderItemsTable(items) {
+  const tbody = document.getElementById('item-tbody');
+  tbody.innerHTML = '';
+  items.forEach(it => {
+    const statusBadge = it.status === 'normal'
+      ? '<span class="badge badge-normal"><span class="badge-dot"></span>정상</span>'
+      : '<span class="badge badge-warning"><span class="badge-dot"></span>주의</span>';
+    const typeBadge = {
+      '원자재': '<span class="badge badge-pending">원자재</span>',
+      '반제품': '<span class="badge" style="background:#F0FDF4;color:#166534">반제품</span>',
+      '완제품': '<span class="badge" style="background:#EEF2FF;color:#3730A3">완제품</span>',
+      '소모품': '<span class="badge badge-inactive">소모품</span>'
+    }[it.type] || `<span class="badge badge-inactive">${it.type}</span>`;
+    tbody.insertAdjacentHTML('beforeend', `
+      <tr onclick="viewItem('${it.code}')">
+        <td class="code-cell">${it.code}</td>
+        <td>${it.name}</td>
+        <td>${typeBadge}</td>
+        <td>${it.unit}</td>
+        <td style="color:var(--color-text-secondary);font-size:var(--font-size-xs)">${it.spec}</td>
+        <td style="text-align:right">${it.safetyStock.toLocaleString()}</td>
+        <td>${statusBadge}</td>
+        <td class="actions" onclick="event.stopPropagation()">
+          <button class="btn btn-secondary btn-sm btn-icon" title="수정" onclick="editItem('${it.code}')">✎</button>
+          <button class="btn btn-secondary btn-sm btn-icon" title="비활성화" onclick="deactivateItem('${it.code}')">⊘</button>
+        </td>
+      </tr>`);
+  });
+  document.getElementById('item-count-info').textContent = `총 ${items.length}건`;
+  // 페이지 버튼 (간단)
+  const pages = document.getElementById('item-pages');
+  pages.innerHTML = '<button class="page-btn active">1</button>';
+  if (items.length > 10) pages.insertAdjacentHTML('beforeend','<button class="page-btn">2</button>');
+}
+
+function renderItemsFallback() {
+  const items = [
+    { code:"MAT-001", name:"SUS304 판재 6t", type:"원자재", unit:"EA", spec:"2000×1000×6t", safetyStock:50, status:"normal" },
+    { code:"MAT-002", name:"SS400 환봉 Ø50", type:"원자재", unit:"M", spec:"Ø50mm 6M", safetyStock:20, status:"normal" },
+    { code:"MAT-003", name:"용접봉 Ø3.2", type:"소모품", unit:"KG", spec:"Ø3.2mm", safetyStock:100, status:"warning" },
+    { code:"PRD-001", name:"반응기 본체 ASSY", type:"완제품", unit:"EA", spec:"V=1000L", safetyStock:1, status:"normal" },
+    { code:"PRD-002", name:"교반기 임펠러", type:"반제품", unit:"EA", spec:"Ø300", safetyStock:3, status:"normal" }
+  ];
+  renderItems(items);
+}
+
+function renderEquipment(equipment) {
+  const tbody = document.getElementById('equip-tbody');
+  tbody.innerHTML = '';
+  equipment.forEach(eq => {
+    const iotHtml = eq.iotConnected
+      ? `<span class="iot-dot"><span class="iot-dot-on" role="img" aria-label="IoT 연결됨"></span>연결</span>`
+      : `<span class="iot-dot"><span class="iot-dot-off" role="img" aria-label="IoT 미연결"></span>미연결</span>`;
+    const statusBadge = eq.status === 'normal'
+      ? '<span class="badge badge-normal"><span class="badge-dot"></span>정상</span>'
+      : '<span class="badge badge-warning"><span class="badge-dot"></span>점검필요</span>';
+    tbody.insertAdjacentHTML('beforeend', `
+      <tr>
+        <td class="code-cell">${eq.code}</td>
+        <td><strong>${eq.name}</strong></td>
+        <td>${eq.type}</td>
+        <td>${eq.line}</td>
+        <td style="color:var(--color-text-secondary)">${eq.maker}</td>
+        <td style="color:var(--color-text-secondary)">${eq.installedAt}</td>
+        <td>${iotHtml}</td>
+        <td>${statusBadge}</td>
+        <td class="actions">
+          <button class="btn btn-secondary btn-sm btn-icon" title="수정" onclick="toast.success('설비 수정: ${eq.code}')">✎</button>
+          <button class="btn btn-secondary btn-sm btn-icon" title="상세" onclick="toast.success('설비 상세: ${eq.name}')">👁</button>
+        </td>
+      </tr>`);
+  });
+  document.getElementById('equip-count-info').textContent = `총 ${equipment.length}건`;
+}
+
+function renderProcesses(processes) {
+  const tbody = document.getElementById('process-tbody');
+  tbody.innerHTML = '';
+  processes.forEach(pr => {
+    tbody.insertAdjacentHTML('beforeend', `
+      <tr>
+        <td class="code-cell">${pr.code}</td>
+        <td><strong>${pr.name}</strong></td>
+        <td style="text-align:right">${pr.stdTime}분</td>
+        <td style="color:var(--color-text-secondary);font-size:var(--font-size-xs)">${pr.equipment}</td>
+        <td style="color:var(--color-text-secondary);font-size:var(--font-size-xs)">${pr.defectTypes}</td>
+        <td><span class="badge badge-normal"><span class="badge-dot"></span>사용</span></td>
+        <td class="actions">
+          <button class="btn btn-secondary btn-sm btn-icon" title="수정" onclick="toast.success('공정 수정: ${pr.code}')">✎</button>
+          <button class="btn btn-secondary btn-sm btn-icon" title="비활성화">⊘</button>
+        </td>
+      </tr>`);
+  });
+  document.getElementById('process-count-info').textContent = `총 ${processes.length}건`;
+}
+
+function renderCodes(codes, group) {
+  const tbody = document.getElementById('code-tbody');
+  tbody.innerHTML = '';
+  if (!codes || !codes.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted)">선택한 그룹에 코드가 없습니다.</td></tr>';
+    document.getElementById('code-count-info').textContent = '총 0건';
+    return;
+  }
+  codes.forEach(c => {
+    const activeBadge = c.active
+      ? '<span class="badge badge-normal">사용</span>'
+      : '<span class="badge badge-inactive">미사용</span>';
+    tbody.insertAdjacentHTML('beforeend', `
+      <tr>
+        <td class="code-cell">${c.code}</td>
+        <td>${c.name}</td>
+        <td style="color:var(--color-text-secondary)">${group}</td>
+        <td style="text-align:center">${c.sortOrder}</td>
+        <td>${activeBadge}</td>
+        <td class="actions">
+          <button class="btn btn-secondary btn-sm btn-icon" title="수정" onclick="toast.success('코드 수정: ${c.code}')">✎</button>
+          <button class="btn btn-secondary btn-sm btn-icon" title="비활성화">⊘</button>
+        </td>
+      </tr>`);
+  });
+  document.getElementById('code-count-info').textContent = `총 ${codes.length}건`;
+}
+
+/* ─── 액션 핸들러 ─── */
+function viewItem(code) { toast.success(`품목 상세 조회: ${code}`); }
+function editItem(code) { toast.success(`품목 수정: ${code}`); }
+function deactivateItem(code) {
+  if (confirm(`${code} 품목을 비활성화하시겠습니까?`)) toast.warning(`${code} 비활성화 처리됨`);
+}
+function openItemForm() { toast.success('품목 등록 폼 열림'); }
+function handleExcelUpload() {
+  toast.success('엑셀 업로드 — 파일을 선택하세요 (검증 후 반영)');
+}
+function handleExcelDownload() {
+  toast.success('엑셀 다운로드 생성 중…');
+  setTimeout(() => toast.success('다운로드 완료 ✅'), 1500);
+}
+</script>
+</body>
+</html>

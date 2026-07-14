@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>입고재고관리 — 경동글로벌텍 MES</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    /* ── 입고재고관리 전용 스타일 ── */
+
+    /* 서브탭 (2.1~2.5) */
+    .sub-tabs {
+      display: flex; gap: 0;
+      border-bottom: 2px solid var(--color-border);
+      margin-bottom: var(--space-5);
+      overflow-x: auto;
+    }
+    .sub-tab {
+      padding: var(--space-3) var(--space-5);
+      font-size: var(--font-size-sm); font-weight: 500;
+      color: var(--color-text-secondary);
+      cursor: pointer; border: none; background: transparent;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+    }
+    .sub-tab:hover { color: var(--color-primary); }
+    .sub-tab.active { color: var(--color-primary); border-bottom-color: var(--color-primary); font-weight: 600; }
+
+    /* ERP 동기화 배지 */
+    .sync-badge {
+      display: inline-flex; align-items: center; gap: var(--space-1);
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: var(--font-size-xs); font-weight: 600;
+      background: #DCFCE7; color: #166534;
+    }
+    .sync-badge.warning { background: #FEF9C3; color: #854D0E; }
+
+    /* 탭 패널 */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* 입고 등록 폼 */
+    .form-drawer-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.4);
+      z-index: 500;
+      display: none;
+      backdrop-filter: blur(2px);
+    }
+    .form-drawer-overlay.open { display: flex; justify-content: flex-end; }
+    .form-drawer {
+      width: 480px; max-width: 100%;
+      height: 100%;
+      background: var(--color-surface);
+      box-shadow: var(--shadow-lg);
+      overflow-y: auto;
+      display: flex; flex-direction: column;
+    }
+    .form-drawer-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-5) var(--space-6);
+      border-bottom: 1px solid var(--color-border);
+      position: sticky; top: 0; background: var(--color-surface); z-index: 1;
+    }
+    .form-drawer-body { flex: 1; padding: var(--space-6); overflow-y: auto; }
+    .form-drawer-footer {
+      display: flex; gap: var(--space-3); justify-content: flex-end;
+      padding: var(--space-4) var(--space-6);
+      border-top: 1px solid var(--color-border);
+      position: sticky; bottom: 0; background: var(--color-surface);
+    }
+
+    /* 검사결과 토글 버튼 (대형 — 장갑 터치 전제) */
+    .insp-toggle-group {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: var(--space-2);
+    }
+    .insp-btn {
+      padding: var(--space-3) var(--space-2);
+      border-radius: var(--radius-md);
+      border: 2px solid var(--color-border);
+      font-size: var(--font-size-sm); font-weight: 600;
+      cursor: pointer; background: var(--color-bg);
+      color: var(--color-text-secondary);
+      transition: all var(--transition-fast);
+      text-align: center; min-height: 56px;
+    }
+    .insp-btn:hover { border-color: var(--color-primary); color: var(--color-primary); }
+    .insp-btn.selected-pass     { background:#DCFCE7; border-color:var(--color-normal);   color:#166534; }
+    .insp-btn.selected-conditional { background:#FEF9C3; border-color:var(--color-warning);color:#854D0E; }
+    .insp-btn.selected-fail     { background:#FEE2E2; border-color:var(--color-critical);  color:#991B1B; }
+    .insp-btn.selected-pending  { background:#F3F4F6; border-color:#9CA3AF; color:#374151; }
+
+    /* 필드 오류 */
+    .field-error { color: var(--color-critical); font-size: var(--font-size-xs); margin-top: 4px; }
+    .input.error { border-color: var(--color-critical); }
+    .select.error { border-color: var(--color-critical); }
+
+    /* LOT 이력 타임라인 */
+    .lot-timeline { padding: var(--space-4) 0; }
+    .timeline-item {
+      display: flex; gap: var(--space-4);
+      position: relative; padding-bottom: var(--space-5);
+    }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-item:not(:last-child)::before {
+      content: '';
+      position: absolute; left: 11px; top: 24px;
+      width: 2px; height: calc(100% - 8px);
+      background: var(--color-border);
+    }
+    .timeline-dot {
+      width: 24px; height: 24px; border-radius: 50%;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      border: 2px solid var(--color-border);
+      background: var(--color-surface);
+      position: relative; z-index: 1;
+    }
+    .timeline-dot.done  { background: var(--color-normal); border-color: var(--color-normal); color: white; }
+    .timeline-dot.wait  { background: var(--color-surface); border-color: var(--color-border); color: var(--color-text-muted); }
+    .timeline-content { flex: 1; }
+    .timeline-stage    { font-weight: 600; font-size: var(--font-size-sm); }
+    .timeline-meta     { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: 2px; }
+    .timeline-detail   { font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-top: var(--space-1); }
+
+    /* LOT 헤더 카드 */
+    .lot-header-card {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      margin-bottom: var(--space-4);
+    }
+    .lot-header-card.fail { border-left: 4px solid var(--color-critical); background: #FFF5F5; }
+
+    /* 재고 경보 섹션 */
+    .alert-item {
+      display: flex; align-items: flex-start; gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-surface);
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--color-border);
+      margin-bottom: var(--space-2);
+    }
+    .alert-item.critical { border-left-color: var(--color-critical); background: #FFF5F5; }
+    .alert-item.warning  { border-left-color: var(--color-warning);  background: #FFFBEB; }
+    .alert-item-content  { flex: 1; }
+    .alert-item-name  { font-weight: 600; font-size: var(--font-size-sm); }
+    .alert-item-msg   { font-size: var(--font-size-xs); color: var(--color-text-secondary); margin-top: 2px; }
+
+    /* AI 플로팅 버튼 */
+    .ai-float-btn {
+      position: fixed; bottom: var(--space-6); right: var(--space-6);
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      color: white; font-size: 24px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-lg);
+      border: none; cursor: pointer; z-index: 200;
+      transition: all var(--transition-base);
+    }
+    .ai-float-btn:hover { background: var(--color-primary-dark); transform: scale(1.08); }
+
+    /* 재고량 시각화 */
+    .stock-ratio-bar {
+      display: flex; height: 6px; border-radius: var(--radius-full);
+      background: var(--color-border); overflow: hidden; margin-top: 4px;
+    }
+    .stock-ratio-fill {
+      border-radius: var(--radius-full);
+      transition: width .6s ease;
+    }
+
+    /* 사용 금지 배너 */
+    .use-forbidden-banner {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background: #FEE2E2; border: 2px solid var(--color-critical);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-3);
+      font-weight: 700; color: #991B1B;
+    }
+
+    @media (max-width: 640px) {
+      .form-drawer { width: 100%; }
+      .insp-toggle-group { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- GNB -->
+  <header class="gnb">
+    <a href="index.html" class="gnb-logo">⚙️ 경동글로벌텍 MES</a>
+    <div class="gnb-search">
+      <span class="icon">🔍</span>
+      <input type="search" placeholder="LOT번호, 품목코드, 공급처 검색…" aria-label="통합 검색">
+    </div>
+    <div class="gnb-actions">
+      <div class="gnb-alarm-badge" role="status" aria-label="위험 알람 2건">🔴 위험 2건</div>
+      <button class="gnb-icon-btn" aria-label="알림 3건">🔔<span class="gnb-badge" aria-hidden="true">3</span></button>
+      <button class="gnb-user" aria-label="사용자 메뉴">
+        <div class="gnb-user-avatar" aria-hidden="true">입</div>
+        입고담당 ▾
+      </button>
+      <button class="gnb-icon-btn" data-theme-toggle aria-label="다크모드 전환">🌙</button>
+    </div>
+  </header>
+
+  <!-- LNB -->
+  <nav class="lnb" aria-label="모듈 네비게이션">
+    <a href="dashboard.html" class="lnb-item"><span class="lnb-icon" aria-hidden="true">📊</span><span>AI 대시보드</span></a>
+    <a href="inventory.html" class="lnb-item active" aria-current="page"><span class="lnb-icon" aria-hidden="true">📦</span><span>입고재고관리</span></a>
+    <a href="quotation.html" class="lnb-item"><span class="lnb-icon" aria-hidden="true">💰</span><span>수주견적AI</span></a>
+    <a href="shipment.html"  class="lnb-item"><span class="lnb-icon" aria-hidden="true">🚚</span><span>출하물류</span></a>
+    <a href="process.html"   class="lnb-item"><span class="lnb-icon" aria-hidden="true">⚙️</span><span>공정관리</span></a>
+    <a href="admin.html"     class="lnb-item"><span class="lnb-icon" aria-hidden="true">👤</span><span>사용자/시스템</span></a>
+    <a href="master.html"    class="lnb-item"><span class="lnb-icon" aria-hidden="true">📋</span><span>기준정보</span></a>
+    <a href="data-mgmt.html" class="lnb-item"><span class="lnb-icon" aria-hidden="true">🗄️</span><span>데이터관리</span></a>
+    <a href="ai-agent.html"  class="lnb-item"><span class="lnb-icon" aria-hidden="true">🤖</span><span>AI Agent</span></a>
+    <a href="kpi.html"       class="lnb-item"><span class="lnb-icon" aria-hidden="true">📈</span><span>KPI 관리</span></a>
+  </nav>
+
+  <!-- Content -->
+  <main class="content" id="main-content">
+
+    <!-- 페이지 헤더 -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">입고재고관리</h1>
+        <p class="page-subtitle">원자재 입고 · LOT 추적 · 재고 현황 · AI 품질 분석</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="sync-badge" aria-label="ERP 동기화 정상">🟢 ERP 동기화 OK</span>
+        <span style="font-size:var(--font-size-xs);color:var(--color-text-muted)">02:00 배치 기준</span>
+      </div>
+    </div>
+
+    <!-- 서브탭 -->
+    <div class="sub-tabs" role="tablist" aria-label="입고재고관리 화면 선택">
+      <button class="sub-tab active" role="tab" aria-selected="true"  aria-controls="panel-inbound"  data-panel="inbound">2.1 입고관리</button>
+      <button class="sub-tab"        role="tab" aria-selected="false" aria-controls="panel-trace"    data-panel="trace">2.2 이력조회</button>
+      <button class="sub-tab"        role="tab" aria-selected="false" aria-controls="panel-datamgmt" data-panel="datamgmt">2.3 데이터관리</button>
+      <button class="sub-tab"        role="tab" aria-selected="false" aria-controls="panel-supplier" data-panel="supplier">2.4 공급처분석</button>
+      <button class="sub-tab"        role="tab" aria-selected="false" aria-controls="panel-agent"    data-panel="agent">2.5 AI Agent</button>
+    </div>
+
+    <!-- ========== [2.1] 입고관리 ========== -->
+    <div class="tab-panel active" id="panel-inbound" role="tabpanel" aria-label="입고관리">
+
+      <!-- 요약 카드 -->
+      <div class="card-grid mb-5" role="region" aria-label="입고재고 요약 지표" id="inv-summary-cards">
+        <article class="summary-card normal" tabindex="0" aria-label="오늘 입고 7건, 정상">
+          <div class="card-header"><span class="card-title">오늘 입고</span><span class="card-status-dot normal"></span></div>
+          <div class="card-value">7 <span class="card-unit">건</span></div>
+          <div class="card-footer">총 중량 1,240kg</div>
+        </article>
+        <article class="summary-card normal" tabindex="0" aria-label="총 재고 142품목, 정상">
+          <div class="card-header"><span class="card-title">총 재고</span><span class="card-status-dot normal"></span></div>
+          <div class="card-value">142 <span class="card-unit">품목</span></div>
+          <div class="card-footer">38,520kg 보유 중</div>
+        </article>
+        <article class="summary-card critical" tabindex="0" aria-label="위험재고 4품목, 안전재고 미달">
+          <span class="card-arrow" aria-hidden="true">›</span>
+          <div class="card-header"><span class="card-title">위험재고</span><span class="card-status-dot critical"></span></div>
+          <div class="card-value">4 <span class="card-unit">품목</span></div>
+          <div class="card-footer">안전재고 미달 — <strong>즉시 발주 검토</strong></div>
+        </article>
+        <article class="summary-card warning" tabindex="0" aria-label="불량재고 2건, 확인 필요">
+          <span class="card-arrow" aria-hidden="true">›</span>
+          <div class="card-header"><span class="card-title">불량/보류 재고</span><span class="card-status-dot warning"></span></div>
+          <div class="card-value">2 <span class="card-unit">건</span></div>
+          <div class="card-footer">불합격 · 조건부 — <strong>처리 필요</strong></div>
+        </article>
+      </div>
+
+      <!-- 필터 바 -->
+      <div class="filter-bar" role="search" aria-label="입고 목록 필터">
+        <div class="filter-search">
+          <span class="icon" aria-hidden="true">🔍</span>
+          <input type="search" id="inbound-search" placeholder="LOT번호, 품목코드, 공급처 검색…" aria-label="입고 검색">
+        </div>
+        <div class="filter-sep" aria-hidden="true"></div>
+        <select class="select" style="width:auto" id="inbound-filter-insp" aria-label="검사결과 필터">
+          <option value="">검사결과 전체</option>
+          <option value="pass">합격</option>
+          <option value="conditional">조건부합격</option>
+          <option value="fail">불합격</option>
+          <option value="pending">보류</option>
+        </select>
+        <select class="select" style="width:auto" aria-label="공급처 필터">
+          <option>공급처 전체</option>
+          <option>대한철강(SUP-007)</option>
+          <option>한국금속(SUP-012)</option>
+          <option>○○금속(SUP-019)</option>
+          <option>부품정밀(SUP-031)</option>
+        </select>
+        <div class="ml-auto">
+          <button class="btn btn-primary btn-lg" id="btn-open-register" aria-label="입고 등록">
+            ＋ 입고 등록
+          </button>
+        </div>
+      </div>
+
+      <!-- 입고 목록 테이블 -->
+      <div class="table-wrapper" role="region" aria-label="입고 목록">
+        <div class="table-header-row">
+          <span class="table-title">입고 목록</span>
+          <span class="text-sm text-muted" id="inbound-count"></span>
+        </div>
+        <table aria-label="입고 목록 테이블">
+          <thead>
+            <tr>
+              <th><input type="checkbox" aria-label="전체 선택"></th>
+              <th>LOT 번호</th>
+              <th>품목명 / 규격</th>
+              <th>공급처</th>
+              <th>중량(kg)</th>
+              <th>검사결과</th>
+              <th>입고시각</th>
+              <th>라벨</th>
+            </tr>
+          </thead>
+          <tbody id="inbound-tbody"></tbody>
+        </table>
+        <div class="pagination">
+          <span class="pagination-info" id="inbound-pagination">총 0건</span>
+          <div class="pagination-pages">
+            <button class="page-btn active">1</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== [2.2] 이력조회 ========== -->
+    <div class="tab-panel" id="panel-trace" role="tabpanel" aria-label="원자재 이력조회">
+
+      <!-- LOT 검색 -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <span class="section-card-title">LOT 이력조회</span>
+        </div>
+        <div class="flex gap-3 mb-4" style="flex-wrap:wrap">
+          <div style="flex:1;min-width:240px;position:relative">
+            <input type="text" class="input" id="lot-search-input"
+                   placeholder="LOT 번호 입력 (예: LOT-20260528-STL-001)"
+                   aria-label="LOT 번호 입력"
+                   value="LOT-20260528-STL-001">
+          </div>
+          <button class="btn btn-primary" id="btn-lot-search">🔍 조회</button>
+          <button class="btn btn-secondary" onclick="MES.toast.show('QR 카메라를 활성화합니다.', 'info')">
+            📷 QR 스캔
+          </button>
+        </div>
+      </div>
+
+      <!-- LOT 결과 -->
+      <div id="lot-result-area" style="display:none">
+
+        <!-- LOT 헤더 카드 -->
+        <div class="lot-header-card" id="lot-header-card" role="region" aria-label="LOT 정보">
+          <div class="flex items-center justify-between mb-3" style="flex-wrap:wrap;gap:var(--space-2)">
+            <div>
+              <span style="font-family:var(--font-mono);font-weight:700;font-size:var(--font-size-lg)" id="lot-no-display"></span>
+              <span class="badge normal ml-auto" id="lot-insp-badge" style="margin-left:var(--space-3)"></span>
+            </div>
+            <button class="btn btn-sm btn-secondary" onclick="MES.toast.show('라벨 인쇄 중…', 'info')">🏷 라벨 인쇄</button>
+          </div>
+          <div class="grid-3" style="gap:var(--space-3)">
+            <div>
+              <div class="text-xs text-muted">품목</div>
+              <div class="font-semibold text-sm" id="lot-item-name"></div>
+            </div>
+            <div>
+              <div class="text-xs text-muted">공급처</div>
+              <div class="font-semibold text-sm" id="lot-supplier"></div>
+            </div>
+            <div>
+              <div class="text-xs text-muted">현재 상태</div>
+              <div class="font-semibold text-sm" id="lot-current-stage"></div>
+            </div>
+            <div>
+              <div class="text-xs text-muted">입고 중량</div>
+              <div class="font-semibold text-sm" id="lot-in-qty"></div>
+            </div>
+            <div>
+              <div class="text-xs text-muted">사용 중량</div>
+              <div class="font-semibold text-sm" id="lot-used-qty"></div>
+            </div>
+            <div>
+              <div class="text-xs text-muted">잔량</div>
+              <div class="font-semibold text-sm" id="lot-remain-qty"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 타임라인 -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <span class="section-card-title">LOT 이력 타임라인</span>
+          </div>
+          <div class="lot-timeline" id="lot-timeline" role="list" aria-label="LOT 처리 이력"></div>
+        </div>
+
+        <!-- 영향범위 분석 -->
+        <div class="section-card">
+          <div class="section-card-header">
+            <span class="section-card-title">🔁 영향범위 분석 (역추적)</span>
+            <button class="btn btn-sm btn-secondary" id="btn-impact" aria-expanded="false" aria-controls="impact-result">
+              분석 실행
+            </button>
+          </div>
+          <div id="impact-result" style="display:none" role="region" aria-label="영향범위 분석 결과">
+            <div style="background:var(--color-bg);border-radius:var(--radius-md);padding:var(--space-4)">
+              <div class="flex gap-4 mb-3" style="flex-wrap:wrap">
+                <div>
+                  <div class="text-xs text-muted">연관 생산LOT</div>
+                  <div class="font-semibold text-sm">PLOT-2026-0345, PLOT-2026-0351</div>
+                </div>
+                <div>
+                  <div class="text-xs text-muted">영향 고객</div>
+                  <div class="font-semibold text-sm">A중공업 (SHIP-2026-0090, 2026-05-30 출하)</div>
+                </div>
+                <div>
+                  <div class="text-xs text-muted">미출하</div>
+                  <div class="font-semibold text-sm"><span class="badge warning">PLOT-2026-0351</span></div>
+                </div>
+              </div>
+              <button class="btn btn-sm btn-secondary" onclick="MES.toast.show('영향범위 목록을 CSV로 내보냅니다.', 'info')">
+                📥 목록 내보내기
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="lot-empty-state" class="empty-state">
+        <span class="empty-icon" aria-hidden="true">🔍</span>
+        <p class="empty-title">LOT 번호를 입력하고 조회하세요</p>
+        <p class="empty-desc">LOT 번호, QR 스캔으로 원자재 이력을 조회할 수 있습니다</p>
+      </div>
+    </div>
+
+    <!-- ========== [2.3] 데이터관리 ========== -->
+    <div class="tab-panel" id="panel-datamgmt" role="tabpanel" aria-label="입고 데이터관리">
+
+      <div class="page-header" style="margin-bottom:var(--space-4)">
+        <div></div>
+        <div class="flex gap-3">
+          <button class="btn btn-secondary" onclick="MES.toast.show('정합성 검증을 실행합니다…', 'info')">🔍 정합성 검증 실행</button>
+          <button class="btn btn-secondary" onclick="MES.toast.show('ERP 재동기화를 요청합니다…', 'info')">🔄 재동기화</button>
+        </div>
+      </div>
+
+      <!-- 정합성 오류 목록 -->
+      <div class="section-card mb-5">
+        <div class="section-card-header">
+          <span class="section-card-title">⚠ 정합성 오류 목록</span>
+          <span class="badge critical">2건</span>
+        </div>
+        <div class="table-wrapper">
+          <table aria-label="정합성 오류 목록">
+            <thead>
+              <tr><th>규칙</th><th>대상 입고ID</th><th>오류 내용</th><th>심각도</th><th>조치</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span style="font-family:var(--font-mono);font-size:var(--font-size-xs)">V-01</span></td>
+                <td><span style="font-family:var(--font-mono);font-size:var(--font-size-xs)">INB-20260528-031</span></td>
+                <td>중량(kg) 0 입력 — 필수 항목 누락</td>
+                <td><span class="badge critical" aria-label="차단">🔴 차단</span></td>
+                <td><button class="btn btn-sm btn-danger" onclick="MES.toast.show('오류 수정 폼을 엽니다.', 'warning')">수정</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:var(--font-mono);font-size:var(--font-size-xs)">V-05</span></td>
+                <td><span style="font-family:var(--font-mono);font-size:var(--font-size-xs)">INB-20260528-044</span></td>
+                <td>입고일시가 미래 일자로 입력됨 (2026-06-01)</td>
+                <td><span class="badge warning" aria-label="경고">🟡 경고</span></td>
+                <td><button class="btn btn-sm btn-secondary" onclick="MES.toast.show('오류 수정 폼을 엽니다.', 'warning')">수정</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ERP 동기화 현황 -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <span class="section-card-title">ERP(이카운트) 동기화 현황</span>
+          <span class="text-xs text-muted">마지막 동기화: 2026-05-28 02:00 (야간배치)</span>
+        </div>
+        <div style="margin-bottom:var(--space-3)">
+          <span class="sync-badge warning" aria-label="불일치 2건">🟡 불일치 2건</span>
+        </div>
+        <div class="table-wrapper">
+          <table aria-label="ERP 동기화 현황">
+            <thead>
+              <tr><th>LOT 번호</th><th>ERP 수량</th><th>MES 수량</th><th>일치 여부</th><th>조치</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span style="font-family:var(--font-mono);font-size:var(--font-size-xs)">LOT-20260527-STL-001</span></td>
+                <td>10</td><td>10</td>
+                <td><span class="badge normal" aria-label="일치">🟢 일치</span></td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td><span style="font-family:var(--font-mono);font-size:var(--font-size-xs)">LOT-20260527-STL-007</span></td>
+                <td>10</td><td>9</td>
+                <td><span class="badge critical" aria-label="불일치">🔴 불일치</span></td>
+                <td>
+                  <button class="btn btn-sm btn-secondary" onclick="MES.toast.show('LOT-20260527-STL-007 재동기화를 요청합니다. (MES 우선)', 'info')">재동기화</button>
+                </td>
+              </tr>
+              <tr>
+                <td><span style="font-family:var(--font-mono);font-size:var(--font-size-xs)">LOT-20260526-CUT-002</span></td>
+                <td>5</td><td>4</td>
+                <td><span class="badge critical" aria-label="불일치">🔴 불일치</span></td>
+                <td>
+                  <button class="btn btn-sm btn-secondary" onclick="MES.toast.show('재동기화를 요청합니다.', 'info')">재동기화</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-muted mt-4" style="margin-top:var(--space-3)">
+          * 충돌 시 MES 원천 우선(ER-2). 동기화 이력은 데이터관리 로그에서 확인하세요.
+        </p>
+      </div>
+    </div>
+
+    <!-- ========== [2.4] 공급처분석 ========== -->
+    <div class="tab-panel" id="panel-supplier" role="tabpanel" aria-label="공급처 품질분석">
+
+      <div class="filter-bar mb-5">
+        <select class="select" style="width:auto" aria-label="기간 선택">
+          <option>2026-Q2</option><option>2026-Q1</option><option>2025-Q4</option>
+        </select>
+        <select class="select" style="width:auto" aria-label="공급처 선택">
+          <option>전체 공급처</option>
+          <option>대한철강(SUP-007)</option>
+          <option>한국금속(SUP-012)</option>
+          <option>○○금속(SUP-019)</option>
+        </select>
+        <div class="ml-auto">
+          <button class="btn btn-secondary btn-sm" onclick="MES.toast.show('분석 결과를 내보냅니다.', 'info')">📥 내보내기</button>
+        </div>
+      </div>
+
+      <!-- 공급처 순위 + 불량률 차트 -->
+      <div class="grid-2 mb-5">
+        <div class="section-card">
+          <div class="section-card-header"><span class="section-card-title">공급처 평가 순위</span></div>
+          <div role="list" aria-label="공급처 평가 순위">
+            <div class="flex items-center gap-3" style="padding:var(--space-2) 0;border-bottom:1px solid var(--color-border)" role="listitem">
+              <span style="width:24px;text-align:center;font-weight:700;color:var(--color-primary)">1</span>
+              <span style="flex:1;font-weight:600">대한철강 (SUP-007)</span>
+              <span class="badge normal" aria-label="A등급 92점">A 92</span>
+            </div>
+            <div class="flex items-center gap-3" style="padding:var(--space-2) 0;border-bottom:1px solid var(--color-border)" role="listitem">
+              <span style="width:24px;text-align:center;font-weight:700;color:var(--color-text-secondary)">2</span>
+              <span style="flex:1;font-weight:600">부품정밀 (SUP-031)</span>
+              <span class="badge normal" aria-label="A등급 88점">A 88</span>
+            </div>
+            <div class="flex items-center gap-3" style="padding:var(--space-2) 0;border-bottom:1px solid var(--color-border)" role="listitem">
+              <span style="width:24px;text-align:center;font-weight:700;color:var(--color-text-secondary)">3</span>
+              <span style="flex:1;font-weight:600">한국금속 (SUP-012)</span>
+              <span class="badge warning" aria-label="B등급 78점">B 78</span>
+            </div>
+            <div class="flex items-center gap-3" style="padding:var(--space-2) 0" role="listitem">
+              <span style="width:24px;text-align:center;font-weight:700;color:var(--color-critical)">4</span>
+              <span style="flex:1;font-weight:600">○○금속 (SUP-019)</span>
+              <span class="badge critical" aria-label="C등급 61점, 위험">C 61 ⚠</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-card-header">
+            <span class="section-card-title">불량률 추이 (최근 6개월)</span>
+          </div>
+          <div id="chart-supplier-defect" style="height:180px"></div>
+          <div class="flex gap-4 mt-3" style="font-size:10px;color:var(--color-text-muted)">
+            <span>— 대한철강</span>
+            <span>— 한국금속</span>
+            <span style="color:var(--color-critical)">— ○○금속</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 공급처 비교 테이블 -->
+      <div class="section-card">
+        <div class="section-card-header"><span class="section-card-title">공급처 상세 비교</span></div>
+        <div class="table-wrapper">
+          <table aria-label="공급처 비교 테이블">
+            <thead>
+              <tr><th>공급처</th><th>불량률</th><th>납품건수</th><th>편차(σ)</th><th>점수</th><th>등급</th><th>리스크</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>대한철강 (SUP-007)</td>
+                <td>1.2%</td><td>48</td><td>0.004</td><td>92</td>
+                <td><span class="badge normal" aria-label="A등급">A</span></td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>부품정밀 (SUP-031)</td>
+                <td>1.8%</td><td>32</td><td>0.007</td><td>88</td>
+                <td><span class="badge normal" aria-label="A등급">A</span></td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>한국금속 (SUP-012)</td>
+                <td>4.2%</td><td>27</td><td>0.018</td><td>78</td>
+                <td><span class="badge warning" aria-label="B등급">B</span></td>
+                <td><span class="badge warning" aria-label="중간 위험">⚠ 중간</span></td>
+              </tr>
+              <tr style="border-left:3px solid var(--color-critical)">
+                <td><strong>○○금속 (SUP-019)</strong></td>
+                <td style="color:var(--color-critical);font-weight:700">7.1%</td>
+                <td>21</td><td>0.031</td><td>61</td>
+                <td><span class="badge critical" aria-label="C등급">C</span></td>
+                <td><span class="badge critical" aria-label="높은 위험">⚠ 높음</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== [2.5] AI Agent ========== -->
+    <div class="tab-panel" id="panel-agent" role="tabpanel" aria-label="입고 AI Agent">
+
+      <div class="section-card" style="max-width:800px">
+        <div class="section-card-header">
+          <span class="section-card-title">🤖 입고 AI Agent</span>
+          <button class="btn btn-sm btn-ghost" onclick="MES.toast.show('질의 이력을 표시합니다.', 'info')">질의 이력 ▼</button>
+        </div>
+
+        <!-- 채팅 메시지 -->
+        <div id="chat-messages" style="min-height:300px;max-height:460px;overflow-y:auto;padding:var(--space-3);background:var(--color-bg);border-radius:var(--radius-md);margin-bottom:var(--space-3)" role="log" aria-label="AI 대화 내용" aria-live="polite">
+
+          <!-- 사용자 메시지 -->
+          <div style="display:flex;justify-content:flex-end;margin-bottom:var(--space-3)">
+            <div style="background:var(--color-primary);color:white;border-radius:12px 12px 2px 12px;padding:var(--space-2) var(--space-4);max-width:80%;font-size:var(--font-size-sm)">
+              LOT-20260528-STL-001 자재 공급처의 과거 품질 이력은 어때?
+            </div>
+          </div>
+
+          <!-- AI 응답 -->
+          <div style="display:flex;gap:var(--space-2);margin-bottom:var(--space-3)">
+            <span style="font-size:24px;flex-shrink:0" aria-hidden="true">🤖</span>
+            <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:2px 12px 12px 12px;padding:var(--space-3) var(--space-4);max-width:85%;font-size:var(--font-size-sm)">
+              <p style="margin-bottom:var(--space-2)">
+                <strong>대한철강(SUP-007)</strong>은 최근 1년 불량률 <strong>1.2%</strong>로 <span class="badge normal">A등급</span>입니다.
+                동일 규격 SS400 10T 과거 불량 사례는 없습니다.
+              </p>
+              <p style="margin-bottom:var(--space-2)">
+                <span class="badge normal" style="font-size:var(--font-size-sm);padding:4px 12px" aria-label="합격 권장">👉 판단: 🟢 합격 권장</span>
+              </p>
+              <!-- 근거 출처 칩 -->
+              <div style="background:var(--color-bg);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);margin-top:var(--space-2)">
+                <div style="font-size:var(--font-size-xs);color:var(--color-text-muted);margin-bottom:var(--space-1)">근거 출처</div>
+                <div style="display:flex;gap:var(--space-2);flex-wrap:wrap">
+                  <button class="btn btn-sm btn-ghost" style="font-size:10px" onclick="MES.toast.show('공급처 품질 이력(SUP-007/2025)을 엽니다.', 'info')">
+                    📄 공급처 품질(SUP-007/2025)
+                  </button>
+                  <button class="btn btn-sm btn-ghost" style="font-size:10px" onclick="MES.toast.show('입고검사 기준(M7.1/STL-SS400)을 엽니다.', 'info')">
+                    📋 검사기준(M7.1/STL-SS400)
+                  </button>
+                </div>
+              </div>
+              <p style="font-size:var(--font-size-xs);color:var(--color-text-muted);margin-top:var(--space-2)">
+                유사 불량 사례: 없음 · 응답 2.1초
+              </p>
+            </div>
+          </div>
+
+          <!-- 사용자 메시지 2 -->
+          <div style="display:flex;justify-content:flex-end;margin-bottom:var(--space-3)">
+            <div style="background:var(--color-primary);color:white;border-radius:12px 12px 2px 12px;padding:var(--space-2) var(--space-4);max-width:80%;font-size:var(--font-size-sm)">
+              SUS304 6T의 현재 재고 상태는?
+            </div>
+          </div>
+
+          <!-- AI 응답 2 -->
+          <div style="display:flex;gap:var(--space-2);margin-bottom:var(--space-3)">
+            <span style="font-size:24px;flex-shrink:0" aria-hidden="true">🤖</span>
+            <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:2px 12px 12px 12px;padding:var(--space-3) var(--space-4);max-width:85%;font-size:var(--font-size-sm)">
+              <p style="margin-bottom:var(--space-2)">
+                <strong>SUS304 6T 플레이트</strong>(STL-SUS304-6T) 현재 재고는 <strong>6매</strong>입니다.
+                안전재고 기준(<strong>8매</strong>) 미달 상태입니다.
+              </p>
+              <span class="badge critical" style="font-size:var(--font-size-sm);padding:4px 12px" aria-label="긴급 발주 필요">⚠ 판단: 긴급 발주 필요</span>
+              <div style="background:var(--color-bg);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);margin-top:var(--space-2)">
+                <div style="font-size:var(--font-size-xs);color:var(--color-text-muted);margin-bottom:var(--space-1)">근거 출처</div>
+                <button class="btn btn-sm btn-ghost" style="font-size:10px" onclick="MES.toast.show('재고 현황(A-창고-02)을 엽니다.', 'info')">
+                  📦 재고 현황(A-창고-02)
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 입력창 -->
+        <div class="flex gap-3">
+          <input type="text" class="input" id="chat-input" placeholder="궁금한 LOT, 공급처, 재고에 대해 질문하세요…" aria-label="AI 질문 입력" style="flex:1">
+          <button class="btn btn-primary" id="btn-chat-send" aria-label="전송">전송</button>
+          <button class="btn btn-secondary btn-icon" onclick="MES.toast.show('음성 입력을 시작합니다.', 'info')" aria-label="음성 입력">🎤</button>
+        </div>
+        <p style="font-size:var(--font-size-xs);color:var(--color-text-muted);margin-top:var(--space-2)">
+          * AI 판단은 참고용입니다. 최종 결정은 품질관리자가 합니다.
+        </p>
+      </div>
+    </div>
+
+    <!-- 재고 경보 섹션 (2.1 탭 하단 — 전체 노출) -->
+    <div id="stock-alerts-section" style="margin-top:var(--space-5)" role="region" aria-label="재고 경보">
+      <div class="section-card">
+        <div class="section-card-header">
+          <span class="section-card-title">🔴 재고 경보</span>
+          <span class="badge critical" id="alert-badge-count"></span>
+        </div>
+        <div id="stock-alerts-list" aria-label="재고 경보 목록"></div>
+      </div>
+    </div>
+
+    <!-- 재고 현황 테이블 -->
+    <div class="table-wrapper mt-4" id="stock-table-section" style="margin-top:var(--space-5)" role="region" aria-label="재고 현황">
+      <div class="table-header-row">
+        <span class="table-title">재고 현황</span>
+        <div class="flex gap-2">
+          <button class="btn btn-sm btn-secondary" onclick="MES.toast.show('재고 현황을 엑셀로 내보냅니다.', 'info')">📥 엑셀</button>
+        </div>
+      </div>
+      <table aria-label="재고 현황 테이블">
+        <thead>
+          <tr>
+            <th>품목코드</th>
+            <th>품목명</th>
+            <th>위치</th>
+            <th>현재량</th>
+            <th>안전재고</th>
+            <th>재고율</th>
+            <th>최종갱신</th>
+            <th>상태</th>
+          </tr>
+        </thead>
+        <tbody id="stock-tbody"></tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── 입고 등록 폼 드로어 ── -->
+<div class="form-drawer-overlay" id="register-drawer-overlay">
+  <div class="form-drawer" role="dialog" aria-modal="true" aria-label="입고 등록">
+    <div class="form-drawer-header">
+      <h2 style="font-size:var(--font-size-lg);font-weight:700">입고 등록</h2>
+      <button class="btn btn-ghost btn-icon" id="btn-close-drawer" aria-label="드로어 닫기">✕</button>
+    </div>
+    <div class="form-drawer-body">
+
+      <div style="background:#FEF9C3;border:1px solid var(--color-warning);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin-bottom:var(--space-4);font-size:var(--font-size-xs);color:#854D0E">
+        ⚠ LOT 번호는 저장 후 시스템이 자동 부여합니다. 직접 입력 불가.
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="f-item-code">품목코드 <span class="required">*</span></label>
+        <input type="text" class="input" id="f-item-code" placeholder="STL-SS400-10T" autocomplete="off" aria-required="true">
+        <div class="field-error" id="err-item-code" role="alert" style="display:none">품목코드를 입력해 주세요.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="f-item-spec">규격 <span style="font-size:var(--font-size-xs);color:var(--color-text-muted)">(자동 채움)</span></label>
+        <input type="text" class="input" id="f-item-spec" placeholder="품목 선택 시 자동 채움" readonly style="background:var(--color-bg)">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="f-supplier">공급처 <span class="required">*</span></label>
+        <select class="select" id="f-supplier" aria-required="true">
+          <option value="">공급처를 선택하세요</option>
+          <option value="SUP-007">대한철강 (SUP-007)</option>
+          <option value="SUP-012">한국금속 (SUP-012)</option>
+          <option value="SUP-019">○○금속 (SUP-019)</option>
+          <option value="SUP-031">부품정밀 (SUP-031)</option>
+        </select>
+        <div class="field-error" id="err-supplier" role="alert" style="display:none">공급처를 선택해 주세요.</div>
+      </div>
+
+      <div class="flex gap-3">
+        <div class="form-group" style="flex:2">
+          <label class="form-label" for="f-weight">중량(kg) <span class="required">*</span></label>
+          <input type="number" class="input" id="f-weight" placeholder="226.1" min="0.1" step="0.1" inputmode="decimal" aria-required="true">
+          <div class="field-error" id="err-weight" role="alert" style="display:none">중량을 입력해 주세요.</div>
+        </div>
+        <div class="form-group" style="flex:1">
+          <label class="form-label" for="f-qty">수량 <span class="required">*</span></label>
+          <input type="number" class="input" id="f-qty" placeholder="5" min="1" inputmode="numeric" aria-required="true">
+        </div>
+        <div class="form-group" style="flex:1">
+          <label class="form-label" for="f-unit">단위</label>
+          <select class="select" id="f-unit"><option>EA</option><option>매</option><option>본</option><option>m</option><option>kg</option></select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">검사결과 <span class="required">*</span></label>
+        <div class="insp-toggle-group" role="group" aria-label="검사결과 선택" id="insp-toggle-group">
+          <button class="insp-btn" data-insp="pass"        type="button" aria-pressed="false">🟢 합격</button>
+          <button class="insp-btn" data-insp="conditional" type="button" aria-pressed="false">🟡 조건부합격</button>
+          <button class="insp-btn" data-insp="fail"        type="button" aria-pressed="false">🔴 불합격</button>
+          <button class="insp-btn" data-insp="pending"     type="button" aria-pressed="false">⏳ 보류</button>
+        </div>
+        <div class="field-error" id="err-insp" role="alert" style="display:none">검사결과를 선택해 주세요.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="f-inbound-at">입고 일시</label>
+        <input type="datetime-local" class="input" id="f-inbound-at">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="f-attachment">시험성적서 / 사진 첨부</label>
+        <input type="file" class="input" id="f-attachment" accept=".pdf,.jpg,.jpeg,.png" aria-label="파일 첨부">
+        <p style="font-size:var(--font-size-xs);color:var(--color-text-muted);margin-top:4px">PDF, JPG, PNG (S3 저장)</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="f-note">비고</label>
+        <textarea class="input" id="f-note" rows="3" placeholder="특이사항 입력…"></textarea>
+      </div>
+
+    </div>
+    <div class="form-drawer-footer">
+      <button class="btn btn-secondary" id="btn-temp-save" type="button" onclick="MES.toast.show('임시저장되었습니다. 연결 복구 시 자동 전송됩니다.', 'warning')">임시저장</button>
+      <button class="btn btn-secondary" id="btn-cancel-drawer" type="button">취소</button>
+      <button class="btn btn-primary" id="btn-save-register" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI 플로팅 버튼 -->
+<button class="ai-float-btn" aria-label="AI Agent 열기"
+        onclick="document.querySelector('[data-panel=agent]').click()">
+  💬
+</button>
+
+<script src="../scripts/app.js"></script>
+<script>
+/* ── 입고재고관리 페이지 초기화 ── */
+
+const INSP_LABELS = {
+  pass: { text: '합격',      badge: 'normal',   icon: '🟢' },
+  conditional: { text: '조건부합격', badge: 'warning', icon: '🟡' },
+  fail: { text: '불합격',    badge: 'critical', icon: '🔴' },
+  pending: { text: '보류',   badge: 'pending',  icon: '⏳' }
+};
+
+/* ── 서브탭 전환 ── */
+document.querySelectorAll('.sub-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.sub-tab').forEach(t => {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    tab.classList.add('active');
+    tab.setAttribute('aria-selected', 'true');
+
+    const target = tab.dataset.panel;
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    const panel = document.getElementById('panel-' + target);
+    if (panel) panel.classList.add('active');
+
+    // 재고 경보/재고현황은 입고관리 탭에서만 표시
+    const showExtra = target === 'inbound';
+    document.getElementById('stock-alerts-section').style.display = showExtra ? '' : 'none';
+    document.getElementById('stock-table-section').style.display  = showExtra ? '' : 'none';
+  });
+});
+
+/* ── 품목코드 자동완성 (mock) ── */
+const itemSpecs = {
+  'STL-SS400-10T':  'SS400 10T 1200×2400',
+  'STL-SS400-6T':   'SS400 6T 1200×2400',
+  'STL-SUS304-6T':  'SUS304 6T 1000×2000',
+  'BAR-S45C-R50':   'S45C 환봉 Ø50 L3000',
+  'PIP-A106-2IN':   'A106 탄소강 파이프 2"',
+  'ELC-WLD-308L':   '308L 용접봉 5kg/봉',
+  'GAS-AR-T50':     '아르곤 가스 T-50',
+  'BLT-M20-STS':    '스테인리스 볼트 M20×80 SUS316'
+};
+document.getElementById('f-item-code').addEventListener('input', function() {
+  const spec = itemSpecs[this.value.toUpperCase()];
+  document.getElementById('f-item-spec').value = spec || '';
+});
+
+/* ── 검사결과 토글 ── */
+let selectedInsp = '';
+document.querySelectorAll('.insp-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.insp-btn').forEach(b => {
+      b.classList.remove('selected-pass', 'selected-conditional', 'selected-fail', 'selected-pending');
+      b.setAttribute('aria-pressed', 'false');
+    });
+    const insp = btn.dataset.insp;
+    selectedInsp = insp;
+    btn.classList.add('selected-' + insp);
+    btn.setAttribute('aria-pressed', 'true');
+    document.getElementById('err-insp').style.display = 'none';
+  });
+});
+
+/* ── 입고 등록 드로어 열기/닫기 ── */
+const drawerOverlay = document.getElementById('register-drawer-overlay');
+
+document.getElementById('btn-open-register').addEventListener('click', () => {
+  drawerOverlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  // 기본 날짜/시각 설정
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  document.getElementById('f-inbound-at').value =
+    `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+});
+
+const closeDrawer = () => {
+  drawerOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+};
+document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+document.getElementById('btn-cancel-drawer').addEventListener('click', closeDrawer);
+drawerOverlay.addEventListener('click', e => { if (e.target === drawerOverlay) closeDrawer(); });
+
+/* ── 저장 (유효성 검사) ── */
+document.getElementById('btn-save-register').addEventListener('click', () => {
+  const itemCode = document.getElementById('f-item-code').value.trim();
+  const supplier  = document.getElementById('f-supplier').value;
+  const weight    = document.getElementById('f-weight').value;
+  let valid = true;
+
+  document.getElementById('err-item-code').style.display = itemCode ? 'none' : '';
+  document.getElementById('f-item-code').classList.toggle('error', !itemCode);
+  if (!itemCode) { valid = false; document.getElementById('f-item-code').focus(); }
+
+  document.getElementById('err-supplier').style.display = supplier ? 'none' : '';
+  document.getElementById('f-supplier').classList.toggle('error', !supplier);
+  if (!supplier && valid) { valid = false; document.getElementById('f-supplier').focus(); }
+
+  document.getElementById('err-weight').style.display = weight ? 'none' : '';
+  document.getElementById('f-weight').classList.toggle('error', !weight);
+  if (!weight && valid) { valid = false; document.getElementById('f-weight').focus(); }
+
+  document.getElementById('err-insp').style.display = selectedInsp ? 'none' : '';
+  if (!selectedInsp && valid) { valid = false; }
+
+  if (!valid) { MES.toast.error('필수 항목을 모두 입력해 주세요.'); return; }
+
+  // Mock 저장 성공
+  const today = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const lotNo = `LOT-${today.getFullYear()}${pad(today.getMonth()+1)}${pad(today.getDate())}-STL-${String(Math.floor(Math.random()*900)+100)}`;
+  closeDrawer();
+  MES.toast.success(`${lotNo} 등록 완료. 라벨 인쇄를 진행하시겠어요?`);
+  selectedInsp = '';
+  document.querySelectorAll('.insp-btn').forEach(b => {
+    b.classList.remove('selected-pass','selected-conditional','selected-fail','selected-pending');
+    b.setAttribute('aria-pressed','false');
+  });
+});
+
+/* ── 입고 목록 테이블 렌더 ── */
+function renderInboundTable(tbody, data) {
+  if (!tbody) return;
+  tbody.innerHTML = data.map(row => {
+    const insp = INSP_LABELS[row.inspResult] || { text: row.inspResult, badge: 'pending', icon: '?' };
+    const rowClass = row.inspResult === 'fail' ? 'alarm-critical' : row.inspResult === 'conditional' ? 'alarm-warning' : '';
+    return `
+      <tr class="${rowClass}" tabindex="0"
+          aria-label="${row.lot}, ${row.itemName}, ${row.supplier}, 검사결과 ${insp.text}"
+          onclick="handleInboundRowClick('${row.lot}')">
+        <td><input type="checkbox" aria-label="${row.lot} 선택"></td>
+        <td><span style="font-family:var(--font-mono);font-size:var(--font-size-xs)">${row.lot}</span></td>
+        <td>
+          <div style="font-weight:600;font-size:var(--font-size-sm)">${row.itemName}</div>
+          <div style="font-size:var(--font-size-xs);color:var(--color-text-muted)">${row.spec}</div>
+        </td>
+        <td>${row.supplier}</td>
+        <td style="font-family:var(--font-mono)">${row.weight.toLocaleString()}</td>
+        <td><span class="badge ${insp.badge}" aria-label="검사결과: ${insp.text}">${insp.icon} ${insp.text}</span></td>
+        <td style="font-family:var(--font-mono)">${row.inboundAt}</td>
+        <td>
+          <button class="btn btn-sm btn-secondary btn-icon"
+                  onclick="event.stopPropagation();MES.toast.show('${row.lot} 라벨 인쇄 중…', 'info')"
+                  aria-label="${row.lot} 라벨 인쇄">🏷</button>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function handleInboundRowClick(lot) {
+  // 이력조회 탭으로 이동 + LOT 자동 조회
+  document.querySelector('[data-panel="trace"]').click();
+  document.getElementById('lot-search-input').value = lot;
+  document.getElementById('btn-lot-search').click();
+}
+
+/* ── 재고 현황 테이블 렌더 ── */
+function renderStockTable(tbody, stocks) {
+  if (!tbody) return;
+  tbody.innerHTML = stocks.map(s => {
+    const ratio = Math.min(Math.round((s.currentQty / s.maxQty) * 100), 100);
+    const safetyRatio = Math.round((s.safetyQty / s.maxQty) * 100);
+    const barColor = s.status === 'critical' ? 'var(--color-critical)'
+                   : s.status === 'warning'  ? 'var(--color-warning)'
+                   : 'var(--color-normal)';
+    return `
+      <tr tabindex="0" aria-label="${s.itemName}, ${s.location}, 현재 ${s.currentQty}${s.unit}, 안전재고 ${s.safetyQty}${s.unit}">
+        <td><span style="font-family:var(--font-mono);font-size:var(--font-size-xs)">${s.itemCode}</span></td>
+        <td style="font-weight:600">${s.itemName}</td>
+        <td>${s.location}</td>
+        <td style="font-family:var(--font-mono)">${s.currentQty} ${s.unit}</td>
+        <td style="font-family:var(--font-mono);color:var(--color-text-muted)">${s.safetyQty} ${s.unit}</td>
+        <td style="width:100px">
+          <div style="font-size:10px;text-align:right;margin-bottom:2px">${ratio}%</div>
+          <div class="stock-ratio-bar">
+            <div class="stock-ratio-fill" style="width:${ratio}%;background:${barColor}"
+                 role="progressbar" aria-valuenow="${ratio}" aria-valuemin="0" aria-valuemax="100"
+                 aria-label="재고 ${ratio}%"></div>
+          </div>
+          <div style="font-size:9px;color:var(--color-text-muted);margin-top:1px">안전재고 ${safetyRatio}%</div>
+        </td>
+        <td style="font-size:var(--font-size-xs);color:var(--color-text-muted)">${s.lastUpdated}</td>
+        <td><span class="badge ${s.status === 'critical' ? 'critical' : s.status === 'warning' ? 'warning' : 'normal'}"
+                 aria-label="${s.status === 'critical' ? '위험' : s.status === 'warning' ? '주의' : '정상'}">
+          ${s.status === 'critical' ? '🔴 위험' : s.status === 'warning' ? '🟡 주의' : '🟢 정상'}
+        </span></td>
+      </tr>`;
+  }).join('');
+}
+
+/* ── 재고 경보 렌더 ── */
+function renderStockAlerts(container, alerts) {
+  if (!container) return;
+  document.getElementById('alert-badge-count').textContent = `${alerts.length}건`;
+  container.innerHTML = alerts.map(a => `
+    <div class="alert-item ${a.type}" role="listitem"
+         aria-label="${a.itemName}, ${a.message}">
+      <span style="font-size:20px;flex-shrink:0" aria-hidden="true">${a.type === 'critical' ? '🔴' : '🟡'}</span>
+      <div class="alert-item-content">
+        <div class="alert-item-name">${a.itemName} <span style="font-size:var(--font-size-xs);color:var(--color-text-muted);font-family:var(--font-mono)">(${a.itemCode})</span></div>
+        <div class="alert-item-msg">${a.message}</div>
+      </div>
+      <div style="flex-shrink:0">
+        <span class="badge ${a.type === 'critical' ? 'critical' : 'warning'}" aria-label="${a.action}">${a.action}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ── LOT 이력조회 ── */
+const LOT_DATA = {
+  'LOT-20260528-STL-001': {
+    lot: 'LOT-20260528-STL-001',
+    itemName: 'SS400 10T 플레이트',
+    supplier: '대한철강 (SUP-007)',
+    inspResult: 'pass',
+    currentStage: '사용중 (in-use)',
+    inQty: '226.1kg',
+    usedQty: '120.0kg',
+    remainQty: '106.1kg',
+    stages: [
+      { stage: '입고', done: true, time: '2026-05-28 08:20', detail: '226.1kg · INB-20260528-001 · 검사: 🟢합격', link: null },
+      { stage: '사용', done: true, time: '2026-05-28 10:15', detail: '120.0kg · WO-2026-0345 (레이저커팅) → 공정관리', link: 'process.html' },
+      { stage: '출하', done: false, time: '대기',            detail: '잔량 106.1kg → 출하물류',                  link: 'shipment.html' }
+    ]
+  },
+  'LOT-20260528-STL-002': {
+    lot: 'LOT-20260528-STL-002',
+    itemName: 'SUS304 6T 플레이트',
+    supplier: '한국금속 (SUP-012)',
+    inspResult: 'conditional',
+    currentStage: '보류중 (on-hold)',
+    inQty: '282kg',
+    usedQty: '0kg',
+    remainQty: '282kg',
+    stages: [
+      { stage: '입고', done: true, time: '2026-05-28 08:45', detail: '282kg · INB-20260528-002 · 검사: 🟡조건부합격', link: null },
+      { stage: '사용', done: false, time: '보류 — 품질팀 확인 필요', detail: '', link: null },
+      { stage: '출하', done: false, time: '대기', detail: '', link: null }
+    ]
+  },
+  'LOT-20260528-CUT-001': {
+    lot: 'LOT-20260528-CUT-001',
+    itemName: 'S45C 환봉 Ø50',
+    supplier: '○○금속 (SUP-019)',
+    inspResult: 'fail',
+    currentStage: '불합격 — 반품 대기',
+    inQty: '441kg',
+    usedQty: '0kg',
+    remainQty: '441kg',
+    stages: [
+      { stage: '입고', done: true, time: '2026-05-28 09:05', detail: '441kg · INB-20260528-003 · 검사: 🔴불합격', link: null },
+      { stage: '반품', done: false, time: '처리 필요', detail: '사용 금지 — 공급처 반품 처리 후 재발주', link: null },
+      { stage: '출하', done: false, time: '해당 없음', detail: '', link: null }
+    ]
+  }
+};
+
+document.getElementById('btn-lot-search').addEventListener('click', () => {
+  const lotNo = document.getElementById('lot-search-input').value.trim();
+  const data = LOT_DATA[lotNo];
+  const resultArea = document.getElementById('lot-result-area');
+  const emptyState = document.getElementById('lot-empty-state');
+
+  if (!data) {
+    resultArea.style.display = 'none';
+    emptyState.style.display = '';
+    emptyState.querySelector('.empty-title').textContent = 'LOT를 찾을 수 없습니다';
+    emptyState.querySelector('.empty-desc').textContent = `'${lotNo}'에 해당하는 입고 이력이 없습니다.`;
+    return;
+  }
+
+  emptyState.style.display = 'none';
+  resultArea.style.display = '';
+
+  // 헤더 카드
+  const headerCard = document.getElementById('lot-header-card');
+  headerCard.className = 'lot-header-card' + (data.inspResult === 'fail' ? ' fail' : '');
+
+  document.getElementById('lot-no-display').textContent = data.lot;
+  document.getElementById('lot-item-name').textContent = data.itemName;
+  document.getElementById('lot-supplier').textContent = data.supplier;
+  document.getElementById('lot-current-stage').textContent = data.currentStage;
+  document.getElementById('lot-in-qty').textContent = data.inQty;
+  document.getElementById('lot-used-qty').textContent = data.usedQty;
+  document.getElementById('lot-remain-qty').textContent = data.remainQty;
+
+  const insp = INSP_LABELS[data.inspResult];
+  const badge = document.getElementById('lot-insp-badge');
+  badge.className = `badge ${insp.badge}`;
+  badge.textContent = `${insp.icon} ${insp.text}`;
+
+  // 사용 금지 배너 (불합격/보류)
+  const existingBanner = headerCard.querySelector('.use-forbidden-banner');
+  if (existingBanner) existingBanner.remove();
+  if (data.inspResult === 'fail' || data.inspResult === 'conditional') {
+    const banner = document.createElement('div');
+    banner.className = 'use-forbidden-banner';
+    banner.setAttribute('role', 'alert');
+    banner.setAttribute('aria-live', 'assertive');
+    banner.innerHTML = `<span aria-hidden="true">⛔</span> 사용 금지 — ${insp.text} LOT입니다. 품질팀 확인 후 처리하세요.`;
+    headerCard.insertBefore(banner, headerCard.firstChild);
+  }
+
+  // 타임라인
+  const timeline = document.getElementById('lot-timeline');
+  timeline.innerHTML = data.stages.map(s => `
+    <div class="timeline-item" role="listitem" aria-label="${s.stage}, ${s.done ? '완료' : '대기'}">
+      <div class="timeline-dot ${s.done ? 'done' : 'wait'}" aria-hidden="true">${s.done ? '✓' : '○'}</div>
+      <div class="timeline-content">
+        <div class="timeline-stage">${s.stage} <span class="badge ${s.done ? 'normal' : 'pending'}">${s.done ? '완료' : '대기'}</span></div>
+        <div class="timeline-meta">${s.time}</div>
+        ${s.detail ? `<div class="timeline-detail">${s.detail}${s.link ? ` <a href="${s.link}" class="btn btn-sm btn-ghost" style="font-size:10px">이동 ›</a>` : ''}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+});
+
+/* ── 영향범위 분석 토글 ── */
+document.getElementById('btn-impact').addEventListener('click', function() {
+  const result = document.getElementById('impact-result');
+  const visible = result.style.display !== 'none';
+  result.style.display = visible ? 'none' : '';
+  this.textContent = visible ? '분석 실행' : '접기';
+  this.setAttribute('aria-expanded', String(!visible));
+  if (!visible) MES.toast.show('영향범위 분석을 완료했습니다.', 'success');
+});
+
+/* ── 공급처분석 차트 (mock bar) ── */
+function renderSupplierChart() {
+  const container = document.getElementById('chart-supplier-defect');
+  if (!container) return;
+  const data = [
+    { label: '12월', value: 1.4 },
+    { label: '1월',  value: 1.2 },
+    { label: '2월',  value: 1.0 },
+    { label: '3월',  value: 1.3 },
+    { label: '4월',  value: 1.1 },
+    { label: '5월',  value: 1.2 }
+  ];
+  MES.renderBarChart(container, data, { height: 180 });
+}
+
+/* ── AI 채팅 전송 ── */
+document.getElementById('btn-chat-send').addEventListener('click', () => {
+  const input = document.getElementById('chat-input');
+  const q = input.value.trim();
+  if (!q) return;
+
+  const messages = document.getElementById('chat-messages');
+  // 사용자 메시지 추가
+  const userMsg = document.createElement('div');
+  userMsg.style.cssText = 'display:flex;justify-content:flex-end;margin-bottom:12px';
+  userMsg.innerHTML = `<div style="background:var(--color-primary);color:white;border-radius:12px 12px 2px 12px;padding:8px 16px;max-width:80%;font-size:13px">${q}</div>`;
+  messages.appendChild(userMsg);
+
+  input.value = '';
+
+  // AI 로딩
+  const loading = document.createElement('div');
+  loading.style.cssText = 'display:flex;gap:8px;margin-bottom:12px';
+  loading.innerHTML = `<span style="font-size:24px">🤖</span><div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:2px 12px 12px 12px;padding:8px 16px;font-size:13px;color:var(--color-text-muted)">⏳ 이력을 찾고 있어요…</div>`;
+  messages.appendChild(loading);
+  messages.scrollTop = messages.scrollHeight;
+
+  // Mock 응답
+  setTimeout(() => {
+    loading.remove();
+    const aiMsg = document.createElement('div');
+    aiMsg.style.cssText = 'display:flex;gap:8px;margin-bottom:12px';
+    aiMsg.innerHTML = `
+      <span style="font-size:24px">🤖</span>
+      <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:2px 12px 12px 12px;padding:12px 16px;max-width:85%;font-size:13px">
+        <p style="margin-bottom:8px">질문하신 내용을 분석했습니다. 관련 이력 데이터를 확인해 주세요.</p>
+        <span class="badge info" style="font-size:12px;padding:4px 10px">ℹ 추가 데이터 확인 권장</span>
+        <p style="font-size:11px;color:var(--color-text-muted);margin-top:8px">* 정확한 판단을 위해 품질관리자 확인을 권장합니다.</p>
+      </div>`;
+    messages.appendChild(aiMsg);
+    messages.scrollTop = messages.scrollHeight;
+  }, 1500);
+});
+
+document.getElementById('chat-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('btn-chat-send').click();
+});
+
+/* ── 데이터 로드 & 렌더 ── */
+async function initInventory() {
+  const data = await MES.loadData('inventory.json');
+  if (!data) { MES.toast.error('재고 데이터를 불러오지 못했습니다.'); return; }
+
+  // 입고 목록
+  const inboundTbody = document.getElementById('inbound-tbody');
+  renderInboundTable(inboundTbody, data.inbounds);
+  document.getElementById('inbound-count').textContent = `총 ${data.inbounds.length}건`;
+  document.getElementById('inbound-pagination').textContent = `총 ${data.inbounds.length}건`;
+
+  // 재고 현황
+  renderStockTable(document.getElementById('stock-tbody'), data.stocks);
+
+  // 재고 경보
+  renderStockAlerts(document.getElementById('stock-alerts-list'), data.alerts);
+
+  // 공급처 차트
+  renderSupplierChart();
+
+  // 검색 필터
+  MES.initFilterSearch ? undefined : null;
+  const searchInput = document.getElementById('inbound-search');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.toLowerCase();
+      document.querySelectorAll('#inbound-tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+  }
+
+  // 검사결과 필터
+  const inspFilter = document.getElementById('inbound-filter-insp');
+  if (inspFilter) {
+    inspFilter.addEventListener('change', () => {
+      const val = inspFilter.value;
+      const filtered = val ? data.inbounds.filter(r => r.inspResult === val) : data.inbounds;
+      renderInboundTable(inboundTbody, filtered);
+      document.getElementById('inbound-count').textContent = `총 ${filtered.length}건`;
+    });
+  }
+}
+
+initInventory();
+</script>
+</body>
+</html>

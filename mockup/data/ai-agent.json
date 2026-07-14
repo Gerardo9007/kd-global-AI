@@ -1,0 +1,145 @@
+{
+  "agents": [
+    {
+      "id": "AGT-INV-01",
+      "type": "입고재고",
+      "name": "재고경보 Agent",
+      "status": "active",
+      "lastRun": "09:30",
+      "nextRun": "10:00",
+      "todayRuns": 8,
+      "successRate": 100,
+      "description": "안전재고 미달·초과 실시간 감지, 발주 추천"
+    },
+    {
+      "id": "AGT-QUO-01",
+      "type": "수주견적",
+      "name": "견적산출 Agent",
+      "status": "active",
+      "lastRun": "09:15",
+      "nextRun": "온디맨드",
+      "todayRuns": 3,
+      "successRate": 100,
+      "description": "CAD 도면 분석 → 자동 견적 산출"
+    },
+    {
+      "id": "AGT-SHP-01",
+      "type": "출하물류",
+      "name": "출하스케줄 Agent",
+      "status": "active",
+      "lastRun": "08:00",
+      "nextRun": "12:00",
+      "todayRuns": 2,
+      "successRate": 100,
+      "description": "납기 D-3 이내 LOT 출하 우선순위 자동 배정"
+    },
+    {
+      "id": "AGT-PRC-01",
+      "type": "공정관리",
+      "name": "이상감지 Agent",
+      "status": "warning",
+      "lastRun": "09:28",
+      "nextRun": "09:33",
+      "todayRuns": 56,
+      "successRate": 98.2,
+      "description": "IoT 센서 데이터 기반 공정 이상 패턴 감지"
+    }
+  ],
+  "ragDocuments": [
+    {
+      "category": "작업표준서",
+      "icon": "📋",
+      "count": 124,
+      "lastUpdated": "2026-05-20",
+      "vectorized": 98,
+      "totalSize": "42 MB"
+    },
+    {
+      "category": "도면 (PDF)",
+      "icon": "📐",
+      "count": 387,
+      "lastUpdated": "2026-05-27",
+      "vectorized": 100,
+      "totalSize": "1.8 GB"
+    },
+    {
+      "category": "과거 견적",
+      "icon": "💰",
+      "count": 1820,
+      "lastUpdated": "2026-05-28",
+      "vectorized": 100,
+      "totalSize": "280 MB"
+    },
+    {
+      "category": "기술자료",
+      "icon": "🔬",
+      "count": 56,
+      "lastUpdated": "2026-04-15",
+      "vectorized": 85,
+      "totalSize": "94 MB"
+    }
+  ],
+  "executionHistory": [
+    {
+      "execId": "EXEC-2026-0528-0048",
+      "agent": "이상감지 Agent",
+      "agentId": "AGT-PRC-01",
+      "trigger": "스케줄(5분)",
+      "inputSummary": "용접2 온도 센서 데이터",
+      "resultSummary": "온도 85°C 임계 초과 — 경보 발령",
+      "execTime": "1.2s",
+      "status": "warning",
+      "timestamp": "09:28"
+    },
+    {
+      "execId": "EXEC-2026-0528-0047",
+      "agent": "견적산출 Agent",
+      "agentId": "AGT-QUO-01",
+      "trigger": "사용자 요청",
+      "inputSummary": "반응기 도면 RX-2026-047.dwg",
+      "resultSummary": "견적 산출 완료 — 예상 단가 12,500,000원",
+      "execTime": "8.4s",
+      "status": "success",
+      "timestamp": "09:15"
+    },
+    {
+      "execId": "EXEC-2026-0528-0046",
+      "agent": "재고경보 Agent",
+      "agentId": "AGT-INV-01",
+      "trigger": "스케줄(30분)",
+      "inputSummary": "전체 품목 재고 스캔",
+      "resultSummary": "SUS316L 판재 안전재고 미달 감지 — 발주 추천",
+      "execTime": "0.8s",
+      "status": "success",
+      "timestamp": "09:00"
+    },
+    {
+      "execId": "EXEC-2026-0528-0045",
+      "agent": "출하스케줄 Agent",
+      "agentId": "AGT-SHP-01",
+      "trigger": "스케줄(4시간)",
+      "inputSummary": "금일 출하 예정 3건 검토",
+      "resultSummary": "LOT-2026003 우선배정 권장 (납기 D-2)",
+      "execTime": "2.1s",
+      "status": "success",
+      "timestamp": "08:00"
+    },
+    {
+      "execId": "EXEC-2026-0527-0201",
+      "agent": "이상감지 Agent",
+      "agentId": "AGT-PRC-01",
+      "trigger": "스케줄(5분)",
+      "inputSummary": "레이저커팅 압력 센서 데이터",
+      "resultSummary": "정상 범위 내",
+      "execTime": "0.9s",
+      "status": "success",
+      "timestamp": "어제 17:45"
+    }
+  ],
+  "summary": {
+    "activeAgents": 4,
+    "todayRuns": 69,
+    "successRate": 98.6,
+    "avgResponseTime": "3.1s"
+  }
+}

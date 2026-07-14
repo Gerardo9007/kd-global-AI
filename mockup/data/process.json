@@ -1,0 +1,31 @@
+{
+  "records": [
+    { "id": "PR-001", "lot": "LOT-2026-0512", "process": "용접", "equipment": "WELD-02", "worker": "김용접", "good": 28, "defect": 2, "defectReason": "기공", "time": "09:45", "status": "normal" },
+    { "id": "PR-002", "lot": "LOT-2026-0511", "process": "절단", "equipment": "LASER-01", "worker": "이절단", "good": 45, "defect": 0, "defectReason": null, "time": "08:30", "status": "normal" },
+    { "id": "PR-003", "lot": "LOT-2026-0510", "process": "가공", "equipment": "CNC-01", "worker": "박가공", "good": 12, "defect": 3, "defectReason": "치수불량", "time": "07:15", "status": "warning" },
+    { "id": "PR-004", "lot": "LOT-2026-0509", "process": "조립", "equipment": "ASSY-01", "worker": "최조립", "good": 8, "defect": 0, "defectReason": null, "time": "06:50", "status": "normal" },
+    { "id": "PR-005", "lot": "LOT-2026-0508", "process": "용접", "equipment": "WELD-01", "worker": "김용접", "good": 33, "defect": 1, "defectReason": "균열", "time": "어제 17:22", "status": "normal" },
+    { "id": "PR-006", "lot": "LOT-2026-0507", "process": "절단", "equipment": "LASER-02", "worker": "이절단", "good": 50, "defect": 0, "defectReason": null, "time": "어제 16:05", "status": "normal" }
+  ],
+  "equipment": [
+    { "id": "LASER-01", "name": "레이저커팅1", "status": "normal", "utilization": 92, "metrics": { "temperature": 42, "pressure": 6.5, "speed": 1.8, "current": null } },
+    { "id": "LASER-02", "name": "레이저커팅2", "status": "critical", "utilization": 0, "alarm": "온도 임계 초과 (82℃)", "metrics": { "temperature": 82, "pressure": 6.1, "speed": 0, "current": null } },
+    { "id": "WELD-01", "name": "용접로봇1", "status": "warning", "utilization": 78, "metrics": { "temperature": 71, "pressure": null, "speed": 1.15, "current": 240 } },
+    { "id": "WELD-02", "name": "용접로봇2", "status": "critical", "utilization": 85, "alarm": "전류 임계 초과 (280A)", "metrics": { "temperature": 65, "pressure": null, "speed": 1.2, "current": 280 } },
+    { "id": "CNC-01", "name": "CNC밀링1", "status": "normal", "utilization": 67, "metrics": { "temperature": 38, "pressure": null, "speed": 800, "current": null } },
+    { "id": "CNC-02", "name": "CNC밀링2", "status": "normal", "utilization": 71, "metrics": { "temperature": 41, "pressure": null, "speed": 820, "current": null } },
+    { "id": "BEND-01", "name": "벤딩기1", "status": "normal", "utilization": 55, "metrics": { "temperature": 28, "pressure": 12.4, "speed": null, "current": null } },
+    { "id": "PICK-01", "name": "피클링", "status": "normal", "utilization": 43, "metrics": { "temperature": 55, "pressure": 1.2, "speed": null, "current": null } }
+  ],
+  "alarms": [
+    { "id": "ALM-001", "equipment": "WELD-02", "equipmentName": "용접로봇2", "message": "전류 임계 초과 (280A, 임계 250A)", "severity": "critical", "time": "09:29", "ack": false },
+    { "id": "ALM-002", "equipment": "LASER-02", "equipmentName": "레이저커팅2", "message": "온도 임계 초과 (82℃, 임계 80℃)", "severity": "critical", "time": "09:15", "ack": false },
+    { "id": "ALM-003", "equipment": "WELD-01", "equipmentName": "용접로봇1", "message": "입열량 주의 수준 초과 (1.31 kJ/mm)", "severity": "warning", "time": "08:52", "ack": true }
+  ],
+  "summaryByProcess": [
+    { "process": "절단", "target": 100, "actual": 92, "rate": 92, "status": "normal" },
+    { "process": "용접", "target": 120, "actual": 94, "rate": 78, "status": "warning" },
+    { "process": "가공", "target": 80, "actual": 70, "rate": 88, "status": "normal" },
+    { "process": "조립", "target": 60, "actual": 57, "rate": 95, "status": "normal" }
+  ]
+}

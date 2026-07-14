@@ -1,0 +1,256 @@
+{
+  "search": {
+    "items": [
+      {
+        "source": "receipt",
+        "id": "r-001",
+        "code": "LOT-202601-NF-001",
+        "lot_id": "LOT-202601-NF-001",
+        "description": "SUS316L 플랜지 φ200",
+        "created_at": "2026-01-10T09:00:00Z"
+      },
+      {
+        "source": "receipt",
+        "id": "r-002",
+        "code": "LOT-202601-NF-002",
+        "lot_id": "LOT-202601-NF-002",
+        "description": "SUS304 파이프 2인치",
+        "created_at": "2026-01-11T10:30:00Z"
+      },
+      {
+        "source": "process",
+        "id": "pr-001",
+        "code": "LOT-202601-NF-001",
+        "lot_id": "LOT-202601-NF-001",
+        "description": "용접 공정 완료",
+        "created_at": "2026-01-15T14:00:00Z"
+      },
+      {
+        "source": "shipment",
+        "id": "s-001",
+        "code": "LOT-202601-NF-001",
+        "lot_id": "LOT-202601-NF-001",
+        "description": "출하 완료 — (주)한국화학",
+        "created_at": "2026-01-20T08:00:00Z"
+      }
+    ],
+    "total": 4,
+    "page": 1
+  },
+  "digitalThread": {
+    "lot_id": "LOT-202601-NF-001",
+    "timeline": [
+      {
+        "step": "입고",
+        "source": "m2",
+        "data": {
+          "lot_id": "LOT-202601-NF-001",
+          "spec": "SUS316L 플랜지 φ200",
+          "quantity": 50,
+          "unit": "EA",
+          "supplier": "(주)동원스틸"
+        },
+        "timestamp": "2026-01-10T09:00:00Z"
+      },
+      {
+        "step": "수주 연계",
+        "source": "m3",
+        "data": {
+          "order_no": "ORD-2026-0042",
+          "customer": "(주)한국화학",
+          "product": "교반기 R-201"
+        },
+        "timestamp": "2026-01-12T10:00:00Z"
+      },
+      {
+        "step": "공정: 절단",
+        "source": "m5",
+        "data": {
+          "process_code": "CUT-01",
+          "operator": "김철수",
+          "qty_total": 50,
+          "qty_defect": 0,
+          "status": "completed"
+        },
+        "timestamp": "2026-01-13T08:00:00Z"
+      },
+      {
+        "step": "공정: 용접",
+        "source": "m5",
+        "data": {
+          "process_code": "WELD-01",
+          "operator": "이영희",
+          "qty_total": 50,
+          "qty_defect": 1,
+          "status": "completed"
+        },
+        "timestamp": "2026-01-15T14:00:00Z"
+      },
+      {
+        "step": "공정: 품질검사",
+        "source": "m5",
+        "data": {
+          "process_code": "QC-01",
+          "operator": "박민준",
+          "result": "pass",
+          "note": "용접부 UT 검사 이상 없음"
+        },
+        "timestamp": "2026-01-17T16:00:00Z"
+      },
+      {
+        "step": "출하",
+        "source": "m4",
+        "data": {
+          "shipment_no": "SH-2026-0088",
+          "customer": "(주)한국화학",
+          "carrier": "한진택배",
+          "tracking_no": "1234567890"
+        },
+        "timestamp": "2026-01-20T08:00:00Z"
+      }
+    ]
+  },
+  "erpStatus": {
+    "last_sync": {
+      "id": "sync-001",
+      "synced_at": "2026-06-08T09:25:03Z",
+      "total_count": 9860,
+      "success_count": 9858,
+      "error_count": 2,
+      "status": "completed",
+      "triggered_by": "scheduler",
+      "duration_sec": 42.3
+    },
+    "errors": [
+      {
+        "id": "err-001",
+        "sync_id": "sync-001",
+        "record_id": "STOCK-20260608-001",
+        "field_name": "quantity",
+        "error_type": "type_error",
+        "raw_value": "N/A",
+        "created_at": "2026-06-08T09:25:01Z"
+      },
+      {
+        "id": "err-002",
+        "sync_id": "sync-001",
+        "record_id": "ACC-20260608-055",
+        "field_name": "amount",
+        "error_type": "missing_field",
+        "raw_value": null,
+        "created_at": "2026-06-08T09:25:02Z"
+      }
+    ]
+  },
+  "visualization": {
+    "inventory": {
+      "metric": "inventory",
+      "period": "30d",
+      "aggregation": "daily",
+      "data": [
+        { "label": "2026-05-10", "value": 142 },
+        { "label": "2026-05-11", "value": 98 },
+        { "label": "2026-05-12", "value": 205 },
+        { "label": "2026-05-13", "value": 167 },
+        { "label": "2026-05-14", "value": 88 },
+        { "label": "2026-05-15", "value": 310 },
+        { "label": "2026-05-16", "value": 245 },
+        { "label": "2026-05-17", "value": 189 },
+        { "label": "2026-05-18", "value": 134 },
+        { "label": "2026-05-19", "value": 221 },
+        { "label": "2026-05-20", "value": 178 },
+        { "label": "2026-05-21", "value": 95 },
+        { "label": "2026-05-22", "value": 267 },
+        { "label": "2026-05-23", "value": 312 }
+      ]
+    },
+    "shipment": {
+      "metric": "shipment",
+      "period": "30d",
+      "aggregation": "daily",
+      "data": [
+        { "label": "2026-05-10", "value": 12 },
+        { "label": "2026-05-11", "value": 8 },
+        { "label": "2026-05-12", "value": 15 },
+        { "label": "2026-05-13", "value": 6 },
+        { "label": "2026-05-14", "value": 19 },
+        { "label": "2026-05-15", "value": 24 },
+        { "label": "2026-05-16", "value": 11 },
+        { "label": "2026-05-17", "value": 17 },
+        { "label": "2026-05-18", "value": 9 },
+        { "label": "2026-05-19", "value": 22 }
+      ]
+    },
+    "process": {
+      "metric": "process",
+      "period": "30d",
+      "aggregation": "daily",
+      "data": [
+        { "label": "2026-05-10", "value": 45 },
+        { "label": "2026-05-11", "value": 52 },
+        { "label": "2026-05-12", "value": 38 },
+        { "label": "2026-05-13", "value": 61 },
+        { "label": "2026-05-14", "value": 47 },
+        { "label": "2026-05-15", "value": 55 },
+        { "label": "2026-05-16", "value": 43 },
+        { "label": "2026-05-17", "value": 66 },
+        { "label": "2026-05-18", "value": 39 },
+        { "label": "2026-05-19", "value": 58 }
+      ]
+    }
+  },
+  "datasets": [
+    {
+      "id": "ds-001",
+      "name": "견적 원가 예측용",
+      "version": "v3",
+      "module_scope": ["m2", "m3"],
+      "date_from": "2025-01-01",
+      "date_to": "2026-05-31",
+      "accuracy": 92.4,
+      "consistency": 89.1,
+      "linkage": 88.3,
+      "row_count": 24180,
+      "status": "validated",
+      "created_by": null,
+      "created_at": "2026-02-18T00:00:00Z"
+    },
+    {
+      "id": "ds-002",
+      "name": "도면 객체인식용",
+      "version": "v1",
+      "module_scope": ["m3"],
+      "date_from": "2025-06-01",
+      "date_to": "2026-05-31",
+      "accuracy": 81.0,
+      "consistency": 90.2,
+      "linkage": 73.5,
+      "row_count": 8400,
+      "status": "needs_review",
+      "created_by": null,
+      "created_at": "2026-02-15T00:00:00Z"
+    },
+    {
+      "id": "ds-003",
+      "name": "공정 이상 탐지용",
+      "version": "v2",
+      "module_scope": ["m5"],
+      "date_from": "2025-01-01",
+      "date_to": "2026-05-31",
+      "accuracy": 95.1,
+      "consistency": 93.7,
+      "linkage": 91.2,
+      "row_count": 52000,
+      "status": "validated",
+      "created_by": null,
+      "created_at": "2026-03-01T00:00:00Z"
+    }
+  ],
+  "exportJob": {
+    "export_id": "exp-mock-001",
+    "status": "completed",
+    "file_url": "https://kdgt-exports.s3.ap-northeast-2.amazonaws.com/exports/exp-mock-001.xlsx?X-Amz-Expires=604800",
+    "row_count": 1240,
+    "expires_at": "2026-06-15T00:00:00Z"
+  }
+}

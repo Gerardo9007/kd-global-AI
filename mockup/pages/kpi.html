@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KPI 관리 — 경동글로벌텍 MES</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    /* ── 페이지 전용 스타일 ── */
+
+    /* 서브탭 */
+    .subtab-bar {
+      display: flex;
+      gap: 0;
+      border-bottom: 2px solid var(--color-border);
+      margin-bottom: var(--space-6);
+    }
+    .subtab-btn {
+      padding: var(--space-3) var(--space-6);
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      cursor: pointer;
+      transition: color var(--transition-fast), border-color var(--transition-fast);
+      white-space: nowrap;
+    }
+    .subtab-btn:hover { color: var(--color-primary); }
+    .subtab-btn.active {
+      color: var(--color-primary);
+      border-bottom-color: var(--color-primary);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* 페이지 헤더 */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: var(--space-6);
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+    .page-title {
+      font-size: var(--font-size-2xl);
+      font-weight: 800;
+      color: var(--color-text-primary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .page-title-sub {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+      margin-top: var(--space-1);
+    }
+    .page-header-actions {
+      display: flex;
+      gap: var(--space-2);
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* 필터 바 */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-5);
+      flex-wrap: wrap;
+    }
+    .filter-tab {
+      padding: var(--space-2) var(--space-4);
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .filter-tab:hover { border-color: var(--color-primary-light); color: var(--color-primary); }
+    .filter-tab.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: white;
+    }
+    .filter-select {
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-sm);
+      color: var(--color-text-primary);
+      background: var(--color-surface);
+      outline: none;
+    }
+
+    /* 섹션 헤더 */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-4);
+    }
+    .section-title {
+      font-size: var(--font-size-base);
+      font-weight: 700;
+      color: var(--color-text-primary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    /* KPI 섹션 */
+    .kpi-section {
+      margin-bottom: var(--space-8);
+    }
+    .kpi-section-title {
+      font-size: var(--font-size-sm);
+      font-weight: 700;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: var(--space-4);
+      padding-bottom: var(--space-2);
+      border-bottom: 2px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    /* KPI 게이지 그리드 */
+    .kpi-gauge-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-4);
+    }
+    @media (max-width: 1100px) { .kpi-gauge-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px)  { .kpi-gauge-grid { grid-template-columns: 1fr; } }
+
+    /* KPI 게이지 카드 */
+    .kpi-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      cursor: pointer;
+      transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .kpi-card.critical { border-color: #FCA5A5; border-left: 4px solid var(--color-critical); }
+    .kpi-card.warning  { border-color: #FDE68A; border-left: 4px solid var(--color-warning); }
+    .kpi-card.normal   { border-left: 4px solid var(--color-normal); }
+
+    .kpi-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--space-3);
+    }
+    .kpi-card-name {
+      font-size: var(--font-size-sm);
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+    .kpi-card-arrow {
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+
+    /* 게이지 (반원 SVG) */
+    .kpi-gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: var(--space-3);
+    }
+    .kpi-gauge-svg {
+      width: 120px;
+      height: 70px;
+      overflow: visible;
+    }
+    .kpi-current-value {
+      font-size: var(--font-size-2xl);
+      font-weight: 800;
+      color: var(--color-text-primary);
+      text-align: center;
+      line-height: 1;
+      margin-top: -4px;
+    }
+    .kpi-unit {
+      font-size: var(--font-size-xs);
+      color: var(--color-text-muted);
+      text-align: center;
+    }
+
+    .kpi-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--color-border);
+      font-size: var(--font-size-xs);
+      color: var(--color-text-muted);
+    }
+
+    /* 신호등 배지 */
+    .traffic-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: var(--font-size-xs);
+      font-weight: 700;
+    }
+    .traffic-normal   { background: #DCFCE7; color: #166534; }
+    .traffic-warning  { background: #FEF9C3; color: #854D0E; }
+    .traffic-critical { background: #FEE2E2; color: #991B1B; }
+    .traffic-measuring{ background: #F1F5F9; color: #64748B; }
+
+    /* 추세 화살표 */
+    .trend-up-good   { color: var(--color-normal); font-weight: 700; }
+    .trend-down-good { color: var(--color-normal); font-weight: 700; }
+    .trend-up-bad    { color: var(--color-critical); font-weight: 700; }
+    .trend-down-bad  { color: var(--color-critical); font-weight: 700; }
+    .trend-stable    { color: var(--color-text-muted); }
+
+    /* AI 인사이트 패널 */
+    .ai-insight-panel {
+      background: linear-gradient(135deg, #EFF6FF 0%, #F0FDF4 100%);
+      border: 1px solid #BFDBFE;
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      margin-top: var(--space-6);
+    }
+    .ai-insight-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-weight: 700;
+      font-size: var(--font-size-sm);
+      color: var(--color-primary);
+      margin-bottom: var(--space-3);
+    }
+    .ai-insight-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+    .ai-insight-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+    }
+    .ai-insight-bullet {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+    .bullet-critical { background: var(--color-critical); }
+    .bullet-warning  { background: var(--color-warning); }
+
+    /* 드릴다운 모달 */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.5);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+    }
+    .modal-overlay.hidden { display: none; }
+    .modal-box {
+      background: var(--color-surface);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 720px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 60px rgba(0,0,0,.3);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-5) var(--space-6);
+      border-bottom: 1px solid var(--color-border);
+      position: sticky; top: 0;
+      background: var(--color-surface);
+      z-index: 1;
+    }
+    .modal-title {
+      font-size: var(--font-size-lg);
+      font-weight: 700;
+    }
+    .modal-close {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      border: none; background: none;
+      font-size: 18px;
+      cursor: pointer;
+      border-radius: var(--radius-md);
+      color: var(--color-text-muted);
+    }
+    .modal-close:hover { background: var(--color-bg); }
+    .modal-body { padding: var(--space-6); }
+
+    /* 차트 바 (인라인) */
+    .chart-bars {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+    .chart-bar-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-size: var(--font-size-sm);
+    }
+    .chart-bar-label {
+      width: 100px;
+      color: var(--color-text-secondary);
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .chart-bar-track {
+      flex: 1;
+      height: 28px;
+      background: var(--color-bg);
+      border-radius: var(--radius-sm);
+      position: relative;
+      overflow: hidden;
+    }
+    .chart-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      padding-left: var(--space-2);
+      font-size: var(--font-size-xs);
+      font-weight: 700;
+      color: white;
+      transition: width var(--transition-slow);
+    }
+    .bar-critical { background: var(--color-critical); }
+    .bar-warning  { background: var(--color-warning); }
+    .bar-normal   { background: var(--color-normal); }
+    .chart-bar-target {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: var(--color-primary-dark);
+      opacity: .6;
+    }
+
+    /* 테이블 */
+    .data-table-wrap {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--font-size-sm);
+    }
+    .data-table thead {
+      background: var(--color-bg);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .data-table th {
+      padding: var(--space-3) var(--space-4);
+      text-align: left;
+      font-size: var(--font-size-xs);
+      font-weight: 700;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      white-space: nowrap;
+    }
+    .data-table td {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+      vertical-align: middle;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover { background: var(--color-bg); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-4);
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .btn:hover { background: var(--color-bg); }
+    .btn.btn-primary {
+      background: var(--color-primary);
+      color: white;
+      border-color: var(--color-primary);
+    }
+    .btn.btn-primary:hover { background: var(--color-primary-dark); }
+
+    .btn-xs {
+      padding: 4px 10px;
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .btn-xs:hover { background: var(--color-bg); }
+    .btn-xs.primary { background: var(--color-primary); color: white; border-color: var(--color-primary); }
+    .btn-xs.danger  { color: var(--color-critical); border-color: #FCA5A5; }
+    .btn-xs.danger:hover { background: #FEF2F2; }
+
+    /* KPI 설정 폼 */
+    .edit-panel {
+      background: #F8FAFF;
+      border: 1.5px solid var(--color-primary-light);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      margin-top: var(--space-4);
+      display: none;
+    }
+    .edit-panel.show { display: block; }
+    .edit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+    @media (max-width: 800px) { .edit-grid { grid-template-columns: 1fr 1fr; } }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+    .form-label {
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+    .form-input, .form-select {
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-sm);
+      color: var(--color-text-primary);
+      background: var(--color-surface);
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: var(--color-primary-light);
+      box-shadow: 0 0 0 3px rgba(59,130,246,.1);
+    }
+    .form-input.full { width: 100%; }
+    .form-notice {
+      font-size: var(--font-size-xs);
+      color: var(--color-warning);
+      background: #FEF9C3;
+      border: 1px solid #FDE68A;
+      border-radius: var(--radius-md);
+      padding: var(--space-2) var(--space-3);
+      margin-top: var(--space-2);
+    }
+
+    /* 간이 추세 차트 */
+    .mini-trend {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 48px;
+      margin: var(--space-4) 0;
+    }
+    .mini-bar {
+      flex: 1;
+      border-radius: 2px 2px 0 0;
+      min-height: 4px;
+      position: relative;
+      cursor: pointer;
+      transition: opacity var(--transition-fast);
+    }
+    .mini-bar:hover { opacity: .75; }
+    .mini-bar-tooltip {
+      display: none;
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--color-text-primary);
+      color: white;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      white-space: nowrap;
+      z-index: 10;
+      margin-bottom: 4px;
+    }
+    .mini-bar:hover .mini-bar-tooltip { display: block; }
+    .mini-bar-label {
+      position: absolute;
+      bottom: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+    }
+
+    /* 리포트 탭 */
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-4);
+    }
+    @media (max-width: 768px) { .report-grid { grid-template-columns: 1fr; } }
+    .report-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+    }
+    .report-card-title {
+      font-weight: 700;
+      margin-bottom: var(--space-2);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .report-card-desc {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-4);
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- GNB -->
+  <header class="gnb">
+    <a href="index.html" class="gnb-logo">⚙️ 경동글로벌텍 MES</a>
+    <div class="gnb-search">
+      <span class="icon">🔍</span>
+      <input type="search" placeholder="KPI 지표명, 부서 검색…">
+    </div>
+    <div class="gnb-actions">
+      <button class="gnb-icon-btn">🔔<span class="gnb-badge">2</span></button>
+      <button style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:none;color:white;padding:6px 12px;border-radius:8px;cursor:pointer;">
+        <div style="width:28px;height:28px;background:var(--color-accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:white;">경</div>
+        대표이사 ▾
+      </button>
+      <button class="btn" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.25);color:white;padding:6px 12px;" onclick="enterPresentation()">
+        🖥 프레젠테이션
+      </button>
+      <button class="gnb-icon-btn" onclick="document.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')">🌙</button>
+    </div>
+  </header>
+
+  <!-- LNB -->
+  <nav class="lnb" style="background:var(--color-surface);border-right:1px solid var(--color-border);overflow-y:auto;">
+    <div style="padding:var(--space-4) var(--space-3);display:flex;flex-direction:column;gap:2px;">
+      <a href="dashboard.html" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--color-text-secondary);font-size:14px;font-weight:500;text-decoration:none;transition:all .15s;">
+        <span>📊</span><span>AI 대시보드</span>
+      </a>
+      <a href="inventory.html" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--color-text-secondary);font-size:14px;font-weight:500;text-decoration:none;transition:all .15s;">
+        <span>📦</span><span>입고재고관리</span>
+      </a>
+      <a href="quotation.html" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--color-text-secondary);font-size:14px;font-weight:500;text-decoration:none;transition:all .15s;">
+        <span>💰</span><span>수주견적AI</span>
+      </a>
+      <a href="shipment.html" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--color-text-secondary);font-size:14px;font-weight:500;text-decoration:none;transition:all .15s;">
+        <span>🚚</span><span>출하물류</span>
+      </a>
+      <a href="process.html" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--color-text-secondary);font-size:14px;font-weight:500;text-decoration:none;transition:all .15s;">
+        <span>⚙️</span><span>공정관리</span>
+      </a>
+      <a href="admin.html" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--color-text-secondary);font-size:14px;font-weight:500;text-decoration:none;transition:all .15s;">
+        <span>👤</span><span>사용자/시스템</span>
+      </a>
+      <a href="master.html" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--color-text-secondary);font-size:14px;font-weight:500;text-decoration:none;transition:all .15s;">
+        <span>📋</span><span>기준정보</span>
+      </a>
+      <a href="data-mgmt.html" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--color-text-secondary);font-size:14px;font-weight:500;text-decoration:none;transition:all .15s;">
+        <span>🗄️</span><span>데이터관리</span>
+      </a>
+      <a href="ai-agent.html" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--color-text-secondary);font-size:14px;font-weight:500;text-decoration:none;transition:all .15s;">
+        <span>🤖</span><span>AI Agent</span>
+      </a>
+      <a href="kpi.html" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;background:#EFF6FF;color:#1E40AF;">
+        <span>📈</span><span>KPI 관리</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="content" style="padding:var(--space-6);overflow-y:auto;">
+
+    <!-- 페이지 헤더 -->
+    <div class="page-header">
+      <div>
+        <div class="page-title">📈 KPI 관리</div>
+        <div class="page-title-sub">집계기준 2026-05 · 05/27 산출 · 전사 종합달성률 84.2%</div>
+      </div>
+      <div class="page-header-actions">
+        <button class="btn" onclick="toast.success('보고서 생성이 시작됩니다.')">📄 보고서 출력</button>
+      </div>
+    </div>
+
+    <!-- 서브탭 -->
+    <div class="subtab-bar">
+      <button class="subtab-btn active" onclick="switchTab('dashboard', this)">📊 KPI 대시보드</button>
+      <button class="subtab-btn" onclick="switchTab('settings', this)">⚙️ KPI 설정</button>
+      <button class="subtab-btn" onclick="switchTab('report', this)">📄 리포트</button>
+    </div>
+
+    <!-- ── TAB 1: KPI 대시보드 ── -->
+    <div id="tab-dashboard" class="tab-panel active">
+
+      <!-- 기간 필터 -->
+      <div class="filter-bar">
+        <button class="filter-tab active" onclick="setPeriod('month', this)">이번 달</button>
+        <button class="filter-tab" onclick="setPeriod('quarter', this)">분기</button>
+        <button class="filter-tab" onclick="setPeriod('year', this)">연간</button>
+        <button class="filter-tab" onclick="setPeriod('custom', this)">기간 지정</button>
+        <select class="filter-select">
+          <option>전체 부서</option>
+          <option>생산팀</option>
+          <option>품질팀</option>
+          <option>설비팀</option>
+          <option>자재팀</option>
+        </select>
+      </div>
+
+      <!-- 생산성 KPI -->
+      <div class="kpi-section">
+        <div class="kpi-section-title">⚙️ 생산성 KPI</div>
+        <div class="kpi-gauge-grid" id="productivityGrid">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 품질 KPI -->
+      <div class="kpi-section">
+        <div class="kpi-section-title">🔍 품질 KPI</div>
+        <div class="kpi-gauge-grid" id="qualityGrid">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+
+      <!-- AI 인사이트 -->
+      <div class="ai-insight-panel">
+        <div class="ai-insight-header">
+          🤖 AI 개선 인사이트 <span style="font-size:11px;font-weight:400;color:var(--color-text-muted);">(미달 KPI 자동 분석 — M9 AI Agent 연계)</span>
+        </div>
+        <div class="ai-insight-list" id="aiInsightList">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── TAB 2: KPI 설정 ── -->
+    <div id="tab-settings" class="tab-panel">
+
+      <div class="section-header">
+        <div class="section-title">⚙️ KPI 지표 목록</div>
+        <button class="btn btn-primary" onclick="showAddForm()">+ KPI 추가</button>
+      </div>
+
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>KPI명</th>
+              <th>단위</th>
+              <th>현재값</th>
+              <th>목표값</th>
+              <th>방향성</th>
+              <th>집계주기</th>
+              <th>담당부서</th>
+              <th>가중치</th>
+              <th>상태</th>
+              <th>작업</th>
+            </tr>
+          </thead>
+          <tbody id="kpiSettingTableBody">
+            <!-- JS로 렌더링 -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 편집 패널 -->
+      <div class="edit-panel" id="editPanel">
+        <div style="font-size:var(--font-size-base);font-weight:700;margin-bottom:var(--space-4);color:var(--color-primary);">
+          ✏️ KPI 수정 — <span id="editPanelTitle">제조 리드타임</span>
+        </div>
+        <div class="edit-grid">
+          <div class="form-field">
+            <label class="form-label">KPI명</label>
+            <input class="form-input" value="제조 리드타임">
+          </div>
+          <div class="form-field">
+            <label class="form-label">단위</label>
+            <select class="form-select">
+              <option>시간</option>
+              <option>%</option>
+              <option>회/월</option>
+              <option>건</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">방향성</label>
+            <select class="form-select">
+              <option>작을수록 좋음</option>
+              <option>클수록 좋음</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">목표값</label>
+            <input class="form-input" type="number" value="1100">
+          </div>
+          <div class="form-field">
+            <label class="form-label">집계주기</label>
+            <select class="form-select">
+              <option>월간</option>
+              <option>주간</option>
+              <option>분기</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">담당부서</label>
+            <select class="form-select">
+              <option>생산팀</option>
+              <option>품질팀</option>
+              <option>설비팀</option>
+              <option>자재팀</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">주의 임계 (%)</label>
+            <input class="form-input" type="number" value="80">
+          </div>
+          <div class="form-field">
+            <label class="form-label">위험 임계 (%)</label>
+            <input class="form-input" type="number" value="70">
+          </div>
+          <div class="form-field">
+            <label class="form-label">가중치 (%)</label>
+            <input class="form-input" type="number" value="25">
+          </div>
+        </div>
+        <div class="form-field" style="margin-bottom:var(--space-4);">
+          <label class="form-label">변경 사유 <span style="color:var(--color-critical);">*필수</span></label>
+          <input class="form-input full" placeholder="예: 2026 하반기 경영목표 상향 조정" id="changeReason">
+        </div>
+        <div class="form-notice">
+          ⚠️ 저장 시 AI 대시보드(M1) 목표값에 즉시 반영되고 변경 이력이 기록됩니다.
+        </div>
+        <div style="display:flex;gap:var(--space-2);margin-top:var(--space-4);justify-content:flex-end;">
+          <button class="btn" onclick="closeEditPanel()">취소</button>
+          <button class="btn btn-primary" onclick="saveKpi()">💾 저장 → M1 동기화</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── TAB 3: 리포트 ── -->
+    <div id="tab-report" class="tab-panel">
+
+      <div class="section-header">
+        <div class="section-title">📄 KPI 보고서 생성</div>
+      </div>
+
+      <div class="report-grid">
+        <div class="report-card">
+          <div class="report-card-title">📊 월간 KPI 요약 보고서</div>
+          <div class="report-card-desc">
+            전체 KPI 현황·달성률·전월 대비 증감을 포함한 A4 PDF 보고서 (표지 + KPI 요약 + 추세 그래프 + AI 인사이트)
+          </div>
+          <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-3);">
+            <button class="filter-tab active" onclick="setFmt('pdf', this)">PDF</button>
+            <button class="filter-tab" onclick="setFmt('excel', this)">Excel</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3);">
+            <select class="filter-select">
+              <option>2026년 5월</option>
+              <option>2026년 4월</option>
+              <option>2026년 3월</option>
+            </select>
+            <select class="filter-select">
+              <option>전체 부서</option>
+              <option>생산팀</option>
+              <option>품질팀</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="generateReport('monthly')">📥 보고서 생성</button>
+        </div>
+
+        <div class="report-card">
+          <div class="report-card-title">📈 KPI 추세 분석 보고서</div>
+          <div class="report-card-desc">
+            최근 12개월 추세, 목표 달성률 변화, 공정별 드릴다운을 포함한 분석 보고서
+          </div>
+          <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-3);">
+            <button class="filter-tab active">PDF</button>
+            <button class="filter-tab">Excel</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3);">
+            <select class="filter-select">
+              <option>최근 12개월</option>
+              <option>최근 6개월</option>
+              <option>2026년 상반기</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="generateReport('trend')">📥 보고서 생성</button>
+        </div>
+
+        <div class="report-card">
+          <div class="report-card-title">📋 KPI 원시 데이터 내보내기</div>
+          <div class="report-card-desc">
+            KPI별 월별 실적·목표·달성률 Raw 데이터 (M8 데이터 다운로드 인프라 활용)
+          </div>
+          <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-3);">
+            <button class="filter-tab active">Excel</button>
+            <button class="filter-tab">CSV</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3);">
+            <select class="filter-select">
+              <option>2026년 전체</option>
+              <option>2025~2026</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="generateReport('raw')">📥 데이터 내보내기</button>
+        </div>
+
+        <div class="report-card">
+          <div class="report-card-title">🤝 경영 회의용 슬라이드</div>
+          <div class="report-card-desc">
+            경영진 프레젠테이션 모드 캡처 기반 슬라이드 (주요 KPI + AI 인사이트 요약)
+          </div>
+          <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;margin-bottom:var(--space-3);">
+            <button class="filter-tab active">PDF</button>
+            <button class="filter-tab">PPT</button>
+          </div>
+          <div style="margin-bottom:var(--space-3);font-size:var(--font-size-xs);color:var(--color-text-muted);">
+            자동으로 최신 KPI 수치로 업데이트됩니다
+          </div>
+          <button class="btn btn-primary" onclick="generateReport('slide')">📥 슬라이드 생성</button>
+        </div>
+      </div>
+
+      <!-- 최근 보고서 이력 -->
+      <div class="section-header" style="margin-top:var(--space-8);">
+        <div class="section-title">📂 최근 생성 보고서</div>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>보고서명</th>
+              <th>유형</th>
+              <th>기간</th>
+              <th>생성 시각</th>
+              <th>생성자</th>
+              <th>다운로드</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>2026년 5월 KPI 요약 보고서</td>
+              <td><span style="font-size:11px;padding:2px 8px;background:#DBEAFE;color:#1E40AF;border-radius:4px;font-weight:600;">PDF</span></td>
+              <td>2026-05</td>
+              <td style="color:var(--color-text-muted);">05/27 16:30</td>
+              <td>대표이사</td>
+              <td><button class="btn-xs primary">📥 다운로드</button></td>
+            </tr>
+            <tr>
+              <td>2026년 4월 KPI 요약 보고서</td>
+              <td><span style="font-size:11px;padding:2px 8px;background:#DBEAFE;color:#1E40AF;border-radius:4px;font-weight:600;">PDF</span></td>
+              <td>2026-04</td>
+              <td style="color:var(--color-text-muted);">04/28 09:15</td>
+              <td>생산팀장</td>
+              <td><button class="btn-xs primary">📥 다운로드</button></td>
+            </tr>
+            <tr>
+              <td>2026년 Q1 KPI 추세 분석</td>
+              <td><span style="font-size:11px;padding:2px 8px;background:#DCFCE7;color:#166534;border-radius:4px;font-weight:600;">Excel</span></td>
+              <td>2026 Q1</td>
+              <td style="color:var(--color-text-muted);">04/02 11:00</td>
+              <td>대표이사</td>
+              <td><button class="btn-xs primary">📥 다운로드</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<!-- KPI 드릴다운 모달 -->
+<div class="modal-overlay hidden" id="drillModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="drillModalTitle">KPI 상세</div>
+      <button class="modal-close" onclick="closeDrill()">✕</button>
+    </div>
+    <div class="modal-body" id="drillModalBody">
+      <!-- JS로 렌더링 -->
+    </div>
+  </div>
+</div>
+
+<!-- 프레젠테이션 모드 -->
+<div id="presentationMode" style="display:none;position:fixed;inset:0;background:#0F172A;z-index:300;flex-direction:column;align-items:center;justify-content:center;padding:40px;">
+  <div style="color:white;font-size:18px;font-weight:700;margin-bottom:32px;display:flex;justify-content:space-between;width:100%;max-width:1200px;">
+    <span>⚙️ 경동글로벌텍 — 2026년 5월 경영 KPI</span>
+    <span style="font-size:14px;opacity:.6;">05/27 기준</span>
+  </div>
+  <div id="presentKpis" style="display:grid;grid-template-columns:repeat(3,1fr);gap:32px;width:100%;max-width:1200px;"></div>
+  <button onclick="exitPresentation()" style="position:fixed;top:20px;right:20px;background:rgba(255,255,255,.1);border:none;color:white;padding:10px 18px;border-radius:8px;cursor:pointer;font-size:14px;">
+    ✕ 나가기 (ESC)
+  </button>
+</div>
+
+<script src="../scripts/app.js"></script>
+<script>
+/* ── 탭 전환 ── */
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+function setPeriod(p, btn) {
+  document.querySelectorAll('.filter-bar .filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  toast.show ? toast.show(`${btn.textContent} 기간으로 변경되었습니다.`, 'info') : null;
+}
+
+function setFmt(f, btn) {
+  btn.closest('.report-card').querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+/* ── 게이지 SVG 생성 ── */
+function makeGaugeSvg(pct, color) {
+  const r = 50, cx = 60, cy = 60;
+  const angle = Math.min(pct / 100, 1) * 180;
+  const rad = (angle - 180) * Math.PI / 180;
+  const x = cx + r * Math.cos(rad);
+  const y = cy + r * Math.sin(rad);
+  const large = angle > 90 ? 1 : 0;
+  return `
+    <svg class="kpi-gauge-svg" viewBox="0 0 120 70">
+      <path d="M10,60 A50,50 0 0,1 110,60" fill="none" stroke="#E2E8F0" stroke-width="10" stroke-linecap="round"/>
+      <path d="M10,60 A50,50 0 ${large},1 ${x.toFixed(2)},${y.toFixed(2)}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round"/>
+    </svg>
+  `;
+}
+
+function statusColor(status) {
+  if (status === 'normal')   return '#16A34A';
+  if (status === 'warning')  return '#CA8A04';
+  if (status === 'critical') return '#DC2626';
+  return '#9CA3AF';
+}
+
+function trafficBadge(status, achievementRate) {
+  const map = {
+    normal:    ['traffic-normal',   '● 정상'],
+    warning:   ['traffic-warning',  '▲ 주의'],
+    critical:  ['traffic-critical', '■ 위험'],
+    measuring: ['traffic-measuring','○ 측정중']
+  };
+  const [cls, label] = map[status] || map.normal;
+  return `<span class="traffic-badge ${cls}">${label} ${achievementRate}%</span>`;
+}
+
+function trendBadge(kpi) {
+  if (kpi.direction === 'lower_better') {
+    if (kpi.trendValue < 0) return `<span class="trend-down-good">▼ ${Math.abs(kpi.trendValue)}${kpi.unit} 개선</span>`;
+    if (kpi.trendValue > 0) return `<span class="trend-up-bad">▲ +${kpi.trendValue}${kpi.unit} 악화</span>`;
+  } else {
+    if (kpi.trendValue > 0) return `<span class="trend-up-good">▲ +${kpi.trendValue}${kpi.unit} 개선</span>`;
+    if (kpi.trendValue < 0) return `<span class="trend-down-bad">▼ ${kpi.trendValue}${kpi.unit} 악화</span>`;
+  }
+  return `<span class="trend-stable">→ 변동없음</span>`;
+}
+
+function renderKpiCard(kpi) {
+  const color = statusColor(kpi.status);
+  const gauge = makeGaugeSvg(kpi.achievementRate, color);
+  return `
+    <div class="kpi-card ${kpi.status}" onclick="openDrill('${kpi.id}')" tabindex="0" role="button" aria-label="${kpi.name}, 현재 ${kpi.current}${kpi.unit}, 목표 ${kpi.target}${kpi.unit}, 달성률 ${kpi.achievementRate}%">
+      <div class="kpi-card-header">
+        <div class="kpi-card-name">${kpi.name}</div>
+        <span class="kpi-card-arrow">›</span>
+      </div>
+      <div class="kpi-gauge-wrap">
+        ${gauge}
+        <div class="kpi-current-value">${typeof kpi.current === 'number' && kpi.current % 1 !== 0 ? kpi.current.toFixed(1) : kpi.current.toLocaleString()}</div>
+        <div class="kpi-unit">${kpi.unit}</div>
+      </div>
+      <div class="kpi-card-footer">
+        <span style="color:var(--color-text-muted);">목표 ${kpi.target.toLocaleString()}${kpi.unit}</span>
+        ${trafficBadge(kpi.status, kpi.achievementRate)}
+      </div>
+    </div>
+  `;
+}
+
+/* ── 드릴다운 모달 ── */
+const kpiData = {};
+
+function openDrill(kpiId) {
+  const kpi = kpiData[kpiId];
+  if (!kpi) return;
+  document.getElementById('drillModalTitle').textContent = `📊 ${kpi.name} 상세`;
+  document.getElementById('drillModalBody').innerHTML = buildDrillContent(kpi);
+  document.getElementById('drillModal').classList.remove('hidden');
+}
+
+function closeDrill() {
+  document.getElementById('drillModal').classList.add('hidden');
+}
+
+function buildDrillContent(kpi) {
+  const color = statusColor(kpi.status);
+  const prevMonth = kpi.achievementRate - (kpi.trendValue !== 0 ? 2 : 0);
+  return `
+    <div style="display:flex;gap:var(--space-6);align-items:flex-start;margin-bottom:var(--space-5);flex-wrap:wrap;">
+      <div>
+        <div style="font-size:var(--font-size-xs);color:var(--color-text-muted);font-weight:600;margin-bottom:4px;">현재값</div>
+        <div style="font-size:var(--font-size-4xl);font-weight:800;color:${color};">${kpi.current.toLocaleString()}</div>
+        <div style="font-size:var(--font-size-sm);color:var(--color-text-muted);">${kpi.unit}</div>
+      </div>
+      <div>
+        <div style="font-size:var(--font-size-xs);color:var(--color-text-muted);font-weight:600;margin-bottom:4px;">목표값</div>
+        <div style="font-size:var(--font-size-2xl);font-weight:700;color:var(--color-text-secondary);">${kpi.target.toLocaleString()} ${kpi.unit}</div>
+      </div>
+      <div>
+        <div style="font-size:var(--font-size-xs);color:var(--color-text-muted);font-weight:600;margin-bottom:4px;">달성률</div>
+        <div>${trafficBadge(kpi.status, kpi.achievementRate)}</div>
+        <div style="margin-top:4px;">${trendBadge(kpi)}</div>
+      </div>
+    </div>
+
+    <div style="font-size:var(--font-size-sm);font-weight:700;color:var(--color-text-muted);margin-bottom:var(--space-3);">
+      최근 12개월 추세
+    </div>
+    <div style="background:var(--color-bg);border-radius:var(--radius-md);padding:var(--space-4);margin-bottom:var(--space-5);">
+      <div id="drillMiniChart" style="position:relative;padding-bottom:20px;">
+        <div class="mini-trend" id="drillTrend"></div>
+      </div>
+      <div style="font-size:var(--font-size-xs);color:var(--color-text-muted);margin-top:var(--space-2);">
+        ┈┈ 목표: ${kpi.target.toLocaleString()} ${kpi.unit}
+      </div>
+    </div>
+
+    <div style="font-size:var(--font-size-sm);font-weight:700;color:var(--color-text-muted);margin-bottom:var(--space-3);">
+      ${kpi.id === 'MFG_LEADTIME' ? '공정별 체류시간 분해' : '구성 요소 분해'}
+    </div>
+    ${kpi.id === 'MFG_LEADTIME' ? buildProcessBreakdown() : buildGenericBreakdown(kpi)}
+
+    <div style="display:flex;gap:var(--space-2);margin-top:var(--space-5);">
+      <button class="btn" onclick="toast.success('테이블 뷰로 전환됩니다.')">📊 데이터 테이블 보기</button>
+      <button class="btn" onclick="toast.success('내보내기 기능은 Phase 4에서 구현됩니다.')">📄 이 지표 내보내기</button>
+      <button class="btn btn-primary" onclick="openAiAnalysis('${kpi.id}')">🤖 AI 분석 요청</button>
+    </div>
+  `;
+}
+
+function buildProcessBreakdown() {
+  const items = [
+    { label: '제관·용접', val: 420, target: 350, cls: 'bar-critical', pct: 92 },
+    { label: '레이저커팅', val: 180, target: 160, cls: 'bar-warning', pct: 42 },
+    { label: '도장', val: 90, target: 90, cls: 'bar-normal', pct: 21 },
+    { label: '조립·검사', val: 350, target: 300, cls: 'bar-warning', pct: 81 },
+    { label: '대기/이동', val: 240, target: 200, cls: 'bar-warning', pct: 56 },
+  ];
+  const max = 450;
+  return `<div class="chart-bars">${items.map(i => `
+    <div class="chart-bar-row">
+      <div class="chart-bar-label">${i.label}</div>
+      <div class="chart-bar-track">
+        <div class="chart-bar-fill ${i.cls}" style="width:${i.pct}%">${i.val}h</div>
+        <div class="chart-bar-target" style="left:${Math.round(i.target/max*100)}%;"></div>
+      </div>
+      <div style="font-size:11px;color:var(--color-text-muted);width:60px;">목표 ${i.target}h</div>
+    </div>
+  `).join('')}</div>`;
+}
+
+function buildGenericBreakdown(kpi) {
+  return `<div style="font-size:var(--font-size-sm);color:var(--color-text-muted);padding:var(--space-4);text-align:center;">
+    세부 분해 데이터는 Phase 4 API 연동 후 표시됩니다.
+  </div>`;
+}
+
+function renderDrillTrend(kpiId) {
+  // 모달이 열릴 때 차트 렌더
+}
+
+function openAiAnalysis(kpiId) {
+  closeDrill();
+  toast.success(`${kpiId} KPI 분석 요청이 AI Agent로 전달되었습니다. AI Agent 페이지에서 확인하세요.`);
+  setTimeout(() => { window.location.href = 'ai-agent.html'; }, 1500);
+}
+
+/* ── KPI 설정 테이블 ── */
+function renderKpiSettings(defs, kpis) {
+  const tbody = document.getElementById('kpiSettingTableBody');
+  const kpiMap = {};
+  kpis.forEach(k => kpiMap[k.id] = k);
+
+  tbody.innerHTML = defs.map(d => {
+    const k = kpiMap[d.id] || {};
+    const statusCls = { normal: 'badge-active', warning: 'badge-warning', critical: 'badge-error' }[k.status] || 'badge-active';
+    const statusLabel = { normal: '● 정상', warning: '▲ 주의', critical: '■ 위험' }[k.status] || '정상';
+    return `
+      <tr>
+        <td style="font-weight:700;">${d.name}</td>
+        <td style="color:var(--color-text-secondary);">${d.unit}</td>
+        <td style="font-weight:600;">${k.current !== undefined ? k.current.toLocaleString() : '—'}</td>
+        <td style="color:var(--color-primary-light);font-weight:700;">${d.target.toLocaleString()}</td>
+        <td><span style="font-size:11px;padding:2px 8px;background:#EFF6FF;color:#1E40AF;border-radius:4px;font-weight:600;">${d.direction === 'lower_better' ? '작을수록' : '클수록'}</span></td>
+        <td style="color:var(--color-text-secondary);">${d.period}</td>
+        <td style="color:var(--color-text-secondary);">${d.dept}</td>
+        <td style="text-align:center;font-weight:700;">${d.weight}%</td>
+        <td><span class="badge ${statusCls}">${statusLabel}</span></td>
+        <td>
+          <div style="display:flex;gap:var(--space-2);">
+            <button class="btn-xs primary" onclick="openEditPanel('${d.name}')">수정</button>
+            <button class="btn-xs danger" onclick="deleteKpi('${d.id}')">삭제</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openEditPanel(name) {
+  document.getElementById('editPanelTitle').textContent = name;
+  const panel = document.getElementById('editPanel');
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeEditPanel() {
+  document.getElementById('editPanel').classList.remove('show');
+}
+
+function showAddForm() {
+  document.getElementById('editPanelTitle').textContent = '신규 KPI';
+  const panel = document.getElementById('editPanel');
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function saveKpi() {
+  const reason = document.getElementById('changeReason').value.trim();
+  if (!reason) {
+    toast.error ? toast.error('변경 사유를 입력해주세요.') : alert('변경 사유를 입력해주세요.');
+    return;
+  }
+  closeEditPanel();
+  toast.success ? toast.success('KPI 목표가 저장되었습니다. M1 대시보드에 반영됩니다.') : alert('저장되었습니다.');
+}
+
+function deleteKpi(id) {
+  if (confirm(`KPI(${id})를 삭제하시겠습니까?`)) {
+    toast.warning ? toast.warning('KPI가 삭제되었습니다.') : alert('삭제되었습니다.');
+  }
+}
+
+/* ── AI 인사이트 ── */
+function renderInsights(insights) {
+  const list = document.getElementById('aiInsightList');
+  list.innerHTML = insights.map(i => `
+    <div class="ai-insight-item">
+      <span class="ai-insight-bullet ${i.severity === 'critical' ? 'bullet-critical' : 'bullet-warning'}"></span>
+      <div>
+        ${i.text}
+        <a href="${i.link}" style="margin-left:8px;font-size:11px;color:var(--color-primary-light);font-weight:600;">심화 분석 →</a>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ── 프레젠테이션 모드 ── */
+function enterPresentation() {
+  const topKpis = Object.values(kpiData).slice(0, 6);
+  const container = document.getElementById('presentKpis');
+  container.innerHTML = topKpis.map(kpi => {
+    const color = statusColor(kpi.status);
+    return `
+      <div style="background:rgba(255,255,255,.05);border-radius:16px;padding:32px;text-align:center;">
+        <div style="color:rgba(255,255,255,.6);font-size:14px;font-weight:600;margin-bottom:16px;">${kpi.name}</div>
+        <div style="font-size:56px;font-weight:900;color:${color};line-height:1;">${kpi.current.toLocaleString()}</div>
+        <div style="color:rgba(255,255,255,.5);font-size:14px;margin-bottom:12px;">${kpi.unit}</div>
+        <div style="color:rgba(255,255,255,.5);font-size:12px;">목표 ${kpi.target.toLocaleString()} ${kpi.unit}</div>
+        <div style="margin-top:12px;font-size:18px;font-weight:700;color:${color};">달성률 ${kpi.achievementRate}%</div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('presentationMode').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function exitPresentation() {
+  document.getElementById('presentationMode').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { exitPresentation(); closeDrill(); }});
+
+/* ── 보고서 ── */
+function generateReport(type) {
+  const labels = { monthly: '월간 KPI 요약', trend: 'KPI 추세 분석', raw: '원시 데이터', slide: '경영 슬라이드' };
+  toast.success ? toast.success(`${labels[type]} 보고서 생성 중… 완료 시 알림으로 안내됩니다.`) : alert('생성 중…');
+}
+
+/* ── 데이터 로드 ── */
+async function loadKpiPageData() {
+  try {
+    const res = await fetch('../data/kpi.json');
+    const data = await res.json();
+
+    // kpiData 맵 구성
+    data.kpis.forEach(k => kpiData[k.id] = k);
+
+    // 생산성 KPI 렌더링
+    const prodKpis = data.kpis.filter(k => k.category === '생산성');
+    document.getElementById('productivityGrid').innerHTML = prodKpis.map(renderKpiCard).join('');
+
+    // 품질·재고 KPI 렌더링
+    const qualKpis = data.kpis.filter(k => k.category === '품질' || k.category === '재고');
+    document.getElementById('qualityGrid').innerHTML = qualKpis.map(renderKpiCard).join('');
+
+    // AI 인사이트
+    renderInsights(data.aiInsights);
+
+    // KPI 설정 테이블
+    renderKpiSettings(data.kpiDefinitions, data.kpis);
+
+  } catch(e) {
+    console.error('데이터 로드 실패:', e);
+    document.getElementById('productivityGrid').innerHTML =
+      '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--color-text-muted);">⚠️ 데이터를 불러올 수 없습니다.</div>';
+  }
+}
+
+/* 토스트 fallback */
+if (typeof toast === 'undefined') {
+  window.toast = { show: alert, success: alert, warning: alert, error: alert };
+}
+
+document.addEventListener('DOMContentLoaded', loadKpiPageData);
+</script>
+</body>
+</html>

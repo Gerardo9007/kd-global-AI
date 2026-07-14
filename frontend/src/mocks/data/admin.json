@@ -1,0 +1,48 @@
+{
+  "users": [
+    { "id": "usr-001", "employeeNo": "EMP001", "name": "김관리자", "role": "system_admin", "roleId": "role-001",
+      "department": "IT팀", "email": "admin@kd.com", "status": "active", "loginFailures": 0,
+      "lastLogin": "2026-06-07T09:00:00Z", "isForceChangePassword": false },
+    { "id": "usr-002", "employeeNo": "EMP002", "name": "이생산", "role": "manager", "roleId": "role-002",
+      "department": "생산팀", "email": "prod@kd.com", "status": "active", "loginFailures": 0,
+      "lastLogin": "2026-06-07T08:30:00Z", "isForceChangePassword": false },
+    { "id": "usr-003", "employeeNo": "EMP003", "name": "박작업자", "role": "operator", "roleId": "role-003",
+      "department": "현장팀", "email": null, "status": "locked", "loginFailures": 5,
+      "lastLogin": "2026-06-06T14:00:00Z", "isForceChangePassword": false },
+    { "id": "usr-004", "employeeNo": "EMP004", "name": "최품질", "role": "quality_mgr", "roleId": "role-004",
+      "department": "품질팀", "email": "qa@kd.com", "status": "active", "loginFailures": 0,
+      "lastLogin": "2026-06-07T07:45:00Z", "isForceChangePassword": false }
+  ],
+  "roles": [
+    { "id": "role-001", "code": "system_admin", "name": "시스템관리자",
+      "permissions": { "m1":{"create":true,"read":true,"update":true,"delete":true}, "m2":{"create":true,"read":true,"update":true,"delete":true}, "m3":{"create":true,"read":true,"update":true,"delete":true}, "m4":{"create":true,"read":true,"update":true,"delete":true}, "m5":{"create":true,"read":true,"update":true,"delete":true}, "m6":{"create":true,"read":true,"update":true,"delete":true}, "m7":{"create":true,"read":true,"update":true,"delete":true}, "m8":{"create":true,"read":true,"update":true,"delete":true}, "m9":{"create":true,"read":true,"update":true,"delete":true}, "m10":{"create":true,"read":true,"update":true,"delete":true} } },
+    { "id": "role-002", "code": "manager", "name": "생산관리자",
+      "permissions": { "m1":{"create":false,"read":true,"update":true,"delete":false}, "m2":{"create":true,"read":true,"update":true,"delete":false}, "m3":{"create":false,"read":true,"update":false,"delete":false}, "m4":{"create":true,"read":true,"update":true,"delete":false}, "m5":{"create":false,"read":true,"update":true,"delete":false}, "m6":{"create":false,"read":false,"update":false,"delete":false}, "m7":{"create":false,"read":true,"update":false,"delete":false}, "m8":{"create":false,"read":true,"update":false,"delete":false}, "m9":{"create":false,"read":true,"update":false,"delete":false}, "m10":{"create":false,"read":true,"update":false,"delete":false} } },
+    { "id": "role-003", "code": "operator", "name": "현장작업자",
+      "permissions": { "m1":{"create":false,"read":true,"update":false,"delete":false}, "m2":{"create":false,"read":true,"update":false,"delete":false}, "m3":{"create":false,"read":false,"update":false,"delete":false}, "m4":{"create":false,"read":true,"update":false,"delete":false}, "m5":{"create":true,"read":true,"update":true,"delete":false}, "m6":{"create":false,"read":false,"update":false,"delete":false}, "m7":{"create":false,"read":true,"update":false,"delete":false}, "m8":{"create":false,"read":false,"update":false,"delete":false}, "m9":{"create":false,"read":false,"update":false,"delete":false}, "m10":{"create":false,"read":false,"update":false,"delete":false} } },
+    { "id": "role-004", "code": "quality_mgr", "name": "품질관리자",
+      "permissions": { "m1":{"create":false,"read":true,"update":false,"delete":false}, "m2":{"create":false,"read":true,"update":false,"delete":false}, "m3":{"create":false,"read":true,"update":true,"delete":false}, "m4":{"create":false,"read":true,"update":true,"delete":false}, "m5":{"create":false,"read":true,"update":true,"delete":false}, "m6":{"create":false,"read":false,"update":false,"delete":false}, "m7":{"create":false,"read":true,"update":false,"delete":false}, "m8":{"create":false,"read":true,"update":false,"delete":false}, "m9":{"create":false,"read":true,"update":false,"delete":false}, "m10":{"create":false,"read":true,"update":false,"delete":false} } },
+    { "id": "role-005", "code": "executive", "name": "경영진",
+      "permissions": { "m1":{"create":false,"read":true,"update":false,"delete":false}, "m2":{"create":false,"read":true,"update":false,"delete":false}, "m3":{"create":false,"read":true,"update":false,"delete":false}, "m4":{"create":false,"read":true,"update":false,"delete":false}, "m5":{"create":false,"read":true,"update":false,"delete":false}, "m6":{"create":false,"read":false,"update":false,"delete":false}, "m7":{"create":false,"read":true,"update":false,"delete":false}, "m8":{"create":false,"read":true,"update":false,"delete":false}, "m9":{"create":false,"read":true,"update":false,"delete":false}, "m10":{"create":false,"read":true,"update":false,"delete":false} } }
+  ],
+  "auditLogs": [
+    { "id": "log-001", "eventType": "PERMISSION_DENIED", "userName": "박작업자", "ip": "192.168.1.101", "description": "/admin 페이지 접근 권한 없음", "severity": "error", "timestamp": "2026-06-07T08:55:00Z" },
+    { "id": "log-002", "eventType": "LOGIN_FAIL", "userName": "박작업자", "ip": "192.168.1.101", "description": "비밀번호 5회 오류 — 계정 자동 잠금", "severity": "warning", "timestamp": "2026-06-06T14:02:00Z" },
+    { "id": "log-003", "eventType": "LOGIN_SUCCESS", "userName": "김관리자", "ip": "192.168.1.10", "description": "로그인 성공", "severity": "info", "timestamp": "2026-06-07T09:00:00Z" },
+    { "id": "log-004", "eventType": "DATA_CHANGE", "userName": "이생산", "ip": "192.168.1.20", "description": "사용자 EMP003 권한 변경: operator → quality_mgr", "severity": "info", "timestamp": "2026-06-07T09:10:00Z" },
+    { "id": "log-005", "eventType": "SYSTEM_CHANGE", "userName": "김관리자", "ip": "192.168.1.10", "description": "시스템 설정 변경: ACCESS_TOKEN_TTL_MINUTES = 60", "severity": "info", "timestamp": "2026-06-07T09:15:00Z" }
+  ],
+  "systemSettings": [
+    { "key": "ACCESS_TOKEN_TTL_MINUTES", "value": "30", "description": "Access Token 만료 시간(분)" },
+    { "key": "REFRESH_TOKEN_TTL_DAYS", "value": "7", "description": "Refresh Token 만료 시간(일)" },
+    { "key": "LOGIN_FAIL_LOCK_COUNT", "value": "5", "description": "로그인 실패 잠금 횟수" },
+    { "key": "AUDIT_LOG_RETENTION_DAYS", "value": "90", "description": "감사 로그 보존 기간(일)" },
+    { "key": "DEFAULT_LANGUAGE", "value": "ko", "description": "기본 언어" },
+    { "key": "DATE_FORMAT", "value": "YYYY-MM-DD", "description": "날짜 형식" },
+    { "key": "BACKUP_SCHEDULE", "value": "daily", "description": "자동 백업 주기" }
+  ],
+  "notificationSettings": [
+    { "id": "notif-001", "moduleKey": "m2", "thresholdKey": "inventory_min_kg", "thresholdValue": 10, "emailEnabled": true, "smsEnabled": false, "popupEnabled": true, "recipients": ["role:manager","role:system_admin"] },
+    { "id": "notif-002", "moduleKey": "m5", "thresholdKey": "equipment_temp_max_celsius", "thresholdValue": 80, "emailEnabled": true, "smsEnabled": true, "popupEnabled": true, "recipients": ["role:manager","role:operator"] }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "summary": {
+    "todayInbound":  { "value": 7,   "unit": "건", "weight": "1,240kg", "status": "normal" },
+    "totalStock":    { "value": 142, "unit": "품목", "weight": "38,520kg", "status": "normal" },
+    "dangerStock":   { "value": 4,   "unit": "품목", "desc": "안전재고 미달",  "status": "critical" },
+    "defectStock":   { "value": 2,   "unit": "건",  "desc": "불합격/보류 대기", "status": "warning" }
+  },
+  "receipts": [
+    {
+      "id": "a1b2c3d4-0001-0000-0000-000000000001",
+      "lot_id": "LOT-202606-STL-001",
+      "material_id": "mat-0001",
+      "material_code": "STL-SS400-10T",
+      "material_name": "SS400 10T 플레이트",
+      "supplier_id": "sup-0001",
+      "supplier_name": "대한철강",
+      "quantity": 5,
+      "unit": "매",
+      "spec": "1200×2400 t10",
+      "status": "pass",
+      "insp_result": "pass",
+      "note": null,
+      "received_at": "2026-06-07T08:20:00+09:00"
+    },
+    {
+      "id": "a1b2c3d4-0002-0000-0000-000000000002",
+      "lot_id": "LOT-202606-STL-002",
+      "material_id": "mat-0002",
+      "material_code": "STL-SUS304-6T",
+      "material_name": "SUS304 6T 플레이트",
+      "supplier_id": "sup-0002",
+      "supplier_name": "한국금속",
+      "quantity": 3,
+      "unit": "매",
+      "spec": "1000×2000 t6",
+      "status": "conditional",
+      "insp_result": "conditional",
+      "note": "표면 스크래치 일부 — 사용 가능 범위 내",
+      "received_at": "2026-06-07T08:45:00+09:00"
+    },
+    {
+      "id": "a1b2c3d4-0003-0000-0000-000000000003",
+      "lot_id": "LOT-202606-BAR-001",
+      "material_id": "mat-0003",
+      "material_code": "BAR-S45C-R50",
+      "material_name": "S45C 환봉 Ø50",
+      "supplier_id": "sup-0003",
+      "supplier_name": "○○금속",
+      "quantity": 10,
+      "unit": "본",
+      "spec": "Ø50 × L3000",
+      "status": "fail",
+      "insp_result": "fail",
+      "note": "치수 불량 — 반품 처리",
+      "received_at": "2026-06-07T09:05:00+09:00"
+    },
+    {
+      "id": "a1b2c3d4-0004-0000-0000-000000000004",
+      "lot_id": "LOT-202606-STL-003",
+      "material_id": "mat-0004",
+      "material_code": "STL-SS400-6T",
+      "material_name": "SS400 6T 플레이트",
+      "supplier_id": "sup-0001",
+      "supplier_name": "대한철강",
+      "quantity": 8,
+      "unit": "매",
+      "spec": "1200×2400 t6",
+      "status": "pass",
+      "insp_result": "pass",
+      "note": null,
+      "received_at": "2026-06-07T09:30:00+09:00"
+    },
+    {
+      "id": "a1b2c3d4-0005-0000-0000-000000000005",
+      "lot_id": "LOT-202606-MCH-001",
+      "material_id": "mat-0008",
+      "material_code": "BLT-M20-STS",
+      "material_name": "스테인리스 볼트 M20",
+      "supplier_id": "sup-0004",
+      "supplier_name": "부품정밀",
+      "quantity": 200,
+      "unit": "개",
+      "spec": "M20×80 SUS316",
+      "status": "pass",
+      "insp_result": "pass",
+      "note": null,
+      "received_at": "2026-06-07T09:55:00+09:00"
+    },
+    {
+      "id": "a1b2c3d4-0006-0000-0000-000000000006",
+      "lot_id": "LOT-202606-STL-004",
+      "material_id": "mat-0001",
+      "material_code": "STL-SS400-10T",
+      "material_name": "SS400 10T 플레이트",
+      "supplier_id": "sup-0001",
+      "supplier_name": "대한철강",
+      "quantity": 4,
+      "unit": "매",
+      "spec": "1500×3000 t10",
+      "status": "inspecting",
+      "insp_result": null,
+      "note": null,
+      "received_at": "2026-06-07T10:15:00+09:00"
+    },
+    {
+      "id": "a1b2c3d4-0007-0000-0000-000000000007",
+      "lot_id": "LOT-202606-PIP-001",
+      "material_id": "mat-0005",
+      "material_code": "PIP-A106-2IN",
+      "material_name": "A106 탄소강 파이프 2\"",
+      "supplier_id": "sup-0002",
+      "supplier_name": "한국금속",
+      "quantity": 30,
+      "unit": "m",
+      "spec": "2\" SCH40",
+      "status": "pending",
+      "insp_result": null,
+      "note": null,
+      "received_at": "2026-06-07T10:40:00+09:00"
+    }
+  ],
+  "materials": [
+    { "id": "mat-0001", "code": "STL-SS400-10T", "name": "SS400 10T 플레이트",   "category": "강판",  "unit": "매", "safety_stock": 10, "current_stock": 24, "stock_ratio": 2.4, "location": "A-창고-01" },
+    { "id": "mat-0002", "code": "STL-SUS304-6T", "name": "SUS304 6T 플레이트",   "category": "강판",  "unit": "매", "safety_stock": 8,  "current_stock": 6,  "stock_ratio": 0.75, "location": "A-창고-02" },
+    { "id": "mat-0003", "code": "BAR-S45C-R50",  "name": "S45C 환봉 Ø50",        "category": "환봉",  "unit": "본", "safety_stock": 5,  "current_stock": 3,  "stock_ratio": 0.6,  "location": "B-창고-01" },
+    { "id": "mat-0004", "code": "STL-SS400-6T",  "name": "SS400 6T 플레이트",     "category": "강판",  "unit": "매", "safety_stock": 10, "current_stock": 18, "stock_ratio": 1.8,  "location": "A-창고-03" },
+    { "id": "mat-0005", "code": "PIP-A106-2IN",  "name": "A106 탄소강 파이프 2\"","category": "배관",  "unit": "m",  "safety_stock": 20, "current_stock": 45, "stock_ratio": 2.25, "location": "C-창고-01" },
+    { "id": "mat-0006", "code": "ELC-WLD-308L",  "name": "308L 용접봉",           "category": "소모품","unit": "kg", "safety_stock": 15, "current_stock": 8,  "stock_ratio": 0.53, "location": "D-용접소모품" },
+    { "id": "mat-0007", "code": "GAS-AR-T50",    "name": "아르곤 가스 T-50",      "category": "소모품","unit": "병", "safety_stock": 3,  "current_stock": 4,  "stock_ratio": 1.33, "location": "D-가스실" },
+    { "id": "mat-0008", "code": "BLT-M20-STS",   "name": "스테인리스 볼트 M20",  "category": "볼트",  "unit": "개", "safety_stock": 100,"current_stock": 350,"stock_ratio": 3.5,  "location": "E-소부품창고" }
+  ],
+  "suppliers": [
+    { "id": "sup-0001", "code": "SUP-007", "name": "대한철강",  "contact": "02-1234-5678",  "score": 92.5, "status": "active" },
+    { "id": "sup-0002", "code": "SUP-012", "name": "한국금속",  "contact": "031-9876-5432", "score": 78.3, "status": "active" },
+    { "id": "sup-0003", "code": "SUP-019", "name": "○○금속",   "contact": "032-5555-1234", "score": 61.0, "status": "active" },
+    { "id": "sup-0004", "code": "SUP-031", "name": "부품정밀",  "contact": "02-8888-9999",  "score": 95.8, "status": "active" },
+    { "id": "sup-0005", "code": "SUP-044", "name": "고려스틸",  "contact": "051-3333-7777", "score": 45.2, "status": "suspended" }
+  ],
+  "lotHistory": {
+    "LOT-202606-STL-001": [
+      { "id": "h-001-1", "lot_id": "LOT-202606-STL-001", "stage": "입고등록",  "actor_name": "김입고", "note": "정상 입고",          "occurred_at": "2026-06-07T08:20:00+09:00" },
+      { "id": "h-001-2", "lot_id": "LOT-202606-STL-001", "stage": "검사완료",  "actor_name": "이품질", "note": "치수·외관 이상 없음", "occurred_at": "2026-06-07T09:10:00+09:00" },
+      { "id": "h-001-3", "lot_id": "LOT-202606-STL-001", "stage": "공정투입",  "actor_name": "박공정", "note": "반응기 하부 쉘 가공",  "occurred_at": "2026-06-07T13:30:00+09:00" }
+    ],
+    "LOT-202606-STL-002": [
+      { "id": "h-002-1", "lot_id": "LOT-202606-STL-002", "stage": "입고등록",  "actor_name": "김입고", "note": "정상 입고",              "occurred_at": "2026-06-07T08:45:00+09:00" },
+      { "id": "h-002-2", "lot_id": "LOT-202606-STL-002", "stage": "검사완료",  "actor_name": "이품질", "note": "표면 스크래치 — 조건부 합격", "occurred_at": "2026-06-07T09:50:00+09:00" }
+    ],
+    "LOT-202606-BAR-001": [
+      { "id": "h-003-1", "lot_id": "LOT-202606-BAR-001", "stage": "입고등록",  "actor_name": "김입고", "note": "정상 입고",             "occurred_at": "2026-06-07T09:05:00+09:00" },
+      { "id": "h-003-2", "lot_id": "LOT-202606-BAR-001", "stage": "검사완료",  "actor_name": "이품질", "note": "치수 불량 — 불합격 처리", "occurred_at": "2026-06-07T10:00:00+09:00" }
+    ]
+  },
+  "dataQuality": [
+    { "id": "dq-001", "lot_id": "LOT-202605-STL-099", "issue_type": "공급처미등록", "description": "공급처 코드 'SUP-099'가 시스템에 등록되지 않았습니다.", "status": "미처리", "created_at": "2026-06-01T08:00:00+09:00" },
+    { "id": "dq-002", "lot_id": "LOT-202605-MCH-012", "issue_type": "스펙누락",    "description": "자재 규격(spec) 정보가 누락되었습니다.",                       "status": "미처리", "created_at": "2026-06-03T11:30:00+09:00" },
+    { "id": "dq-003", "lot_id": null,                 "issue_type": "수량오류",    "description": "입고 수량이 0 이하인 레코드가 감지되었습니다.",                  "status": "처리완료", "created_at": "2026-06-05T14:00:00+09:00" }
+  ],
+  "supplierQuality": [
+    { "supplier_id": "sup-0001", "supplier_name": "대한철강",  "defect_rate": 1.2,  "delivery_count": 42, "on_time_rate": 97.6, "qty_accuracy": 99.5, "score": 92.5 },
+    { "supplier_id": "sup-0002", "supplier_name": "한국금속",  "defect_rate": 4.8,  "delivery_count": 31, "on_time_rate": 90.3, "qty_accuracy": 96.8, "score": 78.3 },
+    { "supplier_id": "sup-0003", "supplier_name": "○○금속",   "defect_rate": 9.5,  "delivery_count": 18, "on_time_rate": 83.3, "qty_accuracy": 94.4, "score": 61.0 },
+    { "supplier_id": "sup-0004", "supplier_name": "부품정밀",  "defect_rate": 0.5,  "delivery_count": 58, "on_time_rate": 98.3, "qty_accuracy": 99.8, "score": 95.8 },
+    { "supplier_id": "sup-0005", "supplier_name": "고려스틸",  "defect_rate": 18.0, "delivery_count": 12, "on_time_rate": 75.0, "qty_accuracy": 88.0, "score": 45.2 }
+  ],
+  "inbounds": [
+    { "id": "INB-20260528-001", "lot": "LOT-202606-STL-001", "itemCode": "STL-SS400-10T", "itemName": "SS400 10T 플레이트", "spec": "1200×2400 t10", "qty": 5, "unit": "매", "weight": 566, "supplier": "대한철강(SUP-007)", "inboundAt": "08:20", "inspResult": "pass",        "status": "입고완료" },
+    { "id": "INB-20260528-002", "lot": "LOT-202606-STL-002", "itemCode": "STL-SUS304-6T", "itemName": "SUS304 6T 플레이트","spec": "1000×2000 t6",  "qty": 3, "unit": "매", "weight": 282, "supplier": "한국금속(SUP-012)", "inboundAt": "08:45", "inspResult": "conditional", "status": "보류중" },
+    { "id": "INB-20260528-003", "lot": "LOT-202606-BAR-001", "itemCode": "BAR-S45C-R50",  "itemName": "S45C 환봉 Ø50",    "spec": "Ø50 × L3000",  "qty":10, "unit": "본", "weight": 441, "supplier": "○○금속(SUP-019)",  "inboundAt": "09:05", "inspResult": "fail",        "status": "불합격" },
+    { "id": "INB-20260528-004", "lot": "LOT-202606-STL-003", "itemCode": "STL-SS400-6T",  "itemName": "SS400 6T 플레이트", "spec": "1200×2400 t6",  "qty": 8, "unit": "매", "weight": 680, "supplier": "대한철강(SUP-007)", "inboundAt": "09:30", "inspResult": "pass",        "status": "입고완료" },
+    { "id": "INB-20260528-005", "lot": "LOT-202606-MCH-001", "itemCode": "BLT-M20-STS",  "itemName": "스테인리스 볼트 M20","spec": "M20×80 SUS316", "qty":200,"unit": "개", "weight":  22, "supplier": "부품정밀(SUP-031)", "inboundAt": "09:55", "inspResult": "pass",        "status": "입고완료" }
+  ],
+  "stocks": [
+    { "itemCode": "STL-SS400-10T", "itemName": "SS400 10T 플레이트",    "location": "A-창고-01",   "currentQty": 24,  "unit": "매", "currentWeight": 2713, "safetyQty": 10,  "maxQty": 50,  "status": "normal",   "lastUpdated": "09:30" },
+    { "itemCode": "STL-SUS304-6T", "itemName": "SUS304 6T 플레이트",    "location": "A-창고-02",   "currentQty": 6,   "unit": "매", "currentWeight": 564,  "safetyQty": 8,   "maxQty": 30,  "status": "critical", "lastUpdated": "09:30" },
+    { "itemCode": "BAR-S45C-R50",  "itemName": "S45C 환봉 Ø50",         "location": "B-창고-01",   "currentQty": 3,   "unit": "본", "currentWeight": 132,  "safetyQty": 5,   "maxQty": 40,  "status": "critical", "lastUpdated": "09:05" },
+    { "itemCode": "STL-SS400-6T",  "itemName": "SS400 6T 플레이트",      "location": "A-창고-03",   "currentQty": 18,  "unit": "매", "currentWeight": 1530, "safetyQty": 10,  "maxQty": 40,  "status": "normal",   "lastUpdated": "09:30" },
+    { "itemCode": "PIP-A106-2IN",  "itemName": "A106 탄소강 파이프 2\"", "location": "C-창고-01",   "currentQty": 45,  "unit": "m",  "currentWeight": 270,  "safetyQty": 20,  "maxQty": 100, "status": "normal",   "lastUpdated": "전일" },
+    { "itemCode": "ELC-WLD-308L",  "itemName": "308L 용접봉",            "location": "D-용접소모품", "currentQty": 8,   "unit": "kg", "currentWeight": 8,    "safetyQty": 15,  "maxQty": 50,  "status": "critical", "lastUpdated": "전일" },
+    { "itemCode": "GAS-AR-T50",    "itemName": "아르곤 가스 T-50",       "location": "D-가스실",    "currentQty": 4,   "unit": "병", "currentWeight": 280,  "safetyQty": 3,   "maxQty": 10,  "status": "warning",  "lastUpdated": "전일" },
+    { "itemCode": "BLT-M20-STS",   "itemName": "스테인리스 볼트 M20",   "location": "E-소부품창고", "currentQty": 350, "unit": "개", "currentWeight": 38,   "safetyQty": 100, "maxQty": 500, "status": "normal",   "lastUpdated": "09:55" }
+  ],
+  "alerts": [
+    { "type": "critical", "itemCode": "STL-SUS304-6T", "itemName": "SUS304 6T 플레이트", "message": "현재 재고(6매)가 안전재고(8매) 미달입니다.", "action": "발주 권장" },
+    { "type": "critical", "itemCode": "ELC-WLD-308L",  "itemName": "308L 용접봉",        "message": "현재 재고(8kg)가 안전재고(15kg) 미달입니다. 용접 작업 지연 위험.", "action": "긴급 발주 필요" },
+    { "type": "warning",  "itemCode": "BAR-S45C-R50",  "itemName": "S45C 환봉 Ø50",      "message": "불합격 입고(10본) 반품 처리 대기 중. 가용 재고 3본으로 감소.", "action": "반품 처리 및 재발주" },
+    { "type": "warning",  "itemCode": "GAS-AR-T50",    "itemName": "아르곤 가스 T-50",   "message": "현재 재고(4병)가 안전재고(3병) 근접. 주 1회 소비량 약 2병.", "action": "발주 검토" }
+  ]
+}

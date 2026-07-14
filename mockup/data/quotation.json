@@ -1,0 +1,120 @@
+{
+  "quotations": [
+    {
+      "id": "Q-2405-1",
+      "drawingNo": "DWG-A-102",
+      "customer": "한국重工",
+      "amount": 12400000,
+      "accuracy": 3.1,
+      "accuracyStatus": "normal",
+      "status": "approved",
+      "createdAt": "2024-05-20",
+      "costBreakdown": {
+        "material": 6200000,
+        "laserCut": 420000,
+        "welding": 780000,
+        "machining": 560000,
+        "surface": 350000,
+        "subtotal": 8310000,
+        "profitRate": 18,
+        "profit": 1495800,
+        "total": 9805800
+      }
+    },
+    {
+      "id": "Q-2405-2",
+      "drawingNo": "DWG-B-007",
+      "customer": "대성ENG",
+      "amount": 8900000,
+      "accuracy": 9.2,
+      "accuracyStatus": "warning",
+      "status": "submitted",
+      "createdAt": "2024-05-22",
+      "costBreakdown": {
+        "material": 4200000,
+        "laserCut": 420000,
+        "welding": 480000,
+        "machining": 560000,
+        "surface": 350000,
+        "subtotal": 6010000,
+        "profitRate": 18,
+        "profit": 1081800,
+        "total": 7091800
+      }
+    },
+    {
+      "id": "Q-2405-3",
+      "drawingNo": "DWG-C-051",
+      "customer": "대성ENG",
+      "amount": null,
+      "accuracy": null,
+      "accuracyStatus": "analyzing",
+      "status": "draft",
+      "createdAt": "2024-05-24",
+      "costBreakdown": null
+    },
+    {
+      "id": "Q-2405-4",
+      "drawingNo": "DWG-A-099",
+      "customer": "한국重工",
+      "amount": 5100000,
+      "accuracy": null,
+      "accuracyStatus": "rejected",
+      "status": "rejected",
+      "createdAt": "2024-05-25",
+      "rejectReason": "이윤율 기준 미달 — 재검토 필요",
+      "costBreakdown": null
+    },
+    {
+      "id": "Q-2405-5",
+      "drawingNo": "DWG-D-031",
+      "customer": "선일공업",
+      "amount": 3200000,
+      "accuracy": 2.8,
+      "accuracyStatus": "normal",
+      "status": "approved",
+      "createdAt": "2024-05-26",
+      "costBreakdown": {
+        "material": 1600000,
+        "laserCut": 180000,
+        "welding": 220000,
+        "machining": 280000,
+        "surface": 180000,
+        "subtotal": 2460000,
+        "profitRate": 18,
+        "profit": 442800,
+        "total": 2902800
+      }
+    }
+  ],
+  "monthlySummary": {
+    "total": 24,
+    "approved": 18,
+    "avgMinutes": 6
+  },
+  "similarCases": [
+    {
+      "id": "Q-2312-8",
+      "similarity": 92,
+      "amount": 9100000,
+      "customer": "대성ENG",
+      "drawingNo": "DWG-B-005"
+    },
+    {
+      "id": "Q-2401-2",
+      "similarity": 87,
+      "amount": 8600000,
+      "customer": "선일공업",
+      "drawingNo": "DWG-B-003"
+    }
+  ],
+  "shapContributions": [
+    { "factor": "재질 SUS304", "value": 1850000, "direction": "up" },
+    { "factor": "두께 6t", "value": 720000, "direction": "up" },
+    { "factor": "용접 길이 2.4m", "value": 540000, "direction": "up" },
+    { "factor": "가공 홀 24개", "value": 380000, "direction": "up" },
+    { "factor": "수량 1 EA (소량)", "value": 290000, "direction": "up" },
+    { "factor": "표면처리 피클링", "value": 150000, "direction": "up" },
+    { "factor": "유사사례 대비 효율", "value": 210000, "direction": "down" }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "summary": {
+    "period": "2026-05",
+    "calculatedAt": "2026-05-27",
+    "overallAchievement": 84.2
+  },
+  "kpis": [
+    {
+      "id": "MFG_LEADTIME",
+      "name": "제조 리드타임",
+      "category": "생산성",
+      "unit": "시간",
+      "current": 1280,
+      "target": 1100,
+      "achievementRate": 86,
+      "direction": "lower_better",
+      "status": "warning",
+      "trend": "improving",
+      "trendValue": -40,
+      "description": "수주부터 출하까지 총 소요시간"
+    },
+    {
+      "id": "O2D_LEADTIME",
+      "name": "수주-출하 리드타임",
+      "category": "생산성",
+      "unit": "시간",
+      "current": 1400,
+      "target": 1200,
+      "achievementRate": 86,
+      "direction": "lower_better",
+      "status": "warning",
+      "trend": "stable",
+      "trendValue": 10,
+      "description": "수주 접수에서 출하 완료까지"
+    },
+    {
+      "id": "EQUIP_UPTIME",
+      "name": "설비 가동률",
+      "category": "생산성",
+      "unit": "%",
+      "current": 78,
+      "target": 85,
+      "achievementRate": 92,
+      "direction": "higher_better",
+      "status": "normal",
+      "trend": "improving",
+      "trendValue": 3,
+      "description": "전체 설비 평균 가동률 (OEE)"
+    },
+    {
+      "id": "DEFECT_RATE",
+      "name": "불량률",
+      "category": "품질",
+      "unit": "%",
+      "current": 3.1,
+      "target": 2.0,
+      "achievementRate": 64,
+      "direction": "lower_better",
+      "status": "warning",
+      "trend": "worsening",
+      "trendValue": 1.1,
+      "description": "전체 생산 대비 불량 발생 비율"
+    },
+    {
+      "id": "PASS_RATE",
+      "name": "합격률",
+      "category": "품질",
+      "unit": "%",
+      "current": 96.5,
+      "target": 98.0,
+      "achievementRate": 98,
+      "direction": "higher_better",
+      "status": "normal",
+      "trend": "stable",
+      "trendValue": -0.2,
+      "description": "최종 검사 합격 비율"
+    },
+    {
+      "id": "CLAIM_RATE",
+      "name": "클레임률",
+      "category": "품질",
+      "unit": "%",
+      "current": 1.2,
+      "target": 1.5,
+      "achievementRate": 100,
+      "direction": "lower_better",
+      "status": "normal",
+      "trend": "improving",
+      "trendValue": -0.3,
+      "description": "출하 후 고객 클레임 발생 비율"
+    },
+    {
+      "id": "DELIVERY_RATE",
+      "name": "납기 준수율",
+      "category": "품질",
+      "unit": "%",
+      "current": 60,
+      "target": 80,
+      "achievementRate": 75,
+      "direction": "higher_better",
+      "status": "critical",
+      "trend": "worsening",
+      "trendValue": -5,
+      "description": "약정 납기 준수 비율"
+    },
+    {
+      "id": "INVENTORY_TURNOVER",
+      "name": "재고 회전율",
+      "category": "재고",
+      "unit": "회/월",
+      "current": 2.8,
+      "target": 3.5,
+      "achievementRate": 80,
+      "direction": "higher_better",
+      "status": "warning",
+      "trend": "stable",
+      "trendValue": 0.1,
+      "description": "월 재고 회전 횟수"
+    }
+  ],
+  "monthlyTrend": {
+    "MFG_LEADTIME": {
+      "labels": ["6월'25","7월","8월","9월","10월","11월","12월","1월'26","2월","3월","4월","5월"],
+      "actual":  [1450, 1420, 1390, 1380, 1360, 1340, 1320, 1310, 1320, 1300, 1290, 1280],
+      "target":  [1100, 1100, 1100, 1100, 1100, 1100, 1100, 1100, 1100, 1100, 1100, 1100]
+    },
+    "DEFECT_RATE": {
+      "labels": ["6월'25","7월","8월","9월","10월","11월","12월","1월'26","2월","3월","4월","5월"],
+      "actual":  [2.1, 2.0, 2.3, 2.5, 2.2, 2.0, 1.9, 2.1, 2.4, 2.8, 3.0, 3.1],
+      "target":  [2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0]
+    },
+    "DELIVERY_RATE": {
+      "labels": ["6월'25","7월","8월","9월","10월","11월","12월","1월'26","2월","3월","4월","5월"],
+      "actual":  [75, 78, 72, 70, 74, 76, 78, 72, 68, 65, 62, 60],
+      "target":  [80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80]
+    },
+    "EQUIP_UPTIME": {
+      "labels": ["6월'25","7월","8월","9월","10월","11월","12월","1월'26","2월","3월","4월","5월"],
+      "actual":  [72, 74, 73, 75, 74, 76, 75, 76, 77, 76, 78, 78],
+      "target":  [85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85]
+    }
+  },
+  "aiInsights": [
+    {
+      "kpiId": "MFG_LEADTIME",
+      "severity": "warning",
+      "text": "제조 리드타임 미달의 62%는 제관·용접 공정 체류시간 초과에 기인합니다.",
+      "link": "ai-agent.html"
+    },
+    {
+      "kpiId": "DELIVERY_RATE",
+      "severity": "critical",
+      "text": "납기 준수율 하락의 주요 원인은 출하 검사 병목(평균 대기 14h)으로 분석됩니다.",
+      "link": "ai-agent.html"
+    },
+    {
+      "kpiId": "DEFECT_RATE",
+      "severity": "warning",
+      "text": "불량률 3.1% 중 용접 공정이 4.2%로 가장 높으며, 야간 교대조 집중 패턴이 관찰됩니다.",
+      "link": "ai-agent.html"
+    }
+  ],
+  "kpiDefinitions": [
+    {
+      "id": "MFG_LEADTIME",
+      "name": "제조 리드타임",
+      "unit": "시간",
+      "target": 1100,
+      "direction": "lower_better",
+      "warnThreshold": 80,
+      "criticalThreshold": 70,
+      "period": "월간",
+      "dept": "생산팀",
+      "weight": 25
+    },
+    {
+      "id": "DELIVERY_RATE",
+      "name": "납기 준수율",
+      "unit": "%",
+      "target": 80,
+      "direction": "higher_better",
+      "warnThreshold": 80,
+      "criticalThreshold": 70,
+      "period": "월간",
+      "dept": "생산팀",
+      "weight": 25
+    },
+    {
+      "id": "DEFECT_RATE",
+      "name": "불량률",
+      "unit": "%",
+      "target": 2.0,
+      "direction": "lower_better",
+      "warnThreshold": 80,
+      "criticalThreshold": 70,
+      "period": "월간",
+      "dept": "품질팀",
+      "weight": 20
+    },
+    {
+      "id": "EQUIP_UPTIME",
+      "name": "설비 가동률 (OEE)",
+      "unit": "%",
+      "target": 85,
+      "direction": "higher_better",
+      "warnThreshold": 80,
+      "criticalThreshold": 70,
+      "period": "월간",
+      "dept": "설비팀",
+      "weight": 15
+    },
+    {
+      "id": "INVENTORY_TURNOVER",
+      "name": "재고 회전율",
+      "unit": "회/월",
+      "target": 3.5,
+      "direction": "higher_better",
+      "warnThreshold": 80,
+      "criticalThreshold": 70,
+      "period": "월간",
+      "dept": "자재팀",
+      "weight": 15
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "shipments": [
+    {
+      "id": "shp-001",
+      "shipment_no": "SHP-202606-001",
+      "customer_id": "cust-001",
+      "customer_name": "(주)한국화학",
+      "order_id": "ord-001",
+      "planned_date": "2026-05-28",
+      "actual_date": "2026-05-28",
+      "status": "delivered",
+      "carrier": "CJ대한통운",
+      "tracking_no": "CJ20260528001",
+      "destination": "경기도 화성시 산업단지로 100",
+      "item_count": 2,
+      "is_on_time": true,
+      "note": null,
+      "created_at": "2026-05-20T09:00:00Z"
+    },
+    {
+      "id": "shp-002",
+      "shipment_no": "SHP-202606-002",
+      "customer_id": "cust-002",
+      "customer_name": "(주)동성케미컬",
+      "order_id": "ord-002",
+      "planned_date": "2026-06-10",
+      "actual_date": null,
+      "status": "in_transit",
+      "carrier": "로젠택배",
+      "tracking_no": "LZ20260603002",
+      "destination": "충남 천안시 서북구 공장로 55",
+      "item_count": 3,
+      "is_on_time": null,
+      "note": "특수포장 요청",
+      "created_at": "2026-05-25T10:00:00Z"
+    },
+    {
+      "id": "shp-003",
+      "shipment_no": "SHP-202606-003",
+      "customer_id": "cust-003",
+      "customer_name": "(주)태양산업",
+      "order_id": "ord-003",
+      "planned_date": "2026-06-15",
+      "actual_date": null,
+      "status": "quality_pending",
+      "carrier": null,
+      "tracking_no": null,
+      "destination": "부산시 강서구 산단북로 200",
+      "item_count": 2,
+      "is_on_time": null,
+      "note": null,
+      "created_at": "2026-06-01T08:00:00Z"
+    },
+    {
+      "id": "shp-004",
+      "shipment_no": "SHP-202606-004",
+      "customer_id": "cust-001",
+      "customer_name": "(주)한국화학",
+      "order_id": null,
+      "planned_date": "2026-06-20",
+      "actual_date": null,
+      "status": "planned",
+      "carrier": null,
+      "tracking_no": null,
+      "destination": "경기도 화성시 산업단지로 100",
+      "item_count": 1,
+      "is_on_time": null,
+      "note": "2차 납품",
+      "created_at": "2026-06-05T14:00:00Z"
+    },
+    {
+      "id": "shp-005",
+      "shipment_no": "SHP-202605-001",
+      "customer_id": "cust-004",
+      "customer_name": "(주)우리테크",
+      "order_id": "ord-005",
+      "planned_date": "2026-05-15",
+      "actual_date": "2026-05-18",
+      "status": "delivered",
+      "carrier": "현대글로비스",
+      "tracking_no": "HG20260515001",
+      "destination": "인천시 남동구 공단로 300",
+      "item_count": 4,
+      "is_on_time": false,
+      "note": "3일 지연 출하",
+      "created_at": "2026-05-01T09:00:00Z"
+    }
+  ],
+  "shipmentItems": {
+    "shp-001": [
+      { "id": "si-001", "shipment_id": "shp-001", "product_id": null, "lot_id": "LOT-202605-STL-001", "item_name": "반응기 본체 (SUS316L, 5000L)", "quantity": 1, "unit": "ea", "weight_kg": 1850.0, "note": null },
+      { "id": "si-002", "shipment_id": "shp-001", "product_id": null, "lot_id": null, "item_name": "교반기 날개 조립품", "quantity": 1, "unit": "set", "weight_kg": 45.0, "note": null }
+    ],
+    "shp-002": [
+      { "id": "si-003", "shipment_id": "shp-002", "product_id": null, "lot_id": "LOT-202606-STL-003", "item_name": "교반기 본체 (SUS304, 3000L)", "quantity": 1, "unit": "ea", "weight_kg": 1200.0, "note": null },
+      { "id": "si-004", "shipment_id": "shp-002", "product_id": null, "lot_id": null, "item_name": "감속기 어댑터", "quantity": 2, "unit": "ea", "weight_kg": 15.0, "note": null },
+      { "id": "si-004b", "shipment_id": "shp-002", "product_id": null, "lot_id": null, "item_name": "맨홀 커버 조립체", "quantity": 1, "unit": "set", "weight_kg": 35.0, "note": null }
+    ],
+    "shp-003": [
+      { "id": "si-005", "shipment_id": "shp-003", "product_id": null, "lot_id": "LOT-202606-STL-002", "item_name": "건조기 드럼 (SUS304, 2000L)", "quantity": 1, "unit": "ea", "weight_kg": 980.0, "note": null },
+      { "id": "si-006", "shipment_id": "shp-003", "product_id": null, "lot_id": null, "item_name": "히팅자켓 조립체", "quantity": 1, "unit": "set", "weight_kg": 120.0, "note": null }
+    ],
+    "shp-004": [
+      { "id": "si-007", "shipment_id": "shp-004", "product_id": null, "lot_id": null, "item_name": "반응기 덮개 (SUS316L)", "quantity": 1, "unit": "ea", "weight_kg": 320.0, "note": null }
+    ],
+    "shp-005": [
+      { "id": "si-008", "shipment_id": "shp-005", "product_id": null, "lot_id": "LOT-202505-STL-001", "item_name": "증류탑 본체 (SUS304, 8000L)", "quantity": 1, "unit": "ea", "weight_kg": 3200.0, "note": null },
+      { "id": "si-009", "shipment_id": "shp-005", "product_id": null, "lot_id": null, "item_name": "트레이 조립체", "quantity": 12, "unit": "ea", "weight_kg": 8.0, "note": null },
+      { "id": "si-010", "shipment_id": "shp-005", "product_id": null, "lot_id": null, "item_name": "다운커머 파이프", "quantity": 6, "unit": "ea", "weight_kg": 12.0, "note": null },
+      { "id": "si-011", "shipment_id": "shp-005", "product_id": null, "lot_id": null, "item_name": "맨홀 어셈블리", "quantity": 2, "unit": "set", "weight_kg": 45.0, "note": null }
+    ]
+  },
+  "qualityChecks": {
+    "shp-003": [
+      { "id": "qc-001", "shipment_id": "shp-003", "check_type": "appearance", "item_name": "외관 검사 (표면 흠집·변형)", "standard": "표면 흠집 없을 것, 도장 균일", "result": "pass", "inspector_id": null, "inspector_name": "김품질", "checked_at": "2026-06-06T10:00:00Z", "note": null },
+      { "id": "qc-002", "shipment_id": "shp-003", "check_type": "dimension", "item_name": "치수 검사 (도면 공차 ±0.5mm)", "standard": "도면 치수 공차 ±0.5mm 이내", "result": "pass", "inspector_id": null, "inspector_name": "김품질", "checked_at": "2026-06-06T10:30:00Z", "note": null },
+      { "id": "qc-003", "shipment_id": "shp-003", "check_type": "pressure", "item_name": "기밀 검사 (압력 테스트 1.5MPa)", "standard": "1.5MPa 30분 유지, 누설 없을 것", "result": "pending", "inspector_id": null, "inspector_name": null, "checked_at": null, "note": null },
+      { "id": "qc-004", "shipment_id": "shp-003", "check_type": "coating", "item_name": "도장 검사 (도막 두께 80μm 이상)", "standard": "도막 두께 80μm 이상", "result": "pending", "inspector_id": null, "inspector_name": null, "checked_at": null, "note": null },
+      { "id": "qc-005", "shipment_id": "shp-003", "check_type": "document", "item_name": "서류 검사 (성적서·납품서·시험성적서)", "standard": "검사성적서, 납품확인서 첨부 완료", "result": "pending", "inspector_id": null, "inspector_name": null, "checked_at": null, "note": null }
+    ]
+  },
+  "trackingEvents": {
+    "shp-001": [
+      { "stage": "출고", "label": "출고 완료", "location": "경동글로벌텍 공장", "occurred_at": "2026-05-28T08:00:00Z", "note": "탑차 1대 배정" },
+      { "stage": "픽업", "label": "운송사 픽업", "location": "경동글로벌텍 공장", "occurred_at": "2026-05-28T09:30:00Z", "note": "CJ대한통운" },
+      { "stage": "운송중", "label": "운송 중", "location": "경기도 물류센터", "occurred_at": "2026-05-28T13:00:00Z", "note": null },
+      { "stage": "도착지", "label": "도착지 배송센터 도착", "location": "경기도 화성시 물류센터", "occurred_at": "2026-05-28T15:00:00Z", "note": null },
+      { "stage": "인도완료", "label": "인도 완료", "location": "경기도 화성시 산업단지로 100", "occurred_at": "2026-05-28T16:30:00Z", "note": "수령인: 이담당" }
+    ],
+    "shp-002": [
+      { "stage": "출고", "label": "출고 완료", "location": "경동글로벌텍 공장", "occurred_at": "2026-06-03T08:00:00Z", "note": null },
+      { "stage": "픽업", "label": "운송사 픽업", "location": "경동글로벌텍 공장", "occurred_at": "2026-06-03T10:00:00Z", "note": "로젠택배" },
+      { "stage": "운송중", "label": "운송 중", "location": "대전 물류센터", "occurred_at": "2026-06-03T18:00:00Z", "note": "예상 도착 2026-06-07" }
+    ]
+  },
+  "performance": [
+    { "period": "2026-01", "total_count": 8,  "on_time_count": 7,  "on_time_rate": 87.5,  "avg_delay_days": 1.2, "target_rate": 95.0 },
+    { "period": "2026-02", "total_count": 10, "on_time_count": 9,  "on_time_rate": 90.0,  "avg_delay_days": 0.9, "target_rate": 95.0 },
+    { "period": "2026-03", "total_count": 12, "on_time_count": 11, "on_time_rate": 91.7,  "avg_delay_days": 0.7, "target_rate": 95.0 },
+    { "period": "2026-04", "total_count": 9,  "on_time_count": 9,  "on_time_rate": 100.0, "avg_delay_days": 0.0, "target_rate": 95.0 },
+    { "period": "2026-05", "total_count": 11, "on_time_count": 10, "on_time_rate": 90.9,  "avg_delay_days": 1.5, "target_rate": 95.0 },
+    { "period": "2026-06", "total_count": 4,  "on_time_count": 3,  "on_time_rate": 75.0,  "avg_delay_days": 3.0, "target_rate": 95.0 }
+  ],
+  "summary": {
+    "today_planned": 2,
+    "delayed_count": 1,
+    "in_transit_count": 1,
+    "monthly_on_time_rate": 75.0
+  }
+}

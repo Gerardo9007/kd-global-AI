@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>데이터관리 — 경동글로벌텍 MES</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    /* ── 서브탭 ── */
+    .sub-tabs { display:flex; gap:0; border-bottom:2px solid var(--color-border); margin-bottom:var(--space-6); }
+    .sub-tab {
+      padding:var(--space-2) var(--space-5); font-size:var(--font-size-sm); font-weight:500;
+      color:var(--color-text-secondary); border:none; background:none; cursor:pointer;
+      border-bottom:2px solid transparent; margin-bottom:-2px; transition:color var(--transition-base);
+    }
+    .sub-tab:hover { color:var(--color-primary-light); }
+    .sub-tab.active { color:var(--color-primary); border-bottom-color:var(--color-primary); font-weight:600; }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    /* ── 요약 카드 그리드 ── */
+    .summary-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:var(--space-4); margin-bottom:var(--space-6); }
+    .summary-card {
+      background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg);
+      padding:var(--space-5); display:flex; flex-direction:column; gap:var(--space-2);
+      transition:box-shadow var(--transition-base);
+    }
+    .summary-card:hover { box-shadow:var(--shadow-md); }
+    .summary-card-label { font-size:var(--font-size-xs); font-weight:600; color:var(--color-text-muted); text-transform:uppercase; letter-spacing:.5px; }
+    .summary-card-value { font-size:var(--font-size-2xl); font-weight:700; color:var(--color-text-primary); }
+    .summary-card-sub { font-size:var(--font-size-xs); color:var(--color-text-muted); }
+    .summary-card.status-error { border-left:3px solid var(--color-critical); }
+    .summary-card.status-warning { border-left:3px solid var(--color-warning); }
+    .summary-card.status-normal { border-left:3px solid var(--color-normal); }
+
+    /* ── 테이블 ── */
+    .data-table-wrap { background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg); overflow:hidden; }
+    .data-table { width:100%; border-collapse:collapse; font-size:var(--font-size-sm); }
+    .data-table th {
+      background:var(--color-bg); color:var(--color-text-secondary); font-weight:600;
+      padding:var(--space-3) var(--space-4); text-align:left; border-bottom:1px solid var(--color-border);
+      white-space:nowrap;
+    }
+    .data-table td { padding:var(--space-3) var(--space-4); border-bottom:1px solid var(--color-border); color:var(--color-text-primary); vertical-align:middle; }
+    .data-table tbody tr:last-child td { border-bottom:none; }
+    .data-table tbody tr:hover { background:rgba(59,130,246,.04); }
+    .code-cell { font-family:var(--font-mono); font-size:var(--font-size-xs); color:var(--color-text-secondary); }
+
+    /* ── 배지 ── */
+    .badge { display:inline-flex; align-items:center; gap:4px; padding:2px var(--space-2); border-radius:var(--radius-full); font-size:var(--font-size-xs); font-weight:600; white-space:nowrap; }
+    .badge-normal { background:#DCFCE7; color:#166534; }
+    .badge-warning { background:#FEF9C3; color:#854D0E; }
+    .badge-error { background:#FEE2E2; color:#991B1B; }
+    .badge-info { background:#EFF6FF; color:#1D4ED8; }
+    .badge-inactive { background:#F1F5F9; color:#64748B; }
+    .badge-dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+    /* ── 버튼 ── */
+    .btn { display:inline-flex; align-items:center; gap:var(--space-1); padding:var(--space-2) var(--space-4); border-radius:var(--radius-md); font-size:var(--font-size-sm); font-weight:500; cursor:pointer; border:1px solid transparent; transition:all var(--transition-base); }
+    .btn-primary { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+    .btn-primary:hover { background:var(--color-primary-dark); }
+    .btn-secondary { background:var(--color-surface); color:var(--color-text-primary); border-color:var(--color-border); }
+    .btn-secondary:hover { background:var(--color-bg); }
+    .btn-danger { background:#DC2626; color:#fff; border-color:#DC2626; }
+    .btn-danger:hover { background:#B91C1C; }
+    .btn-sm { padding:var(--space-1) var(--space-3); font-size:var(--font-size-xs); }
+    .btn-icon { padding:var(--space-1) var(--space-2); }
+    .btn-group { display:flex; gap:var(--space-2); }
+
+    /* ── 섹션 ── */
+    .section-card { background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg); padding:var(--space-5); margin-bottom:var(--space-4); }
+    .section-card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-4); }
+    .section-card-title { font-size:var(--font-size-base); font-weight:700; color:var(--color-text-primary); display:flex; align-items:center; gap:var(--space-2); }
+    .section-card-meta { font-size:var(--font-size-xs); color:var(--color-text-muted); }
+
+    /* ── ERP 연동 상태 헤더 ── */
+    .erp-header {
+      background:linear-gradient(135deg, #EFF6FF 0%, #F0FDF4 100%);
+      border:1px solid var(--color-border); border-radius:var(--radius-lg);
+      padding:var(--space-5); margin-bottom:var(--space-4);
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-4);
+    }
+    .erp-header.error { background:linear-gradient(135deg, #FEF2F2 0%, #FFF7ED 100%); }
+    .erp-status-main { display:flex; align-items:center; gap:var(--space-4); }
+    .erp-status-logo { font-size:28px; }
+    .erp-status-info h3 { font-size:var(--font-size-lg); font-weight:700; margin:0 0 4px; }
+    .erp-status-info p { font-size:var(--font-size-xs); color:var(--color-text-secondary); margin:0; }
+    .erp-status-meta { display:flex; flex-direction:column; align-items:flex-end; gap:var(--space-2); }
+    .erp-time { font-size:var(--font-size-xs); color:var(--color-text-muted); }
+
+    /* ── Digital Thread 보드 ── */
+    .thread-board {
+      background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-lg);
+      padding:var(--space-5); margin-bottom:var(--space-4);
+    }
+    .thread-stages { display:flex; align-items:center; gap:0; }
+    .thread-stage {
+      flex:1; text-align:center; padding:var(--space-4) var(--space-3);
+      border-radius:var(--radius-md); cursor:pointer; transition:background var(--transition-base);
+      position:relative;
+    }
+    .thread-stage:hover { background:var(--color-bg); }
+    .thread-arrow { color:var(--color-text-muted); font-size:20px; flex-shrink:0; }
+    .thread-stage-name { font-size:var(--font-size-sm); font-weight:700; margin-bottom:var(--space-1); }
+    .thread-stage-count { font-size:var(--font-size-xl); font-weight:700; }
+    .thread-stage-rate { font-size:var(--font-size-xs); color:var(--color-text-secondary); margin-top:2px; }
+    .thread-stage-icon { font-size:24px; margin-bottom:var(--space-2); }
+    .thread-status-normal { color:var(--color-normal); }
+    .thread-status-warning { color:var(--color-warning); }
+    .thread-status-error { color:var(--color-critical); }
+
+    /* ── 품질 게이지 ── */
+    .quality-gauge-wrap { margin-bottom:var(--space-3); }
+    .quality-gauge-label { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:var(--font-size-xs); }
+    .quality-gauge-track { position:relative; height:8px; background:var(--color-border); border-radius:var(--radius-full); overflow:visible; }
+    .quality-gauge-fill { height:100%; border-radius:var(--radius-full); transition:width .6s ease; }
+    .quality-gauge-fill.pass { background:var(--color-normal); }
+    .quality-gauge-fill.fail { background:var(--color-critical); }
+    .quality-gauge-threshold {
+      position:absolute; top:-4px; bottom:-4px; width:2px; background:#9333EA;
+      border-radius:1px;
+    }
+    .quality-gauge-threshold::after {
+      content:'85%'; position:absolute; top:-16px; left:2px;
+      font-size:10px; color:#9333EA; white-space:nowrap; font-weight:600;
+    }
+
+    /* ── 오류 로그 ── */
+    .log-entry { display:flex; gap:var(--space-3); padding:var(--space-3) 0; border-bottom:1px solid var(--color-border); align-items:flex-start; }
+    .log-entry:last-child { border-bottom:none; }
+    .log-time { font-size:var(--font-size-xs); color:var(--color-text-muted); white-space:nowrap; font-family:var(--font-mono); min-width:140px; }
+    .log-msg { font-size:var(--font-size-sm); }
+    .log-icon { flex-shrink:0; }
+
+    /* ── 백업 항목 ── */
+    .backup-row { display:flex; align-items:center; gap:var(--space-4); padding:var(--space-4) 0; border-bottom:1px solid var(--color-border); flex-wrap:wrap; }
+    .backup-row:last-child { border-bottom:none; }
+    .backup-info { flex:1; min-width:200px; }
+    .backup-id { font-family:var(--font-mono); font-size:var(--font-size-xs); color:var(--color-text-muted); }
+    .backup-name { font-size:var(--font-size-sm); font-weight:600; color:var(--color-text-primary); }
+    .backup-meta { font-size:var(--font-size-xs); color:var(--color-text-muted); }
+
+    /* ── 페이지네이션 ── */
+    .pagination { display:flex; align-items:center; justify-content:space-between; padding:var(--space-3) var(--space-4); border-top:1px solid var(--color-border); font-size:var(--font-size-sm); color:var(--color-text-secondary); }
+    .page-btns { display:flex; gap:var(--space-1); }
+    .page-btn { width:32px; height:32px; display:flex; align-items:center; justify-content:center; border:1px solid var(--color-border); border-radius:var(--radius-md); font-size:var(--font-size-sm); cursor:pointer; background:var(--color-surface); color:var(--color-text-primary); }
+    .page-btn.active { background:var(--color-primary); color:#fff; border-color:var(--color-primary); }
+
+    /* ── 용량 게이지 ── */
+    .usage-bar-wrap { margin-top:var(--space-3); }
+    .usage-bar-track { height:10px; background:var(--color-border); border-radius:var(--radius-full); overflow:hidden; margin-bottom:4px; }
+    .usage-bar-fill { height:100%; background:var(--color-primary); border-radius:var(--radius-full); transition:width .6s ease; }
+
+    /* ── 다크모드 ── */
+    [data-theme="dark"] .summary-card,
+    [data-theme="dark"] .data-table-wrap,
+    [data-theme="dark"] .section-card,
+    [data-theme="dark"] .thread-board { background:var(--color-surface-dark); border-color:var(--color-border-dark); }
+    [data-theme="dark"] .data-table th { background:var(--color-bg-dark); color:#94A3B8; border-color:var(--color-border-dark); }
+    [data-theme="dark"] .data-table td { color:var(--color-text-dark); border-color:var(--color-border-dark); }
+    [data-theme="dark"] .data-table tbody tr:hover { background:rgba(255,255,255,.04); }
+    [data-theme="dark"] .btn-secondary { background:var(--color-surface-dark); color:var(--color-text-dark); border-color:var(--color-border-dark); }
+    [data-theme="dark"] .erp-header { background:rgba(30,41,59,.8); }
+    [data-theme="dark"] .erp-header.error { background:rgba(69,26,3,.5); }
+    [data-theme="dark"] .summary-card-value { color:var(--color-text-dark); }
+    [data-theme="dark"] .section-card-title { color:var(--color-text-dark); }
+    [data-theme="dark"] .thread-stage:hover { background:rgba(255,255,255,.05); }
+    [data-theme="dark"] .page-btn { background:var(--color-surface-dark); border-color:var(--color-border-dark); color:var(--color-text-dark); }
+    [data-theme="dark"] .log-entry { border-color:var(--color-border-dark); }
+    [data-theme="dark"] .backup-row { border-color:var(--color-border-dark); }
+
+    @media (max-width:900px) { .summary-grid { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:600px) { .summary-grid { grid-template-columns:1fr; } .thread-stages { flex-direction:column; } .thread-arrow { transform:rotate(90deg); } }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- GNB -->
+  <header class="gnb">
+    <a href="index.html" class="gnb-logo">⚙️ 경동글로벌텍 MES</a>
+    <div class="gnb-search">
+      <span class="icon">🔍</span>
+      <input type="search" placeholder="LOT번호, 주문번호 검색…" id="gnb-lot-search">
+    </div>
+    <div class="gnb-actions">
+      <button class="gnb-icon-btn" id="sync-alert-btn" title="동기화 오류 2건">🔴<span class="gnb-badge">2</span></button>
+      <button class="gnb-icon-btn">🔔<span class="gnb-badge">1</span></button>
+      <button class="gnb-user"><div class="gnb-user-avatar">분</div>데이터분석가 ▾</button>
+      <button class="gnb-icon-btn" data-theme-toggle>🌙</button>
+    </div>
+  </header>
+
+  <!-- LNB -->
+  <nav class="lnb">
+    <a href="dashboard.html" class="lnb-item"><span class="lnb-icon">📊</span><span>AI 대시보드</span></a>
+    <a href="inventory.html" class="lnb-item"><span class="lnb-icon">📦</span><span>입고재고관리</span></a>
+    <a href="quotation.html" class="lnb-item"><span class="lnb-icon">💰</span><span>수주견적AI</span></a>
+    <a href="shipment.html" class="lnb-item"><span class="lnb-icon">🚚</span><span>출하물류</span></a>
+    <a href="process.html" class="lnb-item"><span class="lnb-icon">⚙️</span><span>공정관리</span></a>
+    <a href="admin.html" class="lnb-item"><span class="lnb-icon">👤</span><span>사용자/시스템</span></a>
+    <a href="master.html" class="lnb-item"><span class="lnb-icon">📋</span><span>기준정보</span></a>
+    <a href="data-mgmt.html" class="lnb-item active"><span class="lnb-icon">🗄️</span><span>데이터관리</span></a>
+    <a href="ai-agent.html" class="lnb-item"><span class="lnb-icon">🤖</span><span>AI Agent</span></a>
+    <a href="kpi.html" class="lnb-item"><span class="lnb-icon">📈</span><span>KPI 관리</span></a>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="content">
+    <div class="page-header">
+      <div>
+        <div class="breadcrumb">데이터관리</div>
+        <h1 class="page-title">데이터관리</h1>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-secondary btn-sm" onclick="runIntegrityCheck()">🔍 정합성 검증</button>
+        <button class="btn btn-secondary btn-sm" onclick="refreshData()">🔄 새로고침</button>
+      </div>
+    </div>
+
+    <!-- 서브탭 -->
+    <nav class="sub-tabs" role="tablist" aria-label="데이터관리 서브탭">
+      <button class="sub-tab active" role="tab" aria-selected="true" aria-controls="panel-overview" data-tab="overview">데이터 현황</button>
+      <button class="sub-tab" role="tab" aria-selected="false" aria-controls="panel-backup" data-tab="backup">백업/복원</button>
+      <button class="sub-tab" role="tab" aria-selected="false" aria-controls="panel-erp" data-tab="erp">
+        이카운트 연동
+        <span class="badge badge-error" style="margin-left:4px;padding:1px 6px">오류</span>
+      </button>
+      <button class="sub-tab" role="tab" aria-selected="false" aria-controls="panel-quality" data-tab="quality">데이터 품질</button>
+    </nav>
+
+    <!-- ===== 데이터 현황 탭 ===== -->
+    <div id="panel-overview" class="tab-panel active" role="tabpanel">
+      <!-- 요약 카드 -->
+      <div class="summary-grid" id="overview-cards">
+        <!-- JS로 렌더 -->
+      </div>
+
+      <!-- Digital Thread 보드 -->
+      <div class="thread-board">
+        <div class="section-card-header">
+          <div class="section-card-title">📡 Digital Thread 연결 현황</div>
+          <span class="section-card-meta">LOT 추적 5단계 연결 상태</span>
+        </div>
+        <div class="thread-stages" id="thread-stages" role="group" aria-label="Digital Thread 단계별 현황">
+          <!-- JS로 렌더 -->
+        </div>
+      </div>
+
+      <!-- 끊긴 연결 테이블 -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-card-title">🔴 정합성 이슈 <span class="badge badge-error" style="margin-left:8px" id="issue-count-badge">0건</span></div>
+          <button class="btn btn-secondary btn-sm" onclick="runIntegrityCheck()">🔍 재검증</button>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table" aria-label="정합성 이슈 목록">
+            <thead>
+              <tr>
+                <th>LOT번호</th>
+                <th>끊긴 단계</th>
+                <th>사유</th>
+                <th>검증시각</th>
+                <th>심각도</th>
+                <th>조치</th>
+              </tr>
+            </thead>
+            <tbody id="integrity-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 테이블별 레코드 현황 -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-card-title">🗃 테이블별 레코드 현황</div>
+          <span class="section-card-meta" id="last-checked-meta">최종 확인: —</span>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table" aria-label="테이블 레코드 현황">
+            <thead>
+              <tr>
+                <th>테이블명</th>
+                <th>용도</th>
+                <th style="text-align:right">레코드 수</th>
+                <th>마지막 갱신</th>
+                <th>상태</th>
+              </tr>
+            </thead>
+            <tbody id="tables-tbody"></tbody>
+          </table>
+          <div class="pagination">
+            <span id="tables-count-info">총 0건</span>
+            <div class="page-btns"><button class="page-btn active">1</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 백업/복원 탭 ===== -->
+    <div id="panel-backup" class="tab-panel" role="tabpanel">
+      <div class="summary-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="summary-card status-normal">
+          <span class="summary-card-label">마지막 백업</span>
+          <span class="summary-card-value" style="font-size:var(--font-size-lg)" id="last-backup-val">—</span>
+          <span class="summary-card-sub" id="backup-status-sub">—</span>
+        </div>
+        <div class="summary-card status-normal">
+          <span class="summary-card-label">DB 사용량</span>
+          <span class="summary-card-value" id="db-usage-val">—</span>
+          <div class="usage-bar-wrap">
+            <div class="usage-bar-track"><div class="usage-bar-fill" id="usage-bar" style="width:0%"></div></div>
+            <span class="summary-card-sub" id="db-usage-sub">—</span>
+          </div>
+        </div>
+        <div class="summary-card status-normal">
+          <span class="summary-card-label">백업 주기</span>
+          <span class="summary-card-value" style="font-size:var(--font-size-xl)">매일 03:00</span>
+          <span class="summary-card-sub">AWS S3 저장</span>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-card-title">📦 백업 이력</div>
+          <div class="btn-group">
+            <button class="btn btn-secondary btn-sm" onclick="toast.success('수동 백업 시작 — 완료 시 알림을 드립니다')">📦 지금 백업</button>
+            <button class="btn btn-danger btn-sm" onclick="confirmRestore()">🔄 복원</button>
+          </div>
+        </div>
+        <div id="backup-list">
+          <!-- JS로 렌더 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 이카운트 연동 탭 ===== -->
+    <div id="panel-erp" class="tab-panel" role="tabpanel">
+
+      <!-- ERP 연결 상태 헤더 -->
+      <div class="erp-header error" id="erp-header-card">
+        <div class="erp-status-main">
+          <div class="erp-status-logo">🏢</div>
+          <div class="erp-status-info">
+            <h3 id="erp-provider-name">이카운트 ERP</h3>
+            <p id="erp-api-url">—</p>
+            <div style="margin-top:6px;display:flex;align-items:center;gap:8px">
+              <span class="badge badge-error" id="erp-conn-badge">🔴 연결 오류</span>
+              <span style="font-size:var(--font-size-xs);color:var(--color-text-secondary)" id="erp-error-msg">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="erp-status-meta">
+          <div class="erp-time">마지막 성공: <strong id="erp-last-success">—</strong></div>
+          <div class="erp-time">다음 예정: <strong id="erp-next-sync">—</strong></div>
+          <div class="erp-time">주기: <strong id="erp-interval">—</strong></div>
+          <div class="btn-group" style="margin-top:var(--space-2)">
+            <button class="btn btn-primary btn-sm" onclick="runManualSync()">🔄 수동 동기화</button>
+            <button class="btn btn-secondary btn-sm" onclick="toast.success('ERP 연결 설정 페이지 이동')">⚙ 설정</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 동기화 대상 테이블 -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-card-title">📋 동기화 대상 테이블</div>
+          <span class="section-card-meta" id="erp-sync-meta">—</span>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table" aria-label="ERP 동기화 테이블 목록">
+            <thead>
+              <tr>
+                <th>테이블 (MES)</th>
+                <th>ERP 엔드포인트</th>
+                <th style="text-align:right">레코드 수</th>
+                <th>마지막 동기화</th>
+                <th>상태</th>
+              </tr>
+            </thead>
+            <tbody id="erp-targets-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 오류 로그 -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-card-title">📋 동기화 로그</div>
+          <button class="btn btn-secondary btn-sm" onclick="toast.success('로그 전체 다운로드')">⬇ 로그 다운로드</button>
+        </div>
+        <div id="erp-log-list"></div>
+      </div>
+    </div>
+
+    <!-- ===== 데이터 품질 탭 ===== -->
+    <div id="panel-quality" class="tab-panel" role="tabpanel">
+      <!-- 품질 요약 카드 -->
+      <div class="summary-grid" id="quality-cards">
+        <!-- JS로 렌더 -->
+      </div>
+
+      <!-- ML 데이터셋 품질 -->
+      <div class="section-card" style="margin-bottom:var(--space-4)">
+        <div class="section-card-header">
+          <div class="section-card-title">🤖 AI 학습 데이터셋 품질</div>
+          <button class="btn btn-primary btn-sm" onclick="toast.success('데이터셋 등록 폼 — 준비 중')">+ 데이터셋 등록</button>
+        </div>
+        <div id="ml-datasets-wrap" style="display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-4)">
+          <!-- JS로 렌더 -->
+        </div>
+      </div>
+
+      <!-- 품질 이슈 목록 -->
+      <div class="section-card">
+        <div class="section-card-header">
+          <div class="section-card-title">⚠ 데이터 품질 이슈</div>
+          <div class="btn-group">
+            <button class="btn btn-secondary btn-sm" onclick="runQualityCheck()">🔍 품질 검증 실행</button>
+            <button class="btn btn-secondary btn-sm" onclick="toast.success('품질 이슈 리포트 다운로드')">⬇ 리포트</button>
+          </div>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table" aria-label="데이터 품질 이슈 목록">
+            <thead>
+              <tr>
+                <th>테이블</th>
+                <th>컬럼</th>
+                <th>이슈유형</th>
+                <th style="text-align:right">건수</th>
+                <th>심각도</th>
+                <th>설명</th>
+                <th>조치</th>
+              </tr>
+            </thead>
+            <tbody id="quality-tbody"></tbody>
+          </table>
+          <div class="pagination">
+            <span id="quality-count-info">총 0건</span>
+            <div class="page-btns"><button class="page-btn active">1</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="../scripts/app.js"></script>
+<script>
+/* ─── 초기화 ─── */
+let appData = null;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  initTheme();
+  initNav();
+
+  document.querySelector('[data-theme-toggle]').addEventListener('click', themeToggle);
+
+  // 서브탭
+  document.querySelectorAll('.sub-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sub-tab').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected','true');
+      const panel = document.getElementById('panel-' + btn.dataset.tab);
+      if (panel) panel.classList.add('active');
+    });
+  });
+
+  // GNB LOT 검색
+  document.getElementById('gnb-lot-search').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const val = e.target.value.trim();
+      if (val) toast.success(`LOT 조회: ${val}`);
+    }
+  });
+
+  document.getElementById('sync-alert-btn').addEventListener('click', () => {
+    document.querySelector('[data-tab="erp"]').click();
+  });
+
+  // 데이터 로드
+  try {
+    const res = await fetch('../data/data-mgmt.json');
+    appData = await res.json();
+    renderOverview(appData);
+    renderBackup(appData);
+    renderErp(appData);
+    renderQuality(appData);
+  } catch(e) {
+    console.warn('데이터 로드 실패', e);
+    toast.error('데이터 로드 실패 — 샘플 모드');
+  }
+});
+
+/* ─── 데이터 현황 렌더 ─── */
+function renderOverview(data) {
+  const db = data.dbStatus;
+  const syncBadge = db.syncErrorCount > 0
+    ? `<span class="badge badge-error">🔴 오류 ${db.syncErrorCount}건</span>`
+    : `<span class="badge badge-normal">🟢 정상</span>`;
+
+  document.getElementById('overview-cards').innerHTML = `
+    <div class="summary-card status-normal">
+      <span class="summary-card-label">DB 총 용량</span>
+      <span class="summary-card-value">${db.usedSize}</span>
+      <span class="summary-card-sub">/ ${db.totalSize} (${db.usagePercent}%)</span>
+    </div>
+    <div class="summary-card status-normal">
+      <span class="summary-card-label">총 레코드 수</span>
+      <span class="summary-card-value">${db.totalRecords.toLocaleString()}</span>
+      <span class="summary-card-sub">9개 테이블 합계</span>
+    </div>
+    <div class="summary-card status-normal">
+      <span class="summary-card-label">마지막 백업</span>
+      <span class="summary-card-value" style="font-size:var(--font-size-base)">${db.lastBackup}</span>
+      <span class="summary-card-sub">자동 백업 완료</span>
+    </div>
+    <div class="summary-card ${db.syncErrorCount > 0 ? 'status-error' : 'status-normal'}">
+      <span class="summary-card-label">ERP 동기화 상태</span>
+      <span class="summary-card-value" style="font-size:var(--font-size-base)">${syncBadge}</span>
+      <span class="summary-card-sub">이카운트 연동</span>
+    </div>
+  `;
+
+  // Digital Thread
+  const stagesEl = document.getElementById('thread-stages');
+  stagesEl.innerHTML = '';
+  data.digitalThread.stages.forEach((stage, i) => {
+    const colorClass = { normal:'thread-status-normal', warning:'thread-status-warning', error:'thread-status-error' }[stage.status] || '';
+    const icon = { normal:'🟢', warning:'🟡', error:'🔴' }[stage.status] || '⚪';
+    stagesEl.insertAdjacentHTML('beforeend', `
+      <div class="thread-stage" onclick="filterThreadStage('${stage.name}')" role="button" aria-label="${stage.name}: ${stage.lotCount}건, 연결률 ${stage.linkRate}%" tabindex="0">
+        <div class="thread-stage-icon">${icon}</div>
+        <div class="thread-stage-name">${stage.name}</div>
+        <div class="thread-stage-count ${colorClass}">${stage.lotCount.toLocaleString()}</div>
+        <div class="thread-stage-rate">연결률 ${stage.linkRate}%</div>
+      </div>
+      ${i < data.digitalThread.stages.length - 1 ? '<div class="thread-arrow" aria-hidden="true">→</div>' : ''}
+    `);
+  });
+
+  // 정합성 이슈
+  const issues = data.digitalThread.integrityIssues;
+  document.getElementById('issue-count-badge').textContent = `${issues.length}건`;
+  const itbody = document.getElementById('integrity-tbody');
+  itbody.innerHTML = '';
+  issues.forEach(issue => {
+    const sev = issue.severity === 'error'
+      ? '<span class="badge badge-error">🔴 오류</span>'
+      : '<span class="badge badge-warning">🟡 경고</span>';
+    itbody.insertAdjacentHTML('beforeend', `
+      <tr>
+        <td class="code-cell">${issue.lot}</td>
+        <td>${issue.brokenStep}</td>
+        <td>${issue.reason}</td>
+        <td style="color:var(--color-text-muted)">${issue.checkedAt}</td>
+        <td>${sev}</td>
+        <td><button class="btn btn-secondary btn-sm" onclick="goToLot('${issue.lot}')">📍 이동</button></td>
+      </tr>`);
+  });
+
+  // 테이블 현황
+  const tbody = document.getElementById('tables-tbody');
+  tbody.innerHTML = '';
+  data.tables.forEach(t => {
+    const badge = { normal:'<span class="badge badge-normal">정상</span>', warning:'<span class="badge badge-warning">주의</span>', error:'<span class="badge badge-error">오류</span>' }[t.status] || '';
+    tbody.insertAdjacentHTML('beforeend', `
+      <tr>
+        <td class="code-cell">${t.name}</td>
+        <td>${t.label}</td>
+        <td style="text-align:right;font-weight:600">${t.records.toLocaleString()}</td>
+        <td style="color:var(--color-text-muted)">${t.lastUpdated}</td>
+        <td>${badge}</td>
+      </tr>`);
+  });
+  document.getElementById('tables-count-info').textContent = `총 ${data.tables.length}건`;
+  document.getElementById('last-checked-meta').textContent = `최종 확인: ${data.dbStatus.lastBackup}`;
+}
+
+/* ─── 백업 렌더 ─── */
+function renderBackup(data) {
+  document.getElementById('last-backup-val').textContent = data.dbStatus.lastBackup;
+  document.getElementById('backup-status-sub').textContent = '백업 성공 ✅';
+  document.getElementById('db-usage-val').textContent = `${data.dbStatus.usedSize} / ${data.dbStatus.totalSize}`;
+  document.getElementById('db-usage-sub').textContent = `${data.dbStatus.usagePercent}% 사용 중`;
+  document.getElementById('usage-bar').style.width = `${data.dbStatus.usagePercent}%`;
+
+  const container = document.getElementById('backup-list');
+  container.innerHTML = '';
+  data.backups.forEach(bk => {
+    const statusBadge = bk.status === 'success'
+      ? '<span class="badge badge-normal">✅ 성공</span>'
+      : '<span class="badge badge-error">❌ 실패</span>';
+    container.insertAdjacentHTML('beforeend', `
+      <div class="backup-row">
+        <div class="backup-info">
+          <div class="backup-id">${bk.id}</div>
+          <div class="backup-name">${bk.type}</div>
+          <div class="backup-meta">${bk.startedAt} → ${bk.completedAt} · ${bk.size}</div>
+          ${bk.requestedBy ? `<div class="backup-meta">요청자: ${bk.requestedBy}</div>` : ''}
+        </div>
+        ${statusBadge}
+        <button class="btn btn-secondary btn-sm" onclick="toast.success('복원 전 확인이 필요합니다: ${bk.id}')">🔄 이 시점으로 복원</button>
+        <button class="btn btn-secondary btn-sm" onclick="toast.success('다운로드: ${bk.id}')">⬇ 다운로드</button>
+      </div>`);
+  });
+}
+
+/* ─── ERP 연동 렌더 ─── */
+function renderErp(data) {
+  const erp = data.erp;
+  const isError = erp.connectionStatus === 'error';
+
+  const card = document.getElementById('erp-header-card');
+  card.className = `erp-header ${isError ? 'error' : ''}`;
+
+  document.getElementById('erp-provider-name').textContent = erp.provider;
+  document.getElementById('erp-api-url').textContent = erp.apiUrl;
+  document.getElementById('erp-last-success').textContent = erp.lastSyncSuccess;
+  document.getElementById('erp-next-sync').textContent = erp.nextScheduledSync;
+  document.getElementById('erp-interval').textContent = erp.syncInterval;
+
+  const connBadge = document.getElementById('erp-conn-badge');
+  if (isError) {
+    connBadge.className = 'badge badge-error';
+    connBadge.textContent = '🔴 연결 오류';
+  } else {
+    connBadge.className = 'badge badge-normal';
+    connBadge.textContent = '🟢 연결 정상';
+  }
+  document.getElementById('erp-error-msg').textContent = isError ? erp.errorMessage : '정상 연결됨';
+
+  const meta = document.getElementById('erp-sync-meta');
+  const successCount = erp.syncTargets.filter(t => t.status === 'success').length;
+  meta.textContent = `${successCount}/${erp.syncTargets.length}개 정상`;
+
+  // 동기화 테이블
+  const tbody = document.getElementById('erp-targets-tbody');
+  tbody.innerHTML = '';
+  erp.syncTargets.forEach(t => {
+    const badge = t.status === 'success'
+      ? '<span class="badge badge-normal">🟢 정상</span>'
+      : '<span class="badge badge-error">🔴 오류</span>';
+    tbody.insertAdjacentHTML('beforeend', `
+      <tr>
+        <td>${t.table}</td>
+        <td class="code-cell">${t.erpEndpoint}</td>
+        <td style="text-align:right">${t.records.toLocaleString()}</td>
+        <td style="color:var(--color-text-muted)">${t.lastSync}</td>
+        <td>${badge}</td>
+      </tr>`);
+  });
+
+  // 오류 로그
+  const logContainer = document.getElementById('erp-log-list');
+  logContainer.innerHTML = '';
+  erp.errorLog.forEach(log => {
+    const icon = { error:'🔴', warning:'🟡', info:'🟢' }[log.severity] || 'ℹ';
+    const textColor = { error:'var(--color-critical)', warning:'var(--color-warning)', info:'var(--color-normal)' }[log.severity] || '';
+    logContainer.insertAdjacentHTML('beforeend', `
+      <div class="log-entry">
+        <span class="log-icon">${icon}</span>
+        <span class="log-time">${log.timestamp}</span>
+        <span class="log-msg" style="color:${log.severity !== 'info' ? textColor : ''}">[${log.code}] ${log.message}</span>
+      </div>`);
+  });
+}
+
+/* ─── 데이터 품질 렌더 ─── */
+function renderQuality(data) {
+  const q = data.dataQuality.summary;
+  document.getElementById('quality-cards').innerHTML = `
+    <div class="summary-card ${q.missingValues > 100 ? 'status-error' : 'status-warning'}">
+      <span class="summary-card-label">누락값</span>
+      <span class="summary-card-value">${q.missingValues.toLocaleString()}</span>
+      <span class="summary-card-sub">컬럼 기준</span>
+    </div>
+    <div class="summary-card ${q.duplicates > 0 ? 'status-warning' : 'status-normal'}">
+      <span class="summary-card-label">중복 레코드</span>
+      <span class="summary-card-value">${q.duplicates}</span>
+      <span class="summary-card-sub">행 기준</span>
+    </div>
+    <div class="summary-card ${q.formatErrors > 0 ? 'status-warning' : 'status-normal'}">
+      <span class="summary-card-label">형식 오류</span>
+      <span class="summary-card-value">${q.formatErrors}</span>
+      <span class="summary-card-sub">코드체계 불일치 등</span>
+    </div>
+    <div class="summary-card ${q.orphanRecords > 0 ? 'status-warning' : 'status-normal'}">
+      <span class="summary-card-label">고아 레코드</span>
+      <span class="summary-card-value">${q.orphanRecords}</span>
+      <span class="summary-card-sub">참조 없는 레코드</span>
+    </div>
+  `;
+
+  // ML 데이터셋 카드
+  const dsWrap = document.getElementById('ml-datasets-wrap');
+  dsWrap.innerHTML = '';
+  data.mlDatasets.forEach(ds => {
+    const isPass = ds.accuracy >= 85 && ds.integrity >= 85 && ds.linkage >= 85;
+    const statusBadge = isPass
+      ? '<span class="badge badge-normal">🟢 학습 가능</span>'
+      : '<span class="badge badge-error">🔴 보완 필요</span>';
+
+    const gauges = [
+      { label: '정확성', key: 'accuracy', value: ds.accuracy },
+      { label: '정합성', key: 'integrity', value: ds.integrity },
+      { label: '연계성', key: 'linkage', value: ds.linkage }
+    ];
+
+    let gaugeHtml = gauges.map(g => {
+      const pass = g.value >= 85;
+      const delta = g.value - 85;
+      const deltaLabel = delta >= 0 ? `+${delta}%p` : `${delta}%p`;
+      return `
+        <div class="quality-gauge-wrap">
+          <div class="quality-gauge-label">
+            <span>${g.label}</span>
+            <span style="font-weight:700;color:${pass ? 'var(--color-normal)' : 'var(--color-critical)'}">${g.value}% <small style="font-weight:400;color:var(--color-text-muted)">(${deltaLabel})</small></span>
+          </div>
+          <div class="quality-gauge-track" role="progressbar" aria-valuenow="${g.value}" aria-valuemin="0" aria-valuemax="100" aria-label="${g.label} ${g.value}%">
+            <div class="quality-gauge-fill ${pass ? 'pass' : 'fail'}" style="width:${g.value}%"></div>
+            <div class="quality-gauge-threshold" style="left:85%" title="기준 85%"></div>
+          </div>
+        </div>`;
+    }).join('');
+
+    dsWrap.insertAdjacentHTML('beforeend', `
+      <div class="section-card" style="cursor:pointer" onclick="toast.success('데이터셋 상세: ${ds.name} ${ds.version}')">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:var(--space-3)">
+          <div>
+            <div style="font-weight:700;font-size:var(--font-size-base)">${ds.name} ${ds.version}</div>
+            <div style="font-size:var(--font-size-xs);color:var(--color-text-muted)">${ds.model} · ${ds.rows.toLocaleString()}행 · 갱신 ${ds.updatedAt}</div>
+          </div>
+          ${statusBadge}
+        </div>
+        ${gaugeHtml}
+        <div style="display:flex;gap:var(--space-2);margin-top:var(--space-3)" onclick="event.stopPropagation()">
+          <button class="btn btn-secondary btn-sm" onclick="toast.success('품질 검증 재실행: ${ds.name}')">🔍 검증 재실행</button>
+          <button class="btn btn-secondary btn-sm" onclick="toast.success('새 버전 생성: ${ds.name}')">+ 새 버전</button>
+        </div>
+      </div>`);
+  });
+
+  // 품질 이슈 테이블
+  const tbody = document.getElementById('quality-tbody');
+  tbody.innerHTML = '';
+  data.dataQuality.issues.forEach(issue => {
+    const sev = {
+      error: '<span class="badge badge-error">🔴 오류</span>',
+      warning: '<span class="badge badge-warning">🟡 경고</span>',
+      info: '<span class="badge badge-info">ℹ 정보</span>'
+    }[issue.severity] || '';
+    tbody.insertAdjacentHTML('beforeend', `
+      <tr>
+        <td class="code-cell">${issue.table}</td>
+        <td style="color:var(--color-text-secondary)">${issue.column}</td>
+        <td>${issue.issueType}</td>
+        <td style="text-align:right;font-weight:600">${issue.count}</td>
+        <td>${sev}</td>
+        <td style="font-size:var(--font-size-xs);color:var(--color-text-secondary)">${issue.description}</td>
+        <td><button class="btn btn-secondary btn-sm btn-icon" onclick="toast.success('이슈 처리: ${issue.table}.${issue.column}')">→</button></td>
+      </tr>`);
+  });
+  document.getElementById('quality-count-info').textContent = `총 ${data.dataQuality.issues.length}건`;
+}
+
+/* ─── 액션 ─── */
+function filterThreadStage(stageName) {
+  toast.success(`${stageName} 단계 끊김 LOT 필터 적용`);
+}
+
+function goToLot(lot) {
+  toast.success(`LOT 상세 이동: ${lot}`);
+}
+
+function runIntegrityCheck() {
+  toast.warning('정합성 검증 실행 중…');
+  setTimeout(() => toast.success('정합성 검증 완료 — 이슈 3건 발견'), 2000);
+}
+
+function refreshData() {
+  toast.success('데이터 새로고침 중…');
+  setTimeout(() => toast.success('새로고침 완료'), 1000);
+}
+
+function runManualSync() {
+  toast.warning('이카운트 ERP 수동 동기화 시작…');
+  setTimeout(() => toast.success('동기화 완료 — 5개 테이블 업데이트'), 3000);
+}
+
+function confirmRestore() {
+  if (confirm('데이터 복원 시 현재 데이터가 덮어씌워집니다. 계속하시겠습니까?')) {
+    toast.warning('복원 시점을 선택하세요.');
+  }
+}
+
+function runQualityCheck() {
+  toast.warning('데이터 품질 검증 실행 중…');
+  setTimeout(() => toast.success('품질 검증 완료 — 이슈 7건 갱신됨'), 2500);
+}
+</script>
+</body>
+</html>

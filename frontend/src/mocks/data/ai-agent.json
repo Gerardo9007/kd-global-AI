@@ -1,0 +1,258 @@
+{
+  "query_history": [
+    {
+      "id": "qh-001",
+      "query_text": "오늘 납기 위험 주문 있어?",
+      "response_text": "현재 납기 지연 위험 주문이 2건 있습니다. ORD-2026042(현대중공업, D-2)과 ORD-2026039(포스코, D-1)입니다.",
+      "confidence_score": 0.92,
+      "feedback": "up",
+      "module_context": ["m4"],
+      "sources": [{"module": "m4", "record_id": "ORD-2026042", "excerpt": "납기일: 2026-06-10, 진행률: 70%"}],
+      "created_at": "2026-06-08T09:30:00Z"
+    },
+    {
+      "id": "qh-002",
+      "query_text": "이번 달 불량률 어때?",
+      "response_text": "최근 7일 불량률은 2.1%로 기준치(3.0%) 이하입니다. 단, 용접 공정에서 기공 결함이 지난주 대비 0.5% 증가했습니다.",
+      "confidence_score": 0.88,
+      "feedback": null,
+      "module_context": ["m5"],
+      "sources": [{"module": "m5", "record_id": "LOT-202606-WL-012", "excerpt": "용접부 기공 불량 3건"}],
+      "created_at": "2026-06-08T09:00:00Z"
+    },
+    {
+      "id": "qh-003",
+      "query_text": "LOT-202606-WL-012 이력 알려줘",
+      "response_text": "LOT LOT-202606-WL-012 이력을 조회합니다: 입고(2026-06-01) → 레이저커팅(2026-06-02) → 용접(2026-06-03, 품질: 합격) → 출하 예정(2026-06-10)",
+      "confidence_score": 0.95,
+      "feedback": null,
+      "module_context": [],
+      "sources": [],
+      "created_at": "2026-06-08T08:45:00Z"
+    }
+  ],
+  "analysis": [
+    {
+      "id": "analysis-001",
+      "severity": "warning",
+      "title": "용접 공정 불량률 상승 감지",
+      "description": "최근 3일간 용접 공정 불량률이 2.1% → 2.6%로 증가했습니다. 전처리 조건 점검이 필요합니다.",
+      "related_module": "m5",
+      "chart_data": null,
+      "created_at": "2026-06-08T08:00:00Z"
+    },
+    {
+      "id": "analysis-002",
+      "severity": "info",
+      "title": "입고 재고 STS304 적정 수준 유지",
+      "description": "현재 STS304 재고량 2,850kg. 다음 달 수주 대비 충분한 수준입니다.",
+      "related_module": "m2",
+      "chart_data": null,
+      "created_at": "2026-06-08T07:00:00Z"
+    },
+    {
+      "id": "analysis-003",
+      "severity": "critical",
+      "title": "프레스 #1 가동 중단 7일 초과",
+      "description": "프레스 #1 설비가 7일 이상 가동되지 않았습니다. 즉각 점검이 필요합니다.",
+      "related_module": "m5",
+      "chart_data": null,
+      "created_at": "2026-06-08T06:00:00Z"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "decision-001",
+      "subject": "LOT-202606-WL-012 출하 가능 여부",
+      "reasoning": "품질 검사 결과 용접부 기공 불량 3건 발견. 기준치(5건) 이하이나 주요 구조 부위에 집중.",
+      "recommendation": "부분 재검사 실시 후 출하 결정 권장",
+      "confidence_score": 0.78,
+      "related_lot": "LOT-202606-WL-012",
+      "created_at": "2026-06-08T09:00:00Z"
+    },
+    {
+      "id": "decision-002",
+      "subject": "ORD-2026042 납기 준수 가능 여부",
+      "reasoning": "현재 용접 공정 진행률 70%, 남은 기간 2일. 잔여 공정(도장, 검사) 소요 시간 약 1.5일 예상.",
+      "recommendation": "추가 인력 투입 시 납기 준수 가능. 야간 작업 승인 요청 권장.",
+      "confidence_score": 0.65,
+      "related_lot": null,
+      "created_at": "2026-06-08T08:30:00Z"
+    }
+  ],
+  "recommendations": [
+    {
+      "id": "rec-001",
+      "type": "maintenance",
+      "priority": "high",
+      "title": "프레스 #1 예방 정비 권장",
+      "description": "최근 7일 가동률 0% — 즉각 점검이 필요합니다.",
+      "related_module": "m5",
+      "suggested_actions": [{"action": "정비팀 배정", "expected_impact": "2일 내 복구 가능"}],
+      "status": "pending"
+    },
+    {
+      "id": "rec-002",
+      "type": "quality_improvement",
+      "priority": "medium",
+      "title": "용접 전처리 표준 강화",
+      "description": "기공 불량 발생 빈도 증가. 전처리 세척 시간 연장 권장.",
+      "related_module": "m5",
+      "suggested_actions": [{"action": "세척 시간 10분 → 15분", "expected_impact": "불량률 0.3% 감소 예상"}],
+      "status": "pending"
+    },
+    {
+      "id": "rec-003",
+      "type": "process_optimization",
+      "priority": "low",
+      "title": "레이저커팅 속도 최적화",
+      "description": "STS304 절단 속도를 현재 대비 8% 향상 가능. 에너지 절감 효과 기대.",
+      "related_module": "m5",
+      "suggested_actions": [{"action": "절단 속도 파라미터 조정", "expected_impact": "생산성 8% 향상"}],
+      "status": "pending"
+    }
+  ],
+  "agents": [
+    {
+      "id": "AGT-INV-01",
+      "type": "입고재고",
+      "name": "재고경보 Agent",
+      "status": "active",
+      "lastRun": "09:30",
+      "nextRun": "10:00",
+      "todayRuns": 8,
+      "successRate": 100,
+      "description": "안전재고 미달·초과 실시간 감지, 발주 추천"
+    },
+    {
+      "id": "AGT-QUO-01",
+      "type": "수주견적",
+      "name": "견적산출 Agent",
+      "status": "active",
+      "lastRun": "09:15",
+      "nextRun": "온디맨드",
+      "todayRuns": 3,
+      "successRate": 100,
+      "description": "CAD 도면 분석 → 자동 견적 산출"
+    },
+    {
+      "id": "AGT-SHP-01",
+      "type": "출하물류",
+      "name": "출하스케줄 Agent",
+      "status": "active",
+      "lastRun": "08:00",
+      "nextRun": "12:00",
+      "todayRuns": 2,
+      "successRate": 100,
+      "description": "납기 D-3 이내 LOT 출하 우선순위 자동 배정"
+    },
+    {
+      "id": "AGT-PRC-01",
+      "type": "공정관리",
+      "name": "이상감지 Agent",
+      "status": "warning",
+      "lastRun": "09:28",
+      "nextRun": "09:33",
+      "todayRuns": 56,
+      "successRate": 98.2,
+      "description": "IoT 센서 데이터 기반 공정 이상 패턴 감지"
+    }
+  ],
+  "ragDocuments": [
+    {
+      "category": "작업표준서",
+      "icon": "📋",
+      "count": 124,
+      "lastUpdated": "2026-05-20",
+      "vectorized": 98,
+      "totalSize": "42 MB"
+    },
+    {
+      "category": "도면 (PDF)",
+      "icon": "📐",
+      "count": 387,
+      "lastUpdated": "2026-05-27",
+      "vectorized": 100,
+      "totalSize": "1.8 GB"
+    },
+    {
+      "category": "과거 견적",
+      "icon": "💰",
+      "count": 1820,
+      "lastUpdated": "2026-05-28",
+      "vectorized": 100,
+      "totalSize": "280 MB"
+    },
+    {
+      "category": "기술자료",
+      "icon": "🔬",
+      "count": 56,
+      "lastUpdated": "2026-04-15",
+      "vectorized": 85,
+      "totalSize": "94 MB"
+    }
+  ],
+  "executionHistory": [
+    {
+      "execId": "EXEC-2026-0528-0048",
+      "agent": "이상감지 Agent",
+      "agentId": "AGT-PRC-01",
+      "trigger": "스케줄(5분)",
+      "inputSummary": "용접2 온도 센서 데이터",
+      "resultSummary": "온도 85°C 임계 초과 — 경보 발령",
+      "execTime": "1.2s",
+      "status": "warning",
+      "timestamp": "09:28"
+    },
+    {
+      "execId": "EXEC-2026-0528-0047",
+      "agent": "견적산출 Agent",
+      "agentId": "AGT-QUO-01",
+      "trigger": "사용자 요청",
+      "inputSummary": "반응기 도면 RX-2026-047.dwg",
+      "resultSummary": "견적 산출 완료 — 예상 단가 12,500,000원",
+      "execTime": "8.4s",
+      "status": "success",
+      "timestamp": "09:15"
+    },
+    {
+      "execId": "EXEC-2026-0528-0046",
+      "agent": "재고경보 Agent",
+      "agentId": "AGT-INV-01",
+      "trigger": "스케줄(30분)",
+      "inputSummary": "전체 품목 재고 스캔",
+      "resultSummary": "SUS316L 판재 안전재고 미달 감지 — 발주 추천",
+      "execTime": "0.8s",
+      "status": "success",
+      "timestamp": "09:00"
+    },
+    {
+      "execId": "EXEC-2026-0528-0045",
+      "agent": "출하스케줄 Agent",
+      "agentId": "AGT-SHP-01",
+      "trigger": "스케줄(4시간)",
+      "inputSummary": "금일 출하 예정 3건 검토",
+      "resultSummary": "LOT-2026003 우선배정 권장 (납기 D-2)",
+      "execTime": "2.1s",
+      "status": "success",
+      "timestamp": "08:00"
+    },
+    {
+      "execId": "EXEC-2026-0527-0201",
+      "agent": "이상감지 Agent",
+      "agentId": "AGT-PRC-01",
+      "trigger": "스케줄(5분)",
+      "inputSummary": "레이저커팅 압력 센서 데이터",
+      "resultSummary": "정상 범위 내",
+      "execTime": "0.9s",
+      "status": "success",
+      "timestamp": "어제 17:45"
+    }
+  ],
+  "summary": {
+    "activeAgents": 4,
+    "todayRuns": 69,
+    "successRate": 98.6,
+    "avgResponseTime": "3.1s"
+  }
+}

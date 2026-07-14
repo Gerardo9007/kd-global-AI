@@ -1,0 +1,62 @@
+{
+  "summary": {
+    "production": { "value": 128, "unit": "건", "progress": 86, "status": "normal", "trend": "+3", "target": 90, "label": "생산현황" },
+    "quality":    { "value": "3.1", "unit": "%", "status": "warning", "trend": "+0.4", "topDefect": "용접부 기공", "label": "불량률" },
+    "equipment":  { "value": "78", "unit": "%", "status": "critical", "alarms": 2, "total": 8, "running": 6, "label": "설비가동률" },
+    "shipment":   { "value": 24, "unit": "건", "delayed": 1, "ontime": 23, "progress": 75, "status": "normal", "label": "출하현황" }
+  },
+  "asOf": "09:30",
+  "kpiSummary": {
+    "production": { "value": 47, "unit": "건", "status": "normal", "trend": 5.2, "as_of": "2026-06-08T09:00:00Z" },
+    "quality":    { "value": 2.1, "unit": "%",  "status": "normal", "trend": -0.3, "as_of": "2026-06-08T09:00:00Z" },
+    "equipment":  { "value": 87.5, "unit": "%", "status": "normal", "trend": 1.2, "as_of": "2026-06-08T09:00:00Z" },
+    "shipment":   { "value": 1,   "unit": "건", "status": "warning","trend": 0.0, "as_of": "2026-06-08T09:00:00Z" },
+    "as_of": "2026-06-08T09:00:00Z"
+  },
+  "alarms": [
+    { "id": "ALM001", "severity": "critical", "message": "프레스 #1 과부하 감지",      "equipment_id": "EQ004", "created_at": "2026-06-08T08:55:00Z", "acked": false },
+    { "id": "ALM002", "severity": "warning",  "message": "CNC선반 #1 온도 상승",       "equipment_id": "EQ002", "created_at": "2026-06-08T08:45:00Z", "acked": false },
+    { "id": 1, "type": "critical", "equipment": "레이저커팅기2", "lot": "LOT-20260528-CUT-003", "message": "온도 임계 초과 (85℃ / 기준 70℃)", "time": "09:12", "acked": false },
+    { "id": 2, "type": "warning",  "equipment": "용접로봇1",    "lot": "LOT-20260528-WLD-001", "message": "소모품 교체 주기 도래 (팁 소모 92%)", "time": "08:45", "acked": false },
+    { "id": 3, "type": "warning",  "equipment": "CNC밀링2",     "lot": "LOT-20260528-MCH-002", "message": "진동 이상 감지 (임계 1.2배)", "time": "08:20", "acked": false }
+  ],
+  "productionChart": [
+    { "label": "절단", "process_name": "절단", "value": 42, "actual": 42, "target": 45 },
+    { "label": "성형", "process_name": "성형", "value": 38, "actual": 38, "target": 40 },
+    { "label": "용접", "process_name": "용접", "value": 51, "actual": 51, "target": 50 },
+    { "label": "가공", "process_name": "가공", "value": 29, "actual": 29, "target": 35 },
+    { "label": "조립", "process_name": "조립", "value": 35, "actual": 35, "target": 38 },
+    { "label": "검사", "process_name": "검사", "value": 47, "actual": 47, "target": 45 }
+  ],
+  "equipment": [
+    { "equipment_id": "EQ001", "equipment_name": "레이저커팅기 #1", "name": "레이저커팅1", "status": "running", "utilization": 98, "uptime": 98, "line": "A라인", "last_updated": "2026-06-08T09:00:00Z" },
+    { "equipment_id": "EQ002", "equipment_name": "CNC선반 #1",    "name": "레이저커팅2", "status": "warning",  "utilization": 61, "uptime": 61, "line": "A라인", "last_updated": "2026-06-08T09:00:00Z" },
+    { "equipment_id": "EQ003", "equipment_name": "용접기 #1",     "name": "벤딩기1",    "status": "running", "utilization": 95, "uptime": 95, "line": "B라인", "last_updated": "2026-06-08T09:00:00Z" },
+    { "equipment_id": "EQ004", "equipment_name": "프레스 #1",     "name": "용접로봇1",  "status": "critical","utilization": 0,  "uptime": 82, "line": "B라인", "last_updated": "2026-06-08T09:00:00Z" },
+    { "equipment_id": "EQ005", "equipment_name": "밀링머신 #1",   "name": "용접로봇2",  "status": "running", "utilization": 97, "uptime": 97, "line": "B라인", "last_updated": "2026-06-08T09:00:00Z" },
+    { "equipment_id": "EQ006", "equipment_name": "드릴링 #1",     "name": "CNC밀링1",  "status": "running", "utilization": 99, "uptime": 99, "line": "C라인", "last_updated": "2026-06-08T09:00:00Z" },
+    { "equipment_id": "EQ007", "equipment_name": "연삭기 #1",     "name": "CNC밀링2",  "status": "offline", "utilization": 0,  "uptime": 74, "line": "C라인", "last_updated": "2026-06-08T09:00:00Z" },
+    { "equipment_id": "EQ008", "equipment_name": "조립대 #1",     "name": "피클링탱크","status": "running", "utilization": 100,"uptime": 100,"line": "C라인", "last_updated": "2026-06-08T09:00:00Z" }
+  ],
+  "qualityTrend": [
+    { "label": "05/22", "dt": "2026-05-22", "value": 2.3, "defect_rate": 2.3 },
+    { "label": "05/23", "dt": "2026-05-23", "value": 2.1, "defect_rate": 2.1 },
+    { "label": "05/24", "dt": "2026-05-24", "value": 2.8, "defect_rate": 2.8 },
+    { "label": "05/25", "dt": "2026-05-25", "value": 2.6, "defect_rate": 2.6 },
+    { "label": "05/26", "dt": "2026-05-26", "value": 2.9, "defect_rate": 2.9 },
+    { "label": "05/27", "dt": "2026-05-27", "value": 3.1, "defect_rate": 3.1 },
+    { "label": "05/28", "dt": "2026-05-28", "value": 3.1, "defect_rate": 3.1 }
+  ],
+  "qualityThreshold": 3.0,
+  "shipmentSchedule": [
+    { "id": "SHP001", "order": "ORD-2026-0188", "order_no": "ORD-2026-0188", "customer": "A중공업",    "customer_name": "A중공업",    "item": "반응기 본체",   "dueDate": "05/28", "planned_date": "2026-05-28", "status": "normal",   "progress": 95,  "production_progress": 95  },
+    { "id": "SHP002", "order": "ORD-2026-0192", "order_no": "ORD-2026-0192", "customer": "B화학",      "customer_name": "B화학",      "item": "교반기 임펠러", "dueDate": "05/29", "planned_date": "2026-05-29", "status": "normal",   "progress": 80,  "production_progress": 80  },
+    { "id": "SHP003", "order": "ORD-2026-0185", "order_no": "ORD-2026-0185", "customer": "C플랜트",    "customer_name": "C플랜트",    "item": "건조기 셸",    "dueDate": "05/28", "planned_date": "2026-05-28", "status": "warning",  "progress": 60,  "production_progress": 60  },
+    { "id": "SHP004", "order": "ORD-2026-0179", "order_no": "ORD-2026-0179", "customer": "D엔지니어링","customer_name": "D엔지니어링","item": "열교환기 튜브", "dueDate": "05/27", "planned_date": "2026-05-27", "status": "critical", "progress": 100, "production_progress": 100 }
+  ],
+  "settings": [
+    { "key": "defect_rate_threshold",           "value": 3.0,  "unit": "%", "description": "불량률 임계값" },
+    { "key": "equipment_utilization_threshold", "value": 70.0, "unit": "%", "description": "설비가동률 임계값" },
+    { "key": "equipment_utilization_warning",   "value": 80.0, "unit": "%", "description": "설비가동률 경고값" }
+  ]
+}

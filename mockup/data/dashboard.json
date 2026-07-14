@@ -1,0 +1,48 @@
+{
+  "summary": {
+    "production": { "value": 128, "unit": "건", "progress": 86, "status": "normal", "trend": "+3", "target": 90, "label": "생산현황" },
+    "quality":    { "value": "3.1", "unit": "%", "status": "warning", "trend": "+0.4", "topDefect": "용접부 기공", "label": "불량률" },
+    "equipment":  { "value": "78", "unit": "%", "status": "critical", "alarms": 2, "total": 8, "running": 6, "label": "설비가동률" },
+    "shipment":   { "value": 24, "unit": "건", "delayed": 1, "ontime": 23, "progress": 75, "status": "normal", "label": "출하현황" }
+  },
+  "asOf": "09:30",
+  "alarms": [
+    { "id": 1, "type": "critical", "equipment": "레이저커팅기2", "lot": "LOT-20260528-CUT-003", "message": "온도 임계 초과 (85℃ / 기준 70℃)", "time": "09:12", "acked": false },
+    { "id": 2, "type": "warning",  "equipment": "용접로봇1",    "lot": "LOT-20260528-WLD-001", "message": "소모품 교체 주기 도래 (팁 소모 92%)", "time": "08:45", "acked": false },
+    { "id": 3, "type": "warning",  "equipment": "CNC밀링2",     "lot": "LOT-20260528-MCH-002", "message": "진동 이상 감지 (임계 1.2배)", "time": "08:20", "acked": false }
+  ],
+  "productionChart": [
+    { "label": "절단",  "value": 42, "target": 45 },
+    { "label": "성형",  "value": 38, "target": 40 },
+    { "label": "용접",  "value": 51, "target": 50 },
+    { "label": "가공",  "value": 29, "target": 35 },
+    { "label": "조립",  "value": 35, "target": 38 },
+    { "label": "검사",  "value": 47, "target": 45 }
+  ],
+  "equipment": [
+    { "name": "레이저커팅1", "status": "normal",   "line": "A라인", "uptime": 98 },
+    { "name": "레이저커팅2", "status": "critical",  "line": "A라인", "uptime": 61 },
+    { "name": "벤딩기1",    "status": "normal",   "line": "B라인", "uptime": 95 },
+    { "name": "용접로봇1",   "status": "warning",  "line": "B라인", "uptime": 82 },
+    { "name": "용접로봇2",   "status": "normal",   "line": "B라인", "uptime": 97 },
+    { "name": "CNC밀링1",   "status": "normal",   "line": "C라인", "uptime": 99 },
+    { "name": "CNC밀링2",   "status": "warning",  "line": "C라인", "uptime": 74 },
+    { "name": "피클링탱크",  "status": "normal",   "line": "C라인", "uptime": 100 }
+  ],
+  "qualityTrend": [
+    { "label": "05/22", "value": 2.3 },
+    { "label": "05/23", "value": 2.1 },
+    { "label": "05/24", "value": 2.8 },
+    { "label": "05/25", "value": 2.6 },
+    { "label": "05/26", "value": 2.9 },
+    { "label": "05/27", "value": 3.1 },
+    { "label": "05/28", "value": 3.1 }
+  ],
+  "qualityThreshold": 3.0,
+  "shipmentSchedule": [
+    { "order": "ORD-2026-0188", "customer": "A중공업",   "item": "반응기 본체",  "dueDate": "05/28", "status": "normal",   "progress": 95 },
+    { "order": "ORD-2026-0192", "customer": "B화학",     "item": "교반기 임펠러", "dueDate": "05/29", "status": "normal",   "progress": 80 },
+    { "order": "ORD-2026-0185", "customer": "C플랜트",   "item": "건조기 셸",    "dueDate": "05/28", "status": "warning",  "progress": 60 },
+    { "order": "ORD-2026-0179", "customer": "D엔지니어링","item": "열교환기 튜브", "dueDate": "05/27", "status": "critical", "progress": 100 }
+  ]
+}

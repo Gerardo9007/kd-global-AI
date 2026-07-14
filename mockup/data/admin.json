@@ -1,0 +1,109 @@
+{
+  "users": [
+    { "id": "USR-001", "empNo": "19002", "name": "박시스템", "dept": "정보팀", "role": "시스템관리자", "roleCode": "admin", "status": "active", "lastLogin": "09:30", "email": "park@kd.co.kr", "phone": "010-1234-5678" },
+    { "id": "USR-002", "empNo": "21005", "name": "김생산", "dept": "생산팀", "role": "생산관리자", "roleCode": "prod_mgr", "status": "active", "lastLogin": "08:55", "email": "kim.prod@kd.co.kr", "phone": "010-2345-6789" },
+    { "id": "USR-003", "empNo": "22015", "name": "이품질", "dept": "품질팀", "role": "품질관리자", "roleCode": "quality_mgr", "status": "active", "lastLogin": "어제 18:40", "email": "lee.qc@kd.co.kr", "phone": "010-3456-7890" },
+    { "id": "USR-004", "empNo": "23001", "name": "김용접", "dept": "용접1팀", "role": "현장작업자", "roleCode": "worker", "status": "active", "lastLogin": "09:12", "email": "kim.weld@kd.co.kr", "phone": "010-4567-8901", "scopeLines": ["용접1라인"] },
+    { "id": "USR-005", "empNo": "23008", "name": "박가공", "dept": "가공1팀", "role": "현장작업자", "roleCode": "worker", "status": "active", "lastLogin": "07:20", "email": "park.cnc@kd.co.kr", "phone": "010-5678-9012", "scopeLines": ["가공1라인"] },
+    { "id": "USR-006", "empNo": "20110", "name": "최퇴사", "dept": "가공2팀", "role": "현장작업자", "roleCode": "worker", "status": "inactive", "lastLogin": "2026-03-01", "email": "choi@kd.co.kr", "phone": "010-6789-0123" }
+  ],
+  "roles": [
+    {
+      "code": "admin",
+      "name": "시스템관리자",
+      "description": "전체 시스템 관리 권한",
+      "permissions": {
+        "dashboard": "full",
+        "inventory": "full",
+        "quotation": "full",
+        "shipment": "full",
+        "process": "full",
+        "admin": "full",
+        "master": "full",
+        "data": "full",
+        "ai_agent": "full",
+        "kpi": "full"
+      }
+    },
+    {
+      "code": "prod_mgr",
+      "name": "생산관리자",
+      "description": "생산 공정 전반 관리",
+      "permissions": {
+        "dashboard": "full",
+        "inventory": "full",
+        "quotation": "read",
+        "shipment": "full",
+        "process": "full",
+        "admin": "none",
+        "master": "read",
+        "data": "read",
+        "ai_agent": "read",
+        "kpi": "full"
+      }
+    },
+    {
+      "code": "quality_mgr",
+      "name": "품질관리자",
+      "description": "품질 검사 및 이력 관리",
+      "permissions": {
+        "dashboard": "full",
+        "inventory": "read",
+        "quotation": "none",
+        "shipment": "scoped",
+        "process": "full",
+        "admin": "none",
+        "master": "read",
+        "data": "read",
+        "ai_agent": "read",
+        "kpi": "read"
+      }
+    },
+    {
+      "code": "worker",
+      "name": "현장작업자",
+      "description": "담당 라인/공정 실적 등록",
+      "permissions": {
+        "dashboard": "scoped",
+        "inventory": "none",
+        "quotation": "none",
+        "shipment": "none",
+        "process": "scoped",
+        "admin": "none",
+        "master": "none",
+        "data": "none",
+        "ai_agent": "none",
+        "kpi": "none"
+      }
+    }
+  ],
+  "auditLogs": [
+    { "id": "LOG-001", "user": "박시스템", "empNo": "19002", "dept": "정보팀", "action": "로그인", "actionCode": "auth.login", "target": "-", "ip": "10.0.1.5", "result": "success", "time": "09:30:12" },
+    { "id": "LOG-002", "user": "박시스템", "empNo": "19002", "dept": "정보팀", "action": "권한변경", "actionCode": "permission.update", "target": "김용접 → 현장작업자 유지", "ip": "10.0.1.5", "result": "success", "time": "09:32:45", "before": "현장작업자", "after": "현장작업자 (범위 추가: 용접2라인)" },
+    { "id": "LOG-003", "user": "김생산", "empNo": "21005", "dept": "생산팀", "action": "로그인", "actionCode": "auth.login", "target": "-", "ip": "10.0.2.11", "result": "success", "time": "08:55:03" },
+    { "id": "LOG-004", "user": "이품질", "empNo": "22015", "dept": "품질팀", "action": "로그인", "actionCode": "auth.login", "target": "-", "ip": "10.0.3.22", "result": "success", "time": "08:48:17" },
+    { "id": "LOG-005", "user": "김용접", "empNo": "23001", "dept": "용접1팀", "action": "실적등록", "actionCode": "process.record.create", "target": "PR-001 (LOT-2026-0512)", "ip": "10.1.1.4", "result": "success", "time": "09:45:08" },
+    { "id": "LOG-006", "user": "(미인증)", "empNo": "-", "dept": "-", "action": "권한거부", "actionCode": "auth.access_denied", "target": "출하승인 접근 시도 ×3", "ip": "211.43.x.x", "result": "denied", "time": "어제 18:22:35" },
+    { "id": "LOG-007", "user": "23001", "empNo": "23001", "dept": "-", "action": "로그인실패", "actionCode": "auth.login_failed", "target": "계정 자동잠금 발동", "ip": "10.1.1.8", "result": "failed", "time": "어제 18:25:11" },
+    { "id": "LOG-008", "user": "박시스템", "empNo": "19002", "dept": "정보팀", "action": "사용자등록", "actionCode": "user.create", "target": "USR-005 박가공", "ip": "10.0.1.5", "result": "success", "time": "어제 14:10:22" },
+    { "id": "LOG-009", "user": "박시스템", "empNo": "19002", "dept": "정보팀", "action": "시스템설정변경", "actionCode": "system.settings.update", "target": "세션시간 60→30분", "ip": "10.0.1.5", "result": "success", "time": "어제 11:05:44" },
+    { "id": "LOG-010", "user": "최퇴사", "empNo": "20110", "dept": "가공2팀", "action": "계정비활성화", "actionCode": "user.deactivate", "target": "USR-006 최퇴사", "ip": "10.0.1.5", "result": "success", "time": "2026-03-01 09:00:00" }
+  ],
+  "notificationRules": [
+    { "id": "NR-001", "name": "설비 온도 임계 초과", "condition": "온도 ≥ 80℃", "targets": ["생산관리자", "정보팀"], "channels": ["popup", "email", "sms"], "severity": "critical", "enabled": true },
+    { "id": "NR-002", "name": "불량률 급증", "condition": "불량률 ≥ 5%", "targets": ["품질관리자"], "channels": ["popup", "email"], "severity": "warning", "enabled": true },
+    { "id": "NR-003", "name": "전류 임계 초과", "condition": "용접전류 ≥ 250A", "targets": ["생산관리자"], "channels": ["popup"], "severity": "critical", "enabled": true },
+    { "id": "NR-004", "name": "LOT 납기 지연 예측", "condition": "예측 납기 > 계획 납기", "targets": ["생산관리자", "영업담당"], "channels": ["popup", "email"], "severity": "warning", "enabled": false }
+  ],
+  "systemSettings": {
+    "language": "ko",
+    "timezone": "Asia/Seoul",
+    "sessionTimeout": 30,
+    "loginFailLock": 5,
+    "theme": "dark",
+    "dashboardDefaultPeriod": "today",
+    "logRetentionDays": 365,
+    "cacheTtl": 60,
+    "dataIntegrityThreshold": 85
+  }
+}

@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>사용자/시스템관리 — 경동글로벌텍 MES</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    /* ── 서브탭 ── */
+    .sub-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--color-border); margin-bottom: var(--space-6); }
+    .sub-tab { padding: var(--space-3) var(--space-5); font-size: var(--font-size-sm); font-weight: 500; color: var(--color-text-secondary); background: none; border: none; border-bottom: 3px solid transparent; cursor: pointer; transition: all var(--transition-fast); margin-bottom: -2px; white-space: nowrap; }
+    .sub-tab:hover { color: var(--color-primary); }
+    .sub-tab.active { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── 페이지 헤더 ── */
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-5); }
+    .page-title { font-size: var(--font-size-xl); font-weight: 700; color: var(--color-text-primary); }
+    .page-breadcrumb { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-bottom: var(--space-1); }
+
+    /* ── 필터바 ── */
+    .filter-bar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-4); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+    .filter-bar select, .filter-bar input { height: 36px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: var(--font-size-sm); background: var(--color-bg); color: var(--color-text-primary); }
+    .filter-search { display: flex; align-items: center; gap: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 0 var(--space-3); background: var(--color-bg); height: 36px; }
+    .filter-search input { border: none; background: none; outline: none; font-size: var(--font-size-sm); color: var(--color-text-primary); width: 160px; }
+
+    /* ── 데이터 테이블 ── */
+    .data-table-wrap { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: var(--space-4); }
+    .table-toolbar { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-5); border-bottom: 1px solid var(--color-border); }
+    .table-toolbar-title { font-size: var(--font-size-sm); font-weight: 600; color: var(--color-text-primary); }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { padding: var(--space-3) var(--space-4); text-align: left; font-size: var(--font-size-xs); font-weight: 600; color: var(--color-text-secondary); background: var(--color-bg); border-bottom: 1px solid var(--color-border); white-space: nowrap; }
+    .data-table td { padding: var(--space-3) var(--space-4); font-size: var(--font-size-sm); color: var(--color-text-primary); border-bottom: 1px solid var(--color-border); }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--color-bg); cursor: pointer; }
+    .data-table input[type="checkbox"] { cursor: pointer; }
+
+    /* 상태 배지 */
+    .status-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-full); font-size: var(--font-size-xs); font-weight: 600; white-space: nowrap; }
+    .status-active { background: #DCFCE7; color: #166534; }
+    .status-inactive { background: #F3F4F6; color: #374151; }
+    .status-locked { background: #FEE2E2; color: #991B1B; }
+    .role-badge { display: inline-block; padding: 2px 8px; border-radius: var(--radius-full); font-size: var(--font-size-xs); font-weight: 600; }
+    .role-admin { background: #EDE9FE; color: #5B21B6; }
+    .role-prod { background: #DBEAFE; color: #1E40AF; }
+    .role-quality { background: #D1FAE5; color: #065F46; }
+    .role-worker { background: #FEF3C7; color: #92400E; }
+
+    /* 행 액션 메뉴 */
+    .row-action-btn { padding: 4px 8px; background: none; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: var(--font-size-xs); cursor: pointer; }
+    .row-action-btn:hover { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+
+    /* 페이지네이션 */
+    .pagination { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-5); border-top: 1px solid var(--color-border); font-size: var(--font-size-sm); }
+    .pagination-info { color: var(--color-text-secondary); }
+    .pagination-pages { display: flex; gap: var(--space-1); }
+    .page-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: var(--font-size-sm); cursor: pointer; background: none; }
+    .page-btn.active { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+
+    /* 기본 버튼 */
+    .btn-primary { padding: var(--space-2) var(--space-4); background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius-md); font-size: var(--font-size-sm); font-weight: 600; cursor: pointer; }
+    .btn-secondary { padding: var(--space-2) var(--space-4); background: var(--color-bg); color: var(--color-text-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: var(--font-size-sm); cursor: pointer; }
+    .btn-danger { padding: var(--space-2) var(--space-4); background: var(--color-critical); color: #fff; border: none; border-radius: var(--radius-md); font-size: var(--font-size-sm); cursor: pointer; }
+
+    /* ── 권한 매트릭스 ── */
+    .matrix-wrap { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: auto; }
+    .matrix-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    .matrix-table th { padding: var(--space-3) var(--space-4); text-align: center; font-size: var(--font-size-xs); font-weight: 600; color: var(--color-text-secondary); background: var(--color-bg); border-bottom: 1px solid var(--color-border); white-space: nowrap; position: sticky; top: 0; }
+    .matrix-table th.feature-col { text-align: left; min-width: 160px; position: sticky; left: 0; z-index: 2; }
+    .matrix-table td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); text-align: center; }
+    .matrix-table td.feature-name { text-align: left; font-size: var(--font-size-sm); color: var(--color-text-primary); background: var(--color-surface); position: sticky; left: 0; }
+    .perm-cell { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--radius-md); cursor: pointer; font-size: 16px; transition: all var(--transition-fast); border: 2px solid transparent; }
+    .perm-full { background: #DCFCE7; color: #16A34A; }
+    .perm-full:hover { border-color: #16A34A; }
+    .perm-scoped { background: #DBEAFE; color: #1D4ED8; }
+    .perm-scoped:hover { border-color: #1D4ED8; }
+    .perm-none { background: var(--color-bg); color: var(--color-text-muted); }
+    .perm-none:hover { border-color: var(--color-border-strong); }
+    .perm-legend { display: flex; gap: var(--space-5); font-size: var(--font-size-xs); color: var(--color-text-secondary); padding: var(--space-3) var(--space-5); border-top: 1px solid var(--color-border); }
+    .perm-legend span { display: flex; align-items: center; gap: var(--space-2); }
+
+    /* ── 감사로그 ── */
+    .log-severity { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-full); font-size: var(--font-size-xs); font-weight: 600; white-space: nowrap; }
+    .log-success { background: #DCFCE7; color: #166534; }
+    .log-failed { background: #FEE2E2; color: #991B1B; }
+    .log-denied { background: #FFF3F3; color: #B91C1C; border: 1px solid #FECACA; }
+    .log-info { background: #DBEAFE; color: #1E40AF; }
+
+    /* ── 알림 규칙 ── */
+    .rules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); margin-bottom: var(--space-5); }
+    .rule-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); }
+    .rule-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
+    .rule-name { font-weight: 600; font-size: var(--font-size-sm); color: var(--color-text-primary); }
+    .rule-toggle { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-xs); }
+    .toggle-switch-sm { position: relative; display: inline-block; width: 34px; height: 18px; }
+    .toggle-switch-sm input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider-sm { position: absolute; cursor: pointer; inset: 0; background: var(--color-border); border-radius: var(--radius-full); transition: var(--transition-fast); }
+    .toggle-slider-sm:before { position: absolute; content: ""; height: 12px; width: 12px; left: 3px; bottom: 3px; background: white; border-radius: var(--radius-full); transition: var(--transition-fast); }
+    input:checked + .toggle-slider-sm { background: var(--color-normal); }
+    input:checked + .toggle-slider-sm:before { transform: translateX(16px); }
+    .rule-condition { font-size: var(--font-size-xs); color: var(--color-text-secondary); margin-bottom: var(--space-2); }
+    .rule-targets { font-size: var(--font-size-xs); color: var(--color-text-secondary); margin-bottom: var(--space-2); }
+    .rule-channels { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-3); }
+    .channel-chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-full); font-size: 11px; }
+    .rule-footer { display: flex; align-items: center; justify-content: space-between; }
+    .severity-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-full); font-size: var(--font-size-xs); font-weight: 600; }
+    .sev-critical { background: #FEE2E2; color: #991B1B; }
+    .sev-warning { background: #FEF9C3; color: #854D0E; }
+
+    /* ── 시스템설정 ── */
+    .settings-section { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); margin-bottom: var(--space-4); }
+    .settings-section-title { font-size: var(--font-size-sm); font-weight: 700; color: var(--color-text-primary); margin-bottom: var(--space-5); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4) var(--space-6); }
+    .settings-field { display: flex; flex-direction: column; gap: var(--space-2); }
+    .settings-field label { font-size: var(--font-size-xs); font-weight: 600; color: var(--color-text-secondary); }
+    .settings-field select, .settings-field input { height: 36px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: var(--font-size-sm); background: var(--color-bg); color: var(--color-text-primary); }
+    .settings-hint { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-1); }
+    .radio-group { display: flex; gap: var(--space-4); }
+    .radio-group label { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); cursor: pointer; }
+
+    /* ── 모달 ── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1000; display: none; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--color-surface); border-radius: var(--radius-xl); padding: var(--space-6); width: 540px; max-width: 95vw; max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-5); }
+    .modal-title { font-size: var(--font-size-lg); font-weight: 700; }
+    .modal-close { width: 32px; height: 32px; border: none; background: none; cursor: pointer; font-size: 20px; color: var(--color-text-muted); border-radius: var(--radius-md); }
+    .modal-close:hover { background: var(--color-bg); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4); }
+    .form-field { display: flex; flex-direction: column; gap: var(--space-2); }
+    .form-field label { font-size: var(--font-size-xs); font-weight: 600; color: var(--color-text-secondary); }
+    .form-field label .required { color: var(--color-critical); }
+    .form-field input, .form-field select { height: 38px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: var(--font-size-sm); background: var(--color-bg); color: var(--color-text-primary); }
+    .form-field input:focus, .form-field select:focus { border-color: var(--color-primary); outline: none; }
+    .form-section-label { font-size: var(--font-size-sm); font-weight: 600; margin: var(--space-4) 0 var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-border); }
+    .role-radio-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+    .role-radio-label { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3); border: 2px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer; font-size: var(--font-size-sm); transition: all var(--transition-fast); }
+    .role-radio-label:has(input:checked) { border-color: var(--color-primary); background: #EFF6FF; }
+    .role-radio-label input { display: none; }
+    .modal-footer { display: flex; gap: var(--space-3); justify-content: flex-end; margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+
+    /* dark mode */
+    [data-theme="dark"] .filter-bar,
+    [data-theme="dark"] .data-table-wrap,
+    [data-theme="dark"] .matrix-wrap,
+    [data-theme="dark"] .rule-card,
+    [data-theme="dark"] .settings-section,
+    [data-theme="dark"] .modal { background: var(--color-surface-dark); border-color: var(--color-border-dark); }
+    [data-theme="dark"] .data-table th,
+    [data-theme="dark"] .matrix-table th { background: var(--color-bg-dark); color: var(--color-text-dark); }
+    [data-theme="dark"] .data-table td,
+    [data-theme="dark"] .matrix-table td { color: var(--color-text-dark); border-color: var(--color-border-dark); }
+    [data-theme="dark"] .data-table tr:hover td { background: var(--color-bg-dark); }
+    [data-theme="dark"] .matrix-table td.feature-name { background: var(--color-surface-dark); }
+    [data-theme="dark"] .filter-bar select,
+    [data-theme="dark"] .filter-bar input,
+    [data-theme="dark"] .filter-search,
+    [data-theme="dark"] .filter-search input,
+    [data-theme="dark"] .settings-field select,
+    [data-theme="dark"] .settings-field input,
+    [data-theme="dark"] .form-field input,
+    [data-theme="dark"] .form-field select { background: var(--color-bg-dark); color: var(--color-text-dark); border-color: var(--color-border-dark); }
+    [data-theme="dark"] .perm-none { background: var(--color-bg-dark); }
+    [data-theme="dark"] .channel-chip { background: var(--color-bg-dark); border-color: var(--color-border-dark); }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- GNB -->
+  <header class="gnb">
+    <a href="index.html" class="gnb-logo">⚙️ 경동글로벌텍 MES</a>
+    <div class="gnb-search">
+      <span class="icon">🔍</span>
+      <input type="search" placeholder="LOT번호, 주문번호, 설비명 검색…" aria-label="전체 검색">
+    </div>
+    <div class="gnb-actions">
+      <button class="gnb-icon-btn" aria-label="알림">🔔<span class="gnb-badge">3</span></button>
+      <button class="gnb-user">
+        <div class="gnb-user-avatar">박</div>시스템관리자 ▾
+      </button>
+      <button class="gnb-icon-btn" data-theme-toggle aria-label="다크모드 전환">🌙</button>
+    </div>
+  </header>
+
+  <!-- LNB -->
+  <nav class="lnb" aria-label="주 메뉴">
+    <a href="dashboard.html" class="lnb-item"><span class="lnb-icon">📊</span><span>AI 대시보드</span></a>
+    <a href="inventory.html" class="lnb-item"><span class="lnb-icon">📦</span><span>입고재고관리</span></a>
+    <a href="quotation.html" class="lnb-item"><span class="lnb-icon">💰</span><span>수주견적AI</span></a>
+    <a href="shipment.html" class="lnb-item"><span class="lnb-icon">🚚</span><span>출하물류</span></a>
+    <a href="process.html" class="lnb-item"><span class="lnb-icon">⚙️</span><span>공정관리</span></a>
+    <a href="admin.html" class="lnb-item active"><span class="lnb-icon">👤</span><span>사용자/시스템</span></a>
+    <a href="master.html" class="lnb-item"><span class="lnb-icon">📋</span><span>기준정보</span></a>
+    <a href="data-mgmt.html" class="lnb-item"><span class="lnb-icon">🗄️</span><span>데이터관리</span></a>
+    <a href="ai-agent.html" class="lnb-item"><span class="lnb-icon">🤖</span><span>AI Agent</span></a>
+    <a href="kpi.html" class="lnb-item"><span class="lnb-icon">📈</span><span>KPI 관리</span></a>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="content" id="main-content">
+    <!-- 페이지 헤더 -->
+    <div class="page-header">
+      <div>
+        <div class="page-breadcrumb">시스템관리</div>
+        <h1 class="page-title">사용자/시스템관리</h1>
+      </div>
+    </div>
+
+    <!-- 서브탭 -->
+    <div class="sub-tabs" role="tablist" aria-label="사용자/시스템관리 서브 메뉴">
+      <button class="sub-tab active" role="tab" aria-selected="true" aria-controls="tab-users" data-tab="users">사용자관리</button>
+      <button class="sub-tab" role="tab" aria-selected="false" aria-controls="tab-perms" data-tab="perms">권한관리</button>
+      <button class="sub-tab" role="tab" aria-selected="false" aria-controls="tab-logs" data-tab="logs">감사로그</button>
+      <button class="sub-tab" role="tab" aria-selected="false" aria-controls="tab-settings" data-tab="settings">시스템설정</button>
+    </div>
+
+    <!-- ============================
+         탭 1: 사용자관리
+         ============================ -->
+    <div id="tab-users" class="tab-panel active" role="tabpanel">
+      <!-- 필터 -->
+      <div class="filter-bar">
+        <div class="filter-search">
+          <span>🔍</span>
+          <input type="search" placeholder="이름 또는 사번 검색" aria-label="이름/사번 검색" id="user-search">
+        </div>
+        <label>부서
+          <select aria-label="부서 필터" id="dept-filter">
+            <option value="">전체</option>
+            <option>정보팀</option>
+            <option>생산팀</option>
+            <option>품질팀</option>
+            <option>용접1팀</option>
+            <option>가공1팀</option>
+          </select>
+        </label>
+        <label>역할
+          <select aria-label="역할 필터" id="role-filter">
+            <option value="">전체</option>
+            <option>시스템관리자</option>
+            <option>생산관리자</option>
+            <option>품질관리자</option>
+            <option>현장작업자</option>
+          </select>
+        </label>
+        <label>상태
+          <select aria-label="상태 필터" id="status-filter">
+            <option value="">전체</option>
+            <option>활성</option>
+            <option>비활성</option>
+          </select>
+        </label>
+        <button class="btn-secondary" onclick="resetFilters()">초기화</button>
+        <button class="btn-primary" style="margin-left:auto;" onclick="openUserModal()">+ 사용자 추가</button>
+      </div>
+
+      <!-- 테이블 -->
+      <div class="data-table-wrap">
+        <table class="data-table" aria-label="사용자 목록">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="select-all" aria-label="전체 선택" onchange="toggleAll(this)"></th>
+              <th>사번</th>
+              <th>이름</th>
+              <th>부서</th>
+              <th>역할</th>
+              <th>상태</th>
+              <th>마지막 로그인</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody">
+            <!-- JS로 렌더 -->
+          </tbody>
+        </table>
+        <div class="pagination">
+          <div class="pagination-info">총 <strong id="total-count">6</strong>명 표시</div>
+          <div class="pagination-pages">
+            <button class="page-btn active" aria-label="1페이지">1</button>
+            <button class="page-btn" aria-label="2페이지">2</button>
+            <button class="page-btn" aria-label="다음">›</button>
+          </div>
+          <select style="height:32px;padding:0 var(--space-2);border:1px solid var(--color-border);border-radius:var(--radius-md);font-size:var(--font-size-xs);" aria-label="페이지당 표시 수">
+            <option>20건/쪽</option>
+            <option>50건/쪽</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================
+         탭 2: 권한관리 (역할-기능 매트릭스)
+         ============================ -->
+    <div id="tab-perms" class="tab-panel" role="tabpanel">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4);">
+        <div style="font-size:var(--font-size-sm);color:var(--color-text-secondary);">역할별 모듈 접근 권한을 설정합니다. 변경 후 저장 전까지는 적용되지 않습니다.</div>
+        <div style="display:flex;gap:var(--space-3);">
+          <button class="btn-secondary" onclick="toast.show('변경사항을 되돌렸습니다', 'info')">↩ 되돌리기</button>
+          <button class="btn-primary" onclick="savePermissions()">저장</button>
+        </div>
+      </div>
+
+      <div class="matrix-wrap">
+        <table class="matrix-table" id="permission-matrix" role="grid" aria-label="역할-권한 매트릭스">
+          <thead>
+            <tr>
+              <th class="feature-col">기능 \ 역할</th>
+              <th>시스템<br>관리자</th>
+              <th>생산<br>관리자</th>
+              <th>품질<br>관리자</th>
+              <th>현장<br>작업자</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-tbody">
+            <!-- JS로 렌더 -->
+          </tbody>
+        </table>
+        <div class="perm-legend">
+          <span><span style="background:#DCFCE7;color:#16A34A;padding:2px 6px;border-radius:4px;font-weight:600;">☑ 허용</span> 전체 접근</span>
+          <span><span style="background:#DBEAFE;color:#1D4ED8;padding:2px 6px;border-radius:4px;font-weight:600;">◧ 범위</span> 담당 영역만</span>
+          <span><span style="background:var(--color-bg);border:1px solid var(--color-border);padding:2px 6px;border-radius:4px;">☐ 없음</span> 접근 불가</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================
+         탭 3: 감사로그
+         ============================ -->
+    <div id="tab-logs" class="tab-panel" role="tabpanel">
+      <!-- 필터 -->
+      <div class="filter-bar">
+        <label>기간:
+          <input type="date" value="2026-05-27" style="margin-left:var(--space-2);">
+          ~
+          <input type="date" value="2026-05-28">
+        </label>
+        <div class="filter-search">
+          <span>🔍</span>
+          <input type="search" placeholder="사용자명 검색" aria-label="사용자 검색">
+        </div>
+        <label>액션유형
+          <select aria-label="액션 유형 필터">
+            <option>전체</option>
+            <option>로그인/로그아웃</option>
+            <option>권한 변경</option>
+            <option>사용자 관리</option>
+            <option>설정 변경</option>
+            <option>보안 이벤트</option>
+          </select>
+        </label>
+        <label>결과
+          <select aria-label="결과 필터">
+            <option>전체</option>
+            <option>성공</option>
+            <option>실패</option>
+            <option>거부</option>
+          </select>
+        </label>
+        <button class="btn-secondary" style="margin-left:auto;" onclick="toast.show('비동기 내보내기 시작. 완료 시 알림을 드립니다', 'info')">⬇ 내보내기</button>
+      </div>
+
+      <div class="data-table-wrap">
+        <div class="table-toolbar">
+          <div class="table-toolbar-title">감사 로그 <span style="color:var(--color-text-muted);font-weight:400;">— 총 132,480건 / 최근 24시간 기준</span></div>
+          <div style="font-size:var(--font-size-xs);color:var(--color-text-muted);">기간을 좁히면 더 빠릅니다</div>
+        </div>
+        <table class="data-table" aria-label="감사 로그">
+          <thead>
+            <tr>
+              <th>시각</th>
+              <th>사용자</th>
+              <th>부서</th>
+              <th>액션</th>
+              <th>대상</th>
+              <th>IP</th>
+              <th>결과</th>
+            </tr>
+          </thead>
+          <tbody id="logs-tbody">
+            <!-- JS로 렌더 -->
+          </tbody>
+        </table>
+        <div style="padding:var(--space-3) var(--space-5);border-top:1px solid var(--color-border);display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:var(--font-size-sm);color:var(--color-text-secondary);">표시 1–10 / 약 132,480건</span>
+          <button class="btn-secondary" onclick="toast.show('다음 50건 로드 중…', 'info')">더 보기 ▼</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================
+         탭 4: 시스템설정
+         ============================ -->
+    <div id="tab-settings" class="tab-panel" role="tabpanel">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:var(--space-4);">
+        <button class="btn-primary" onclick="saveSettings()">저장</button>
+      </div>
+
+      <!-- 일반 -->
+      <div class="settings-section">
+        <div class="settings-section-title">일반</div>
+        <div class="settings-grid">
+          <div class="settings-field">
+            <label>언어</label>
+            <select><option>한국어</option><option>English</option></select>
+          </div>
+          <div class="settings-field">
+            <label>시간대</label>
+            <select><option>Asia/Seoul (UTC+9)</option><option>UTC</option></select>
+          </div>
+          <div class="settings-field">
+            <label>세션 시간 (분)</label>
+            <input type="number" value="30" min="5" max="480">
+            <div class="settings-hint">비활성 후 자동 로그아웃 시간</div>
+          </div>
+          <div class="settings-field">
+            <label>로그인 실패 잠금 (회)</label>
+            <input type="number" value="5" min="3" max="10">
+            <div class="settings-hint">연속 실패 시 계정 자동 잠금</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UI/표시 -->
+      <div class="settings-section">
+        <div class="settings-section-title">UI / 표시</div>
+        <div class="settings-grid">
+          <div class="settings-field">
+            <label>기본 테마</label>
+            <div class="radio-group">
+              <label><input type="radio" name="theme" value="light"> 라이트</label>
+              <label><input type="radio" name="theme" value="dark" checked> 다크</label>
+              <label><input type="radio" name="theme" value="system"> 시스템 따름</label>
+            </div>
+          </div>
+          <div class="settings-field">
+            <label>대시보드 기본 기간</label>
+            <select><option>오늘</option><option>이번 주</option><option>이번 달</option></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 운영 파라미터 -->
+      <div class="settings-section">
+        <div class="settings-section-title">운영 파라미터</div>
+        <div class="settings-grid">
+          <div class="settings-field">
+            <label>로그 보관기간 (일)</label>
+            <input type="number" value="365" min="30" max="3650">
+            <div class="settings-hint">경과 후 S3 콜드 이관</div>
+          </div>
+          <div class="settings-field">
+            <label>캐시 TTL (초)</label>
+            <input type="number" value="60" min="10" max="3600">
+          </div>
+          <div class="settings-field">
+            <label>임계값 기본 세트</label>
+            <select><option>표준</option><option>고정밀</option><option>커스텀</option></select>
+          </div>
+          <div class="settings-field">
+            <label>데이터 정합성 임계 (%)</label>
+            <input type="number" value="85" min="50" max="100">
+            <div class="settings-hint">이하 시 데이터 품질 경고 발생</div>
+          </div>
+        </div>
+        <div style="margin-top:var(--space-4);padding:var(--space-3) var(--space-4);background:var(--color-bg);border-radius:var(--radius-md);font-size:var(--font-size-xs);color:var(--color-text-secondary);">
+          ⓘ 변경 내용은 저장 시 감사 로그에 기록되며 즉시 적용됩니다.
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- 사용자 등록/수정 모달 -->
+<div class="modal-overlay" id="user-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">사용자 등록</h2>
+      <button class="modal-close" onclick="closeUserModal()" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="form-section-label">기본 정보</div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="f-empno">사번 <span class="required">*</span></label>
+        <input type="text" id="f-empno" placeholder="예: 24001">
+      </div>
+      <div class="form-field">
+        <label for="f-name">이름 <span class="required">*</span></label>
+        <input type="text" id="f-name" placeholder="홍길동">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label for="f-dept">부서 <span class="required">*</span></label>
+        <select id="f-dept">
+          <option value="">선택</option>
+          <option>정보팀</option>
+          <option>생산팀</option>
+          <option>품질팀</option>
+          <option>용접1팀</option>
+          <option>가공1팀</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="f-email">이메일</label>
+        <input type="email" id="f-email" placeholder="user@kd.co.kr">
+      </div>
+    </div>
+
+    <div class="form-section-label">역할 &amp; 접근 범위</div>
+    <div class="role-radio-group" role="group" aria-label="역할 선택">
+      <label class="role-radio-label"><input type="radio" name="modal-role" value="admin"> 시스템관리자</label>
+      <label class="role-radio-label"><input type="radio" name="modal-role" value="prod_mgr"> 생산관리자</label>
+      <label class="role-radio-label"><input type="radio" name="modal-role" value="quality_mgr"> 품질관리자</label>
+      <label class="role-radio-label"><input type="radio" name="modal-role" value="worker" checked> 현장작업자</label>
+      <label class="role-radio-label"><input type="radio" name="modal-role" value="exec"> 경영진</label>
+    </div>
+    <div style="margin-top:var(--space-3);font-size:var(--font-size-xs);color:var(--color-text-muted);">ⓘ 현장작업자는 선택한 라인/공정 데이터만 조회할 수 있습니다.</div>
+    <div style="margin-top:var(--space-3);display:flex;gap:var(--space-4);">
+      <label style="display:flex;align-items:center;gap:var(--space-2);font-size:var(--font-size-sm);"><input type="checkbox" checked> 용접1라인</label>
+      <label style="display:flex;align-items:center;gap:var(--space-2);font-size:var(--font-size-sm);"><input type="checkbox"> 용접2라인</label>
+      <label style="display:flex;align-items:center;gap:var(--space-2);font-size:var(--font-size-sm);"><input type="checkbox"> 가공1라인</label>
+    </div>
+
+    <div class="form-section-label">계정</div>
+    <div class="form-row">
+      <div class="form-field">
+        <label>초기 비밀번호</label>
+        <select><option>자동 발급</option><option>직접 입력</option></select>
+      </div>
+      <div class="form-field">
+        <label>상태</label>
+        <div style="display:flex;gap:var(--space-4);margin-top:var(--space-1);">
+          <label style="display:flex;align-items:center;gap:var(--space-2);font-size:var(--font-size-sm);"><input type="radio" name="modal-status" value="active" checked> 활성</label>
+          <label style="display:flex;align-items:center;gap:var(--space-2);font-size:var(--font-size-sm);"><input type="radio" name="modal-status" value="inactive"> 비활성</label>
+        </div>
+      </div>
+    </div>
+    <label style="display:flex;align-items:center;gap:var(--space-2);font-size:var(--font-size-sm);margin-bottom:var(--space-2);">
+      <input type="checkbox" checked> 최초 로그인 시 비밀번호 변경 강제
+    </label>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeUserModal()">취소</button>
+      <button class="btn-primary" onclick="saveUser()">저장</button>
+    </div>
+  </div>
+</div>
+
+<script src="../scripts/app.js"></script>
+<script>
+/* ── 사용자/시스템관리 스크립트 ── */
+
+/* 서브탭 */
+function switchTab(name) {
+  document.querySelectorAll('.sub-tab').forEach(t => {
+    t.classList.remove('active');
+    t.setAttribute('aria-selected', 'false');
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  const tab = document.querySelector(`[data-tab="${name}"]`);
+  const panel = document.getElementById(`tab-${name}`);
+  if (tab) { tab.classList.add('active'); tab.setAttribute('aria-selected', 'true'); }
+  if (panel) panel.classList.add('active');
+}
+document.querySelectorAll('.sub-tab').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+/* 전체 선택 */
+function toggleAll(checkbox) {
+  document.querySelectorAll('#users-tbody input[type="checkbox"]').forEach(cb => {
+    cb.checked = checkbox.checked;
+  });
+}
+
+/* 필터 초기화 */
+function resetFilters() {
+  document.getElementById('user-search').value = '';
+  document.getElementById('dept-filter').value = '';
+  document.getElementById('role-filter').value = '';
+  document.getElementById('status-filter').value = '';
+  renderUsersTable(window._allUsers || []);
+}
+
+/* 모달 */
+function openUserModal() {
+  document.getElementById('user-modal').classList.add('open');
+  document.getElementById('f-empno').focus();
+}
+function closeUserModal() {
+  document.getElementById('user-modal').classList.remove('open');
+}
+function saveUser() {
+  const empno = document.getElementById('f-empno').value.trim();
+  const name = document.getElementById('f-name').value.trim();
+  if (!empno || !name) {
+    toast.show('사번과 이름은 필수 입력 항목입니다', 'error');
+    return;
+  }
+  toast.show(`사용자 ${name} 등록 완료 — 초기 비밀번호 이메일 발송`, 'success');
+  closeUserModal();
+}
+/* Esc로 모달 닫기 */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeUserModal();
+});
+/* 오버레이 클릭으로 닫기 */
+document.getElementById('user-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeUserModal();
+});
+
+/* 권한 저장 */
+function savePermissions() {
+  toast.show('권한 설정이 저장되었습니다. 캐시 즉시 적용됩니다', 'success');
+}
+
+/* 시스템 설정 저장 */
+function saveSettings() {
+  toast.show('시스템 설정이 저장되고 감사 로그에 기록되었습니다', 'success');
+}
+
+/* 역할 코드 → 배지 클래스/텍스트 */
+const roleMap = {
+  admin: { cls: 'role-admin', label: '시스템관리자' },
+  prod_mgr: { cls: 'role-prod', label: '생산관리자' },
+  quality_mgr: { cls: 'role-quality', label: '품질관리자' },
+  worker: { cls: 'role-worker', label: '현장작업자' }
+};
+const statusMap = {
+  active: { cls: 'status-active', label: '🟢 활성' },
+  inactive: { cls: 'status-inactive', label: '⚫ 비활성' },
+  locked: { cls: 'status-locked', label: '🔴 잠금' }
+};
+
+/* JSON 로드 */
+fetch('../data/admin.json')
+  .then(r => r.json())
+  .then(data => {
+    window._allUsers = data.users;
+    renderUsersTable(data.users);
+    renderPermissionMatrix(data.roles);
+    renderLogsTable(data.auditLogs);
+  });
+
+/* 사용자 테이블 렌더 */
+function renderUsersTable(users) {
+  const tbody = document.getElementById('users-tbody');
+  if (!tbody) return;
+  document.getElementById('total-count').textContent = users.length;
+  tbody.innerHTML = users.map(u => {
+    const role = roleMap[u.roleCode] || { cls: 'role-worker', label: u.role };
+    const status = statusMap[u.status] || { cls: 'status-inactive', label: u.status };
+    return `
+      <tr onclick="toast.show('${u.name} 상세 보기', 'info')" tabindex="0">
+        <td onclick="event.stopPropagation()"><input type="checkbox" aria-label="${u.name} 선택"></td>
+        <td style="font-family:var(--font-mono);font-size:var(--font-size-xs);">${u.empNo}</td>
+        <td style="font-weight:600;">${u.name}</td>
+        <td>${u.dept}</td>
+        <td><span class="role-badge ${role.cls}">${role.label}</span></td>
+        <td><span class="status-badge ${status.cls}">${status.label}</span></td>
+        <td style="color:var(--color-text-muted);font-size:var(--font-size-xs);">${u.lastLogin}</td>
+        <td onclick="event.stopPropagation()">
+          <button class="row-action-btn" onclick="toast.show('${u.name} 수정 모달', 'info')">수정</button>
+          <button class="row-action-btn" style="margin-left:4px;" onclick="toast.show('${u.name} 비밀번호 초기화 확인', 'info')">비번초기화</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+/* 권한 매트릭스 렌더 */
+const moduleLabels = {
+  dashboard: 'AI 대시보드',
+  inventory: '입고재고관리',
+  quotation: '수주견적AI',
+  shipment: '출하물류',
+  process: '공정관리',
+  admin: '사용자/시스템',
+  master: '기준정보',
+  data: '데이터관리',
+  ai_agent: 'AI Agent',
+  kpi: 'KPI 관리'
+};
+const permSymbol = { full: '☑', scoped: '◧', none: '☐', read: '◧' };
+const permClass = { full: 'perm-full', scoped: 'perm-scoped', none: 'perm-none', read: 'perm-scoped' };
+
+function renderPermissionMatrix(roles) {
+  const tbody = document.getElementById('matrix-tbody');
+  if (!tbody) return;
+  const modules = Object.keys(moduleLabels);
+  tbody.innerHTML = modules.map(mod => {
+    const cells = roles.map(r => {
+      const perm = r.permissions[mod] || 'none';
+      const sym = permSymbol[perm] || '☐';
+      const cls = permClass[perm] || 'perm-none';
+      const permLabel = perm === 'full' ? '허용' : perm === 'scoped' || perm === 'read' ? '범위' : '없음';
+      return `
+        <td>
+          <span class="perm-cell ${cls}" role="gridcell" tabindex="0"
+            aria-label="${moduleLabels[mod]} — ${r.name} — ${permLabel}"
+            onclick="cyclePerm(this)">${sym}</span>
+        </td>`;
+    }).join('');
+    return `
+      <tr>
+        <td class="feature-name">${moduleLabels[mod]}</td>
+        ${cells}
+      </tr>`;
+  }).join('');
+}
+
+/* 권한 셀 3상태 토글 */
+const permCycle = ['perm-full', 'perm-scoped', 'perm-none'];
+const permCycleSymbol = ['☑', '◧', '☐'];
+function cyclePerm(el) {
+  const cur = permCycle.findIndex(c => el.classList.contains(c));
+  const next = (cur + 1) % 3;
+  permCycle.forEach(c => el.classList.remove(c));
+  el.classList.add(permCycle[next]);
+  el.textContent = permCycleSymbol[next];
+  el.style.outline = '2px solid var(--color-warning)';
+  toast.show('권한 변경됨 — 저장 전까지 미적용', 'info', 1500);
+}
+
+/* 감사 로그 테이블 렌더 */
+const resultMap = {
+  success: '<span class="log-severity log-success">🟢 성공</span>',
+  failed:  '<span class="log-severity log-failed">🔴 실패</span>',
+  denied:  '<span class="log-severity log-denied">🚫 거부</span>'
+};
+function renderLogsTable(logs) {
+  const tbody = document.getElementById('logs-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = logs.map(l => `
+    <tr onclick="toast.show('로그 ${l.id} 상세: ${l.action} by ${l.user}', 'info')" tabindex="0">
+      <td style="font-family:var(--font-mono);font-size:var(--font-size-xs);white-space:nowrap;">${l.time}</td>
+      <td><strong>${l.user}</strong></td>
+      <td style="color:var(--color-text-secondary);">${l.dept}</td>
+      <td>${l.action}</td>
+      <td style="font-size:var(--font-size-xs);color:var(--color-text-secondary);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${l.target}">${l.target}</td>
+      <td style="font-family:var(--font-mono);font-size:var(--font-size-xs);color:var(--color-text-muted);">${l.ip}</td>
+      <td>${resultMap[l.result] || l.result}</td>
+    </tr>
+  `).join('');
+}
+
+/* 검색/필터 이벤트 */
+['user-search', 'dept-filter', 'role-filter', 'status-filter'].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('input', filterUsers);
+  el.addEventListener('change', filterUsers);
+});
+
+function filterUsers() {
+  if (!window._allUsers) return;
+  const query = document.getElementById('user-search').value.toLowerCase();
+  const dept = document.getElementById('dept-filter').value;
+  const role = document.getElementById('role-filter').value;
+  const status = document.getElementById('status-filter').value;
+  const filtered = window._allUsers.filter(u => {
+    const matchQuery = !query || u.name.toLowerCase().includes(query) || u.empNo.includes(query);
+    const matchDept = !dept || u.dept === dept;
+    const matchRole = !role || u.role === role;
+    const matchStatus = !status || (status === '활성' && u.status === 'active') || (status === '비활성' && u.status === 'inactive');
+    return matchQuery && matchDept && matchRole && matchStatus;
+  });
+  renderUsersTable(filtered);
+}
+</script>
+</body>
+</html>

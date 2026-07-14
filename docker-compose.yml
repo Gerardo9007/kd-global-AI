@@ -1,0 +1,196 @@
+version: "3.9"
+
+# KD Global Tec MES — 로컬 개발 환경
+# 사용: docker compose up -d
+# 초기화: docker compose down -v (볼륨 포함 삭제)
+
+services:
+  # ─────────────────────────────────────────────
+  # Frontend — Next.js 14
+  # ─────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+      - NEXT_PUBLIC_APP_URL=http://localhost:3000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # Backend — FastAPI
+  # ─────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    env_file:
+      - .env.local
+    environment:
+      - DB_HOST=db
+      - MONGO_URI=mongodb://mongo:27017/kd_mes_docs
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      db:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # ─────────────────────────────────────────────
+  # AI 서비스 — FastAPI (독립 포트)
+  # ─────────────────────────────────────────────
+  ai:
+    build:
+      context: ./ai
+      dockerfile: Dockerfile.dev
+    ports:
+      - "8001:8001"
+    volumes:
+      - ./ai:/app
+      - ./models:/app/models:ro          # 모델 파일 (읽기 전용)
+    env_file:
+      - .env.local
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/kd_mes_docs
+    depends_on:
+      - mongo
+    restart: unless-stopped
+    profiles:
+      - ai                               # docker compose --profile ai up 으로 선택 실행
+
+  # ─────────────────────────────────────────────
+  # IoT 게이트웨이 — asyncio 서비스
+  # ─────────────────────────────────────────────
+  iot:
+    build:
+      context: ./iot
+      dockerfile: Dockerfile.dev
+    ports:
+      - "8002:8002"
+    volumes:
+      - ./iot:/app
+    env_file:
+      - .env.local
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - DB_HOST=db
+      - IOT_GATEWAY_HOST=${IOT_GATEWAY_HOST:-localhost}  # 개발 시 Mock
+      - IOT_POLL_INTERVAL_SEC=${IOT_POLL_INTERVAL_SEC:-5}
+    depends_on:
+      - redis
+      - db
+    restart: unless-stopped
+    profiles:
+      - iot                              # docker compose --profile iot up 으로 선택 실행
+
+  # ─────────────────────────────────────────────
+  # PostgreSQL 16 + TimescaleDB 2.x
+  # ─────────────────────────────────────────────
+  db:
+    image: timescale/timescaledb:latest-pg16
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: kd_mes
+      POSTGRES_USER: kd_user
+      POSTGRES_PASSWORD: kd_local_pw      # 로컬 개발 전용
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kd_user -d kd_mes"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # MongoDB 7
+  # ─────────────────────────────────────────────
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: kd_mes_docs
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # Redis 7
+  # ─────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # DB 관리 UI (개발 편의)
+  # ─────────────────────────────────────────────
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@kd-mes.local
+      PGADMIN_DEFAULT_PASSWORD: admin
+    depends_on:
+      - db
+    restart: unless-stopped
+    profiles:
+      - tools
+
+  mongo-express:
+    image: mongo-express:latest
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongo:27017/
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: admin
+    depends_on:
+      - mongo
+    restart: unless-stopped
+    profiles:
+      - tools
+
+volumes:
+  postgres_data:
+  mongo_data:
+  redis_data:
+
+networks:
+  default:
+    name: kd-mes-network

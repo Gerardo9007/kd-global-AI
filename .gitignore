@@ -1,0 +1,35 @@
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+frontend/node_modules/
+frontend/.next/
+*.tsbuildinfo
+npm-debug.log*
+pnpm-debug.log*
+
+# Env / secrets
+.env
+.env.local
+.env.dev
+.env.development
+.env.production
+backend/.env
+backend/.env.dev
+frontend/.env
+frontend/.env.local
+frontend/.env.development
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Tool state
+.omc/
+.bkit/
+.claude/
+backend/.claude/
+frontend/.claude/

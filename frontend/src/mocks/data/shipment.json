@@ -1,0 +1,202 @@
+{
+  "summaryCards": {
+    "todayScheduled": 8,
+    "todayCompleted": 5,
+    "urgentCount": 3,
+    "delayedCount": 1,
+    "lockedCount": 3
+  },
+  "shipments": [
+    {
+      "id": "SHP-2605-001",
+      "lotId": "LOT-26009",
+      "customer": "동방테크",
+      "product": "반응기 RX-200",
+      "qty": 3,
+      "unit": "set",
+      "shipDate": "2026-05-04",
+      "dueDate": "2026-05-07",
+      "status": "completed",
+      "erpStatus": "synced",
+      "carrier": "한진운송",
+      "trackingNo": "625-4812-0001",
+      "inspectionPassed": true
+    },
+    {
+      "id": "SHP-2605-002",
+      "lotId": "LOT-26012",
+      "customer": "한국化工",
+      "product": "교반기 MX-500",
+      "qty": 2,
+      "unit": "set",
+      "shipDate": "2026-05-05",
+      "dueDate": "2026-05-04",
+      "status": "delayed",
+      "erpStatus": "unsynced",
+      "carrier": "CJ대한통운",
+      "trackingNo": null,
+      "inspectionPassed": true,
+      "delayReason": "납기 초과 — 즉시 출하 필요"
+    },
+    {
+      "id": "SHP-2605-003",
+      "lotId": "LOT-26015",
+      "customer": "대성산업",
+      "product": "건조기 DR-300",
+      "qty": 1,
+      "unit": "set",
+      "shipDate": "2026-05-05",
+      "dueDate": "2026-05-06",
+      "status": "urgent",
+      "erpStatus": "syncing",
+      "carrier": "롯데택배",
+      "trackingNo": "456-2391-0054",
+      "inspectionPassed": true
+    },
+    {
+      "id": "SHP-2605-004",
+      "lotId": "LOT-26020",
+      "customer": null,
+      "product": "반응기 RX-100",
+      "qty": 1,
+      "unit": "set",
+      "shipDate": null,
+      "dueDate": null,
+      "status": "locked",
+      "erpStatus": "pending",
+      "carrier": null,
+      "trackingNo": null,
+      "inspectionPassed": false,
+      "lockReason": "기밀시험 미완료 — 검사 대기 중"
+    },
+    {
+      "id": "SHP-2605-005",
+      "lotId": "LOT-26018",
+      "customer": "선일공업",
+      "product": "교반기 MX-200",
+      "qty": 2,
+      "unit": "set",
+      "shipDate": "2026-05-08",
+      "dueDate": "2026-05-10",
+      "status": "scheduled",
+      "erpStatus": "synced",
+      "carrier": "한진운송",
+      "trackingNo": null,
+      "inspectionPassed": true
+    }
+  ],
+  "lotTrace": {
+    "lotId": "LOT-26015",
+    "product": "건조기 DR-300",
+    "materialLot": "MAT-A-110",
+    "events": [
+      {
+        "stage": "입고",
+        "module": "M2",
+        "date": "2026-04-28",
+        "summary": "원자재 MAT-A-110 입고",
+        "actor": "이입고",
+        "hasGap": false
+      },
+      {
+        "stage": "공정",
+        "module": "M5",
+        "date": "2026-04-30",
+        "summary": "절단→용접→가공 완료",
+        "actor": "박생산",
+        "hasGap": true,
+        "gapNote": "04-29 용접 공정 이력 일부 누락"
+      },
+      {
+        "stage": "검사",
+        "module": "4.3",
+        "date": "2026-05-04",
+        "summary": "수압·기밀·진공 합격",
+        "actor": "김검사",
+        "hasGap": false
+      },
+      {
+        "stage": "출하",
+        "module": "4.1",
+        "date": "2026-05-05",
+        "summary": "대성산업 1set 출하",
+        "actor": "최출하",
+        "hasGap": false
+      }
+    ]
+  },
+  "inspections": [
+    {
+      "id": "INS-001",
+      "lotId": "LOT-26020",
+      "type": "수압",
+      "measuredValue": 18.5,
+      "standardMin": 16.0,
+      "standardMax": 20.0,
+      "unit": "bar",
+      "result": "pass",
+      "inspector": "김검사",
+      "inspectedAt": "2026-05-04 14:00"
+    },
+    {
+      "id": "INS-002",
+      "lotId": "LOT-26020",
+      "type": "기밀",
+      "measuredValue": null,
+      "standardMin": null,
+      "standardMax": null,
+      "unit": null,
+      "result": "pending",
+      "inspector": null,
+      "inspectedAt": null
+    },
+    {
+      "id": "INS-003",
+      "lotId": "LOT-26020",
+      "type": "진공",
+      "measuredValue": null,
+      "standardMin": null,
+      "standardMax": null,
+      "unit": null,
+      "result": "pending",
+      "inspector": null,
+      "inspectedAt": null
+    }
+  ],
+  "claims": [
+    {
+      "id": "CLM-001",
+      "customer": "한국化工",
+      "lotId": "LOT-25088",
+      "defectType": "누수",
+      "rootProcess": "용접",
+      "status": "조치완료",
+      "createdAt": "2026-03-15"
+    },
+    {
+      "id": "CLM-002",
+      "customer": "대성산업",
+      "lotId": "LOT-26001",
+      "defectType": "진공불량",
+      "rootProcess": "조립",
+      "status": "원인분석중",
+      "createdAt": "2026-05-02"
+    },
+    {
+      "id": "CLM-003",
+      "customer": "동방테크",
+      "lotId": "LOT-25102",
+      "defectType": "치수불량",
+      "rootProcess": "가공",
+      "status": "조치완료",
+      "createdAt": "2026-04-10"
+    }
+  ],
+  "monthlyShipment": [
+    { "month": "1월", "count": 12, "value": 8400 },
+    { "month": "2월", "count": 9, "value": 6300 },
+    { "month": "3월", "count": 15, "value": 10500 },
+    { "month": "4월", "count": 18, "value": 12600 },
+    { "month": "5월", "count": 8, "value": 5600 }
+  ]
+}

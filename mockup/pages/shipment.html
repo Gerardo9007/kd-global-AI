@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>출하물류관리 — 경동글로벌텍 MES</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    /* ── 모듈 4 전용 스타일 ── */
+
+    /* 잠금 행 */
+    .locked-row { background: #FEF2F2 !important; cursor: not-allowed; }
+    .locked-row td { color: var(--color-text-muted); }
+    .locked-row:hover { background: #FEF2F2 !important; }
+
+    /* 탭 뷰 컨테이너 */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* LOT 타임라인 */
+    .lot-timeline {
+      position: relative;
+      padding-left: var(--space-6);
+    }
+    .timeline-node {
+      position: relative;
+      padding-bottom: var(--space-5);
+    }
+    .timeline-node::before {
+      content: '';
+      position: absolute;
+      left: -22px;
+      top: 8px; bottom: 0;
+      width: 2px;
+      background: var(--color-border);
+    }
+    .timeline-node:last-child::before { display: none; }
+    .timeline-node.gap::before {
+      background: repeating-linear-gradient(to bottom, var(--color-border) 0, var(--color-border) 4px, transparent 4px, transparent 8px);
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -28px; top: 4px;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--color-normal);
+      border: 2px solid white;
+      box-shadow: 0 0 0 2px var(--color-normal);
+    }
+    .timeline-dot.pending { background: var(--color-border); box-shadow: 0 0 0 2px var(--color-border); }
+    .timeline-dot.warning { background: var(--color-warning); box-shadow: 0 0 0 2px var(--color-warning); }
+    .timeline-content {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+    }
+    .timeline-date { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-bottom: 2px; }
+    .timeline-stage { font-weight: 600; font-size: var(--font-size-sm); }
+    .timeline-summary { font-size: var(--font-size-sm); color: var(--color-text-secondary); margin-top: 2px; }
+    .timeline-actor { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: 4px; }
+    .timeline-gap-note {
+      margin: var(--space-2) 0;
+      padding: var(--space-2) var(--space-3);
+      background: #FEF9C3; border: 1px solid #FDE047;
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-xs); color: #854D0E;
+    }
+
+    /* 진행 스텝퍼 (LOT 추적) */
+    .trace-stepper {
+      display: flex; align-items: center;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      margin-bottom: var(--space-5);
+    }
+    .trace-step {
+      flex: 1; text-align: center;
+      font-size: var(--font-size-xs); font-weight: 600;
+      color: var(--color-text-muted);
+    }
+    .trace-step.done { color: var(--color-normal); }
+    .trace-step.active { color: var(--color-primary); }
+    .trace-step-dot {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--color-border); margin: 0 auto var(--space-1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+    }
+    .trace-step.done .trace-step-dot { background: var(--color-normal); color: white; }
+    .trace-step.active .trace-step-dot { background: var(--color-primary); color: white; }
+    .trace-connector { flex: 0 0 40px; height: 2px; background: var(--color-border); margin-bottom: 20px; }
+    .trace-connector.done { background: var(--color-normal); }
+
+    /* 검사 결과 폼 */
+    .inspection-type-btn {
+      flex: 1; padding: var(--space-3);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      cursor: pointer; font-weight: 600; font-size: var(--font-size-sm);
+      transition: all var(--transition-fast);
+      text-align: center;
+    }
+    .inspection-type-btn.active {
+      border-color: var(--color-primary);
+      background: #EFF6FF; color: var(--color-primary);
+    }
+
+    .eligibility-panel {
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      margin-top: var(--space-4);
+    }
+    .eligibility-panel.locked { background: #FEF2F2; border: 2px solid #FECACA; }
+    .eligibility-panel.unlocked { background: #F0FDF4; border: 2px solid #BBF7D0; }
+
+    .eligibility-icon { font-size: 32px; margin-bottom: var(--space-2); }
+    .eligibility-title { font-size: var(--font-size-base); font-weight: 700; }
+    .eligibility-locked-title { color: var(--color-critical); }
+    .eligibility-unlocked-title { color: var(--color-normal); }
+
+    /* 클레임 히트맵 */
+    .heatmap-table td, .heatmap-table th {
+      padding: var(--space-2) var(--space-3);
+      text-align: center;
+      font-size: var(--font-size-xs);
+    }
+    .heatmap-cell { border-radius: var(--radius-sm); }
+    .heat-0 { background: #F3F4F6; color: #9CA3AF; }
+    .heat-1 { background: #FEF9C3; color: #854D0E; }
+    .heat-2 { background: #FED7AA; color: #9A3412; }
+    .heat-3 { background: #FECACA; color: #991B1B; }
+
+    /* AI Agent 플로팅 패널 */
+    .agent-fab {
+      position: fixed; bottom: var(--space-8); right: var(--space-8);
+      z-index: 50;
+    }
+    .agent-fab-btn {
+      background: var(--color-secondary); color: white;
+      border-radius: var(--radius-full);
+      padding: var(--space-3) var(--space-5);
+      font-size: var(--font-size-sm); font-weight: 600;
+      box-shadow: var(--shadow-lg); cursor: pointer; border: none;
+      display: flex; align-items: center; gap: var(--space-2);
+      transition: all var(--transition-base);
+    }
+    .agent-fab-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+    .agent-panel {
+      position: fixed; bottom: 90px; right: var(--space-8);
+      width: 360px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      z-index: 50;
+      max-height: 500px;
+    }
+    .agent-panel.open { display: flex; }
+    .agent-panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+      font-weight: 700;
+    }
+    .agent-messages {
+      flex: 1; overflow-y: auto;
+      padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3);
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: var(--color-primary); color: white;
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 var(--radius-lg);
+      font-size: var(--font-size-sm); max-width: 85%;
+    }
+    .msg-bot {
+      align-self: flex-start;
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      padding: var(--space-3);
+      border-radius: 0 var(--radius-lg) var(--radius-lg) var(--radius-lg);
+      font-size: var(--font-size-sm); max-width: 95%;
+    }
+    .msg-bot .verdict { font-weight: 700; margin-bottom: var(--space-2); }
+    .msg-bot .checklist { list-style: none; margin-top: var(--space-2); }
+    .msg-bot .checklist li { padding: 2px 0; }
+    .agent-input-row {
+      display: flex; gap: var(--space-2);
+      padding: var(--space-3) var(--space-4);
+      border-top: 1px solid var(--color-border);
+    }
+    .agent-input-row input { flex: 1; }
+
+    /* ERP 배지 */
+    .erp-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: var(--radius-full);
+      font-size: var(--font-size-xs); font-weight: 600;
+    }
+    .erp-synced  { background: #DCFCE7; color: #166534; }
+    .erp-syncing { background: #DBEAFE; color: #1E40AF; }
+    .erp-failed  { background: #FEF9C3; color: #854D0E; }
+    .erp-pending { background: #F3F4F6; color: #6B7280; }
+
+    /* 월별 출하 차트 */
+    .chart-labels {
+      display: flex; justify-content: space-around;
+      padding: 0 var(--space-4);
+      margin-top: var(--space-2);
+    }
+    .chart-label { font-size: var(--font-size-xs); color: var(--color-text-muted); text-align: center; flex: 1; }
+
+    /* 달력 뷰 */
+    .calendar-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      gap: 1px; background: var(--color-border);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg); overflow: hidden;
+    }
+    .cal-header {
+      background: var(--color-bg);
+      text-align: center; padding: var(--space-2);
+      font-size: var(--font-size-xs); font-weight: 600; color: var(--color-text-muted);
+    }
+    .cal-cell {
+      background: var(--color-surface);
+      padding: var(--space-2);
+      min-height: 72px;
+      cursor: pointer;
+      transition: background var(--transition-fast);
+      font-size: var(--font-size-xs);
+    }
+    .cal-cell:hover { background: var(--color-bg); }
+    .cal-cell.today { background: #EFF6FF; }
+    .cal-date { font-weight: 600; color: var(--color-text-secondary); margin-bottom: 4px; }
+    .cal-event {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 1px 6px; border-radius: var(--radius-full);
+      font-size: 10px; font-weight: 700; margin: 1px 0;
+    }
+    .cal-event.normal  { background: #DCFCE7; color: #166534; }
+    .cal-event.warning { background: #FEF9C3; color: #854D0E; }
+    .cal-event.critical{ background: #FEE2E2; color: #991B1B; }
+
+    .view-toggle {
+      display: flex; background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); overflow: hidden;
+    }
+    .view-btn {
+      padding: var(--space-2) var(--space-3);
+      font-size: var(--font-size-sm); cursor: pointer;
+      border: none; background: transparent;
+      transition: all var(--transition-fast);
+    }
+    .view-btn.active { background: var(--color-primary); color: white; }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- GNB -->
+  <header class="gnb">
+    <a href="index.html" class="gnb-logo">⚙️ 경동글로벌텍 MES</a>
+    <div class="gnb-search">
+      <span class="icon">🔍</span>
+      <input type="search" placeholder="LOT번호, 주문번호, 거래처 검색…">
+    </div>
+    <div class="gnb-actions">
+      <div class="gnb-alarm-badge">🔒 출하잠금 3건</div>
+      <button class="gnb-icon-btn">🔔<span class="gnb-badge">2</span></button>
+      <button class="gnb-user">
+        <div class="gnb-user-avatar">출</div>
+        출하담당 최OO ▾
+      </button>
+      <button class="gnb-icon-btn" data-theme-toggle>🌙</button>
+    </div>
+  </header>
+
+  <!-- LNB -->
+  <nav class="lnb">
+    <a href="dashboard.html" class="lnb-item"><span class="lnb-icon">📊</span><span>AI 대시보드</span></a>
+    <a href="inventory.html" class="lnb-item"><span class="lnb-icon">📦</span><span>입고재고관리</span></a>
+    <a href="quotation.html" class="lnb-item"><span class="lnb-icon">💰</span><span>수주견적AI</span></a>
+    <a href="shipment.html" class="lnb-item active"><span class="lnb-icon">🚚</span><span>출하물류</span></a>
+    <a href="process.html" class="lnb-item"><span class="lnb-icon">⚙️</span><span>공정관리</span></a>
+    <a href="admin.html" class="lnb-item"><span class="lnb-icon">👤</span><span>사용자/시스템</span></a>
+    <a href="master.html" class="lnb-item"><span class="lnb-icon">📋</span><span>기준정보</span></a>
+    <a href="data-mgmt.html" class="lnb-item"><span class="lnb-icon">🗄️</span><span>데이터관리</span></a>
+    <a href="ai-agent.html" class="lnb-item"><span class="lnb-icon">🤖</span><span>AI Agent</span></a>
+    <a href="kpi.html" class="lnb-item"><span class="lnb-icon">📈</span><span>KPI 관리</span></a>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="content">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">출하물류관리</h1>
+        <p class="page-subtitle">품질 게이트 연동 출하관리 · LOT 추적성 · 검사결과 · 클레임 분석</p>
+      </div>
+      <div style="display:flex;gap:var(--space-3);align-items:center;">
+        <div class="view-toggle">
+          <button class="view-btn" id="view-btn-cal" onclick="switchView('calendar')">📅 달력</button>
+          <button class="view-btn active" id="view-btn-list" onclick="switchView('list')">📋 리스트</button>
+        </div>
+        <button class="btn btn-primary" onclick="openShipmentOrderModal()">+ 출하지시</button>
+      </div>
+    </div>
+
+    <!-- 요약 카드 -->
+    <div class="card-grid">
+      <div class="summary-card normal" onclick="filterByStatus('')">
+        <div class="card-header">
+          <span class="card-title">오늘 출하 예정</span>
+          <span class="card-status-dot normal"></span>
+        </div>
+        <div class="card-value">8<span class="card-unit"> 건</span></div>
+        <div class="card-sub"><span class="card-trend up">완료 5건</span></div>
+        <div class="card-footer">2026-05-28 기준</div>
+      </div>
+      <div class="summary-card warning" onclick="filterByStatus('urgent')">
+        <div class="card-header">
+          <span class="card-title">납기 임박 (D-1)</span>
+          <span class="card-status-dot warning"></span>
+        </div>
+        <div class="card-value">3<span class="card-unit"> 건</span></div>
+        <div class="card-sub"><span style="color:var(--color-warning);">⚠ 즉시 확인 필요</span></div>
+        <div class="card-footer">익일 납기 기준</div>
+      </div>
+      <div class="summary-card critical" onclick="filterByStatus('delayed')">
+        <div class="card-header">
+          <span class="card-title">지연</span>
+          <span class="card-status-dot critical"></span>
+        </div>
+        <div class="card-value">1<span class="card-unit"> 건</span></div>
+        <div class="card-sub"><span class="card-trend down">LOT-26012</span></div>
+        <div class="card-footer">납기 초과 건</div>
+      </div>
+      <div class="summary-card" style="border-left-color:#6B7280;" onclick="showTab('inspection')">
+        <div class="card-header">
+          <span class="card-title">출하 잠금</span>
+          <span style="font-size:16px;">🔒</span>
+        </div>
+        <div class="card-value">3<span class="card-unit"> 건</span></div>
+        <div class="card-sub"><span style="color:#6B7280;">검사 대기 중</span></div>
+        <div class="card-footer">검사결과 탭에서 처리</div>
+      </div>
+    </div>
+
+    <!-- 탭 -->
+    <div class="tabs" id="main-tabs">
+      <button class="tab active" onclick="showTab('shipment')">출하관리 (4.1)</button>
+      <button class="tab" onclick="showTab('lot-trace')">LOT추적 (4.2)</button>
+      <button class="tab" onclick="showTab('inspection')">검사결과 (4.3)</button>
+      <button class="tab" onclick="showTab('claim')">클레임분석 (4.4)</button>
+    </div>
+
+    <!-- ═══ 탭: 출하관리 (4.1) ═══ -->
+    <div class="tab-content active" id="tab-shipment">
+
+      <!-- 달력 뷰 -->
+      <div id="calendar-view" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-4);">
+          <div style="display:flex;align-items:center;gap:var(--space-3);">
+            <button class="btn btn-secondary btn-sm">‹</button>
+            <h3 style="font-size:var(--font-size-lg);font-weight:700;">2026년 5월</h3>
+            <button class="btn btn-secondary btn-sm">›</button>
+          </div>
+          <div style="display:flex;gap:var(--space-2);">
+            <select class="select" style="width:auto;font-size:var(--font-size-sm);">
+              <option>고객사 전체</option>
+              <option>한국化工</option>
+              <option>대성산업</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="openShipmentOrderModal()">+ 출하지시</button>
+          </div>
+        </div>
+        <div class="calendar-grid" id="calendar-grid">
+          <!-- JS 렌더 -->
+        </div>
+      </div>
+
+      <!-- 리스트 뷰 -->
+      <div id="list-view">
+        <div class="filter-bar">
+          <div class="filter-search">
+            <span class="icon">🔍</span>
+            <input type="text" placeholder="LOT번호, 거래처 검색…" id="ship-search" oninput="filterShipments()">
+          </div>
+          <div class="filter-sep"></div>
+          <select class="select" style="width:auto;" id="ship-status-filter" onchange="filterShipments()">
+            <option value="">상태 전체</option>
+            <option value="completed">완료</option>
+            <option value="urgent">납기임박</option>
+            <option value="delayed">지연</option>
+            <option value="scheduled">예정</option>
+            <option value="locked">잠금</option>
+          </select>
+          <input type="date" class="input" style="width:auto;" value="2026-05-05">
+          <div class="ml-auto">
+            <button class="btn btn-primary" onclick="openShipmentOrderModal()">+ 출하지시</button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="shipment-table">
+            <thead>
+              <tr>
+                <th>상태</th>
+                <th>LOT</th>
+                <th>거래처</th>
+                <th>품목</th>
+                <th>수량</th>
+                <th>출하일</th>
+                <th>납기</th>
+                <th>ERP</th>
+                <th>액션</th>
+              </tr>
+            </thead>
+            <tbody id="shipment-tbody">
+              <!-- JS 렌더 -->
+            </tbody>
+          </table>
+          <div class="pagination">
+            <span class="pagination-info" id="ship-count">총 5건</span>
+            <div class="pagination-pages">
+              <button class="page-btn active">1</button>
+              <button class="page-btn">2</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 월별 출하 실적 차트 -->
+        <div class="chart-container" style="margin-top:var(--space-5);">
+          <div class="chart-header">
+            <span class="chart-title">📈 월별 출하 실적</span>
+            <span style="font-size:var(--font-size-xs);color:var(--color-text-muted);">단위: 건</span>
+          </div>
+          <div class="chart-area" id="monthly-chart">
+            <!-- JS 렌더 -->
+          </div>
+          <div class="chart-labels" id="chart-labels">
+            <!-- JS 렌더 -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 탭: LOT 추적 (4.2) ═══ -->
+    <div class="tab-content" id="tab-lot-trace">
+      <div style="display:flex;gap:var(--space-3);margin-bottom:var(--space-5);">
+        <input type="text" class="input" id="lot-search-input" placeholder="LOT 번호 입력 (예: LOT-26015)" style="max-width:300px;" value="LOT-26015">
+        <button class="btn btn-primary" onclick="searchLot()">🔍 검색</button>
+      </div>
+
+      <div id="lot-trace-result">
+        <!-- 진행 스텝퍼 -->
+        <div class="trace-stepper">
+          <div class="trace-step done">
+            <div class="trace-step-dot">✓</div>
+            <div>입고 (M2)</div>
+          </div>
+          <div class="trace-connector done"></div>
+          <div class="trace-step done">
+            <div class="trace-step-dot">✓</div>
+            <div>공정 (M5)</div>
+          </div>
+          <div class="trace-connector done"></div>
+          <div class="trace-step done">
+            <div class="trace-step-dot">✓</div>
+            <div>검사 (4.3)</div>
+          </div>
+          <div class="trace-connector done"></div>
+          <div class="trace-step active">
+            <div class="trace-step-dot">●</div>
+            <div>출하 (4.1)</div>
+          </div>
+          <div class="trace-connector"></div>
+          <div class="trace-step pending">
+            <div class="trace-step-dot"></div>
+            <div>클레임 (4.4)</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 280px;gap:var(--space-5);align-items:start;">
+          <div>
+            <h3 style="font-size:var(--font-size-base);font-weight:700;margin-bottom:var(--space-4);">
+              LOT-26015 &nbsp;<span style="font-size:var(--font-size-sm);color:var(--color-text-muted);font-weight:400;">건조기 DR-300 · 원자재 MAT-A-110</span>
+            </h3>
+            <div class="lot-timeline">
+
+              <div class="timeline-node">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <div class="timeline-date">2026-04-28</div>
+                  <div class="timeline-stage">📦 입고 (M2)</div>
+                  <div class="timeline-summary">원자재 MAT-A-110 입고</div>
+                  <div class="timeline-actor">담당: 이입고 &nbsp; <a href="#" class="btn-ghost" style="font-size:var(--font-size-xs);">→ M2 이동</a></div>
+                </div>
+              </div>
+
+              <div class="timeline-node gap">
+                <div class="timeline-dot warning"></div>
+                <div class="timeline-content">
+                  <div class="timeline-date">2026-04-30</div>
+                  <div class="timeline-stage">⚙️ 공정 (M5)</div>
+                  <div class="timeline-summary">절단→용접→가공 완료</div>
+                  <div class="timeline-actor">담당: 박생산 &nbsp; <a href="#" class="btn-ghost" style="font-size:var(--font-size-xs);">→ M5 이동</a></div>
+                  <div class="timeline-gap-note">⚠ 04-29 용접 공정 이력 일부 누락 — 해당 구간 이력 없음</div>
+                </div>
+              </div>
+
+              <div class="timeline-node">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <div class="timeline-date">2026-05-04</div>
+                  <div class="timeline-stage">🔬 검사 (4.3)</div>
+                  <div class="timeline-summary">수압·기밀·진공 전 항목 합격</div>
+                  <div class="timeline-actor">담당: 김검사 &nbsp; <a href="#" class="btn-ghost" style="font-size:var(--font-size-xs);">성적서 PDF</a></div>
+                </div>
+              </div>
+
+              <div class="timeline-node">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <div class="timeline-date">2026-05-05</div>
+                  <div class="timeline-stage">🚚 출하 (4.1)</div>
+                  <div class="timeline-summary">대성산업 1set 출하 완료</div>
+                  <div class="timeline-actor">담당: 최출하 &nbsp; <a href="#" class="btn-ghost" style="font-size:var(--font-size-xs);">ERP 전표</a></div>
+                </div>
+              </div>
+
+              <div class="timeline-node">
+                <div class="timeline-dot pending"></div>
+                <div class="timeline-content">
+                  <div style="color:var(--color-text-muted);font-size:var(--font-size-sm);">클레임 없음</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 영향 범위 패널 -->
+          <div>
+            <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-4);">
+              <h4 style="font-size:var(--font-size-sm);font-weight:700;margin-bottom:var(--space-3);">🔍 영향 범위 분석</h4>
+              <p style="font-size:var(--font-size-xs);color:var(--color-text-muted);margin-bottom:var(--space-3);">원자재 MAT-A-110 공유 제품</p>
+              <div style="display:flex;flex-direction:column;gap:var(--space-2);">
+                <div style="padding:var(--space-2) var(--space-3);background:var(--color-bg);border-radius:var(--radius-md);font-size:var(--font-size-xs);">
+                  <div style="font-weight:600;">LOT-26015</div>
+                  <div style="color:var(--color-text-muted);">대성산업 — 출하완료</div>
+                </div>
+                <div style="padding:var(--space-2) var(--space-3);background:var(--color-bg);border-radius:var(--radius-md);font-size:var(--font-size-xs);">
+                  <div style="font-weight:600;">LOT-26018</div>
+                  <div style="color:var(--color-text-muted);">선일공업 — 출하예정</div>
+                </div>
+                <div style="padding:var(--space-2) var(--space-3);background:var(--color-bg);border-radius:var(--radius-md);font-size:var(--font-size-xs);">
+                  <div style="font-weight:600;">LOT-26021</div>
+                  <div style="color:var(--color-text-muted);">동방테크 — 출하완료</div>
+                </div>
+                <div style="padding:var(--space-2) var(--space-3);background:#FEF9C3;border-radius:var(--radius-md);font-size:var(--font-size-xs);">
+                  <div style="font-weight:600;">LOT-26025</div>
+                  <div style="color:#854D0E;">미지정 — 미출하</div>
+                </div>
+              </div>
+              <div style="margin-top:var(--space-3);padding:var(--space-2) var(--space-3);background:#DBEAFE;border-radius:var(--radius-md);font-size:var(--font-size-xs);color:#1E40AF;">
+                납품 고객 3개사 &nbsp;→
+              </div>
+              <button class="btn btn-secondary btn-sm" style="width:100%;margin-top:var(--space-3);">전체 클레임 사전점검</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 탭: 검사결과 (4.3) ═══ -->
+    <div class="tab-content" id="tab-inspection">
+
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:var(--space-5);align-items:start;">
+
+        <!-- 검사 결과 등록 폼 -->
+        <div>
+          <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-5);">
+            <h3 style="font-size:var(--font-size-base);font-weight:700;margin-bottom:var(--space-4);">
+              🔬 검사 결과 등록
+              <span style="font-size:var(--font-size-sm);font-weight:400;color:var(--color-text-muted);">대상 LOT: LOT-26020</span>
+            </h3>
+
+            <!-- 검사 유형 선택 -->
+            <div class="form-group">
+              <label class="form-label">검사 유형</label>
+              <div style="display:flex;gap:var(--space-3);">
+                <button class="inspection-type-btn active" onclick="selectInspType(this,'수압')">🔴 수압</button>
+                <button class="inspection-type-btn" onclick="selectInspType(this,'기밀')">🟡 기밀</button>
+                <button class="inspection-type-btn" onclick="selectInspType(this,'진공')">🔵 진공</button>
+              </div>
+            </div>
+
+            <!-- 측정값 입력 -->
+            <div class="form-group">
+              <label class="form-label">측정값 <span class="required">*</span></label>
+              <div style="display:flex;align-items:center;gap:var(--space-3);">
+                <input type="number" class="input" id="measured-val" placeholder="18.5" step="0.1" oninput="checkInspection()" style="max-width:160px;font-size:var(--font-size-xl);font-weight:700;">
+                <span style="font-size:var(--font-size-base);color:var(--color-text-secondary);" id="insp-unit">bar</span>
+              </div>
+            </div>
+
+            <!-- 판정 기준 (읽기전용) -->
+            <div class="form-group">
+              <label class="form-label">판정 기준 (M7 품질기준)</label>
+              <div style="padding:var(--space-2) var(--space-3);background:var(--color-bg);border-radius:var(--radius-md);font-size:var(--font-size-sm);color:var(--color-text-secondary);" id="insp-standard">
+                16.0 ~ 20.0 bar
+              </div>
+            </div>
+
+            <!-- 자동 판정 결과 -->
+            <div class="form-group" id="insp-result-row" style="display:none;">
+              <label class="form-label">자동 판정</label>
+              <div id="insp-result-display" style="padding:var(--space-3) var(--space-4);border-radius:var(--radius-lg);font-size:var(--font-size-xl);font-weight:700;text-align:center;"></div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);">
+              <div class="form-group">
+                <label class="form-label">검사원</label>
+                <input type="text" class="input" value="김검사" readonly style="background:var(--color-bg);">
+              </div>
+              <div class="form-group">
+                <label class="form-label">검사일시</label>
+                <input type="datetime-local" class="input" value="2026-05-04T14:00">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">성적서 첨부</label>
+              <div style="display:flex;gap:var(--space-2);">
+                <button class="btn btn-secondary btn-sm">📷 촬영</button>
+                <button class="btn btn-secondary btn-sm">📎 파일 첨부</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">비고</label>
+              <textarea class="input" rows="2" placeholder="특기사항 입력…" style="resize:vertical;"></textarea>
+            </div>
+
+            <div style="display:flex;gap:var(--space-3);justify-content:flex-end;">
+              <button class="btn btn-secondary">취소</button>
+              <button class="btn btn-primary" onclick="submitInspection()">등록 ▶</button>
+            </div>
+          </div>
+
+          <!-- 검사 이력 -->
+          <div class="table-wrapper" style="margin-top:var(--space-5);">
+            <div class="table-header-row">
+              <span class="table-title">검사 이력 (재검사 포함)</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>유형</th>
+                  <th>측정값</th>
+                  <th>기준</th>
+                  <th>판정</th>
+                  <th>검사원</th>
+                  <th>일시</th>
+                  <th>성적서</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>수압</td>
+                  <td>18.0 bar</td>
+                  <td>16~20 bar</td>
+                  <td><span class="badge normal">🟢 합격</span></td>
+                  <td>김검사</td>
+                  <td>05-04 14:00</td>
+                  <td><button class="btn btn-ghost btn-sm">PDF 📄</button></td>
+                </tr>
+                <tr>
+                  <td>기밀</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td><span class="badge critical">🔴 불합격</span></td>
+                  <td>김검사</td>
+                  <td>05-03 10:30</td>
+                  <td><button class="btn btn-ghost btn-sm">PDF 📄</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 출하 가능 여부 패널 -->
+        <div>
+          <div class="eligibility-panel locked" id="eligibility-panel">
+            <div class="eligibility-icon">🔒</div>
+            <div class="eligibility-title eligibility-locked-title">출하 잠금</div>
+            <p style="font-size:var(--font-size-sm);color:var(--color-text-muted);margin-top:var(--space-2);">사유: 기밀시험 미완료</p>
+            <div style="margin-top:var(--space-3);display:flex;flex-direction:column;gap:var(--space-2);">
+              <div style="display:flex;align-items:center;gap:var(--space-2);font-size:var(--font-size-sm);">
+                <span style="color:var(--color-normal);">☑</span> 수압 합격
+              </div>
+              <div style="display:flex;align-items:center;gap:var(--space-2);font-size:var(--font-size-sm);">
+                <span style="color:var(--color-text-muted);">☐</span> 기밀 (대기)
+              </div>
+              <div style="display:flex;align-items:center;gap:var(--space-2);font-size:var(--font-size-sm);">
+                <span style="color:var(--color-text-muted);">☐</span> 진공 (대기)
+              </div>
+            </div>
+            <button class="btn btn-secondary btn-sm" style="margin-top:var(--space-3);width:100%;">재검사 등록</button>
+          </div>
+
+          <div style="margin-top:var(--space-4);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-4);">
+            <h4 style="font-size:var(--font-size-sm);font-weight:700;margin-bottom:var(--space-3);">검사 합격 게이트 (BR-1)</h4>
+            <p style="font-size:var(--font-size-xs);color:var(--color-text-muted);line-height:1.6;">
+              3종 검사 (수압·기밀·진공) 전부 합격 시에만 출하잠금이 해제됩니다.<br><br>
+              잠금 해제 권한은 <strong>품질관리자</strong>만 가집니다.
+            </p>
+            <div style="margin-top:var(--space-3);padding:var(--space-2) var(--space-3);background:#FEE2E2;border-radius:var(--radius-md);font-size:var(--font-size-xs);color:#991B1B;">
+              🔒 현재 출하지시 등록이 차단되어 있습니다.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 탭: 클레임분석 (4.4) ═══ -->
+    <div class="tab-content" id="tab-claim">
+
+      <div class="filter-bar">
+        <select class="select" style="width:auto;">
+          <option>상태 전체</option>
+          <option>원인분석중</option>
+          <option>조치완료</option>
+        </select>
+        <select class="select" style="width:auto;">
+          <option>공정 전체</option>
+          <option>용접</option>
+          <option>가공</option>
+          <option>조립</option>
+        </select>
+        <select class="select" style="width:auto;">
+          <option>불량유형 전체</option>
+          <option>누수</option>
+          <option>진공불량</option>
+          <option>치수불량</option>
+        </select>
+        <div class="ml-auto" style="display:flex;gap:var(--space-2);">
+          <button class="btn btn-secondary btn-sm">📄 리포트 출력</button>
+          <button class="btn btn-primary btn-sm">+ 클레임 등록</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5);margin-bottom:var(--space-5);">
+
+        <!-- 히트맵 -->
+        <div class="chart-container">
+          <div class="chart-header">
+            <span class="chart-title">불량유형 × 발생공정 빈도</span>
+            <span style="font-size:var(--font-size-xs);color:var(--color-text-muted);">진한 칸 = 반복 발생</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="heatmap-table" style="width:100%;">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th>용접</th>
+                  <th>가공</th>
+                  <th>조립</th>
+                  <th>검사</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-size:var(--font-size-xs);font-weight:600;text-align:left;">누수</td>
+                  <td><div class="heatmap-cell heat-3">3</div></td>
+                  <td><div class="heatmap-cell heat-1">1</div></td>
+                  <td><div class="heatmap-cell heat-0">0</div></td>
+                  <td><div class="heatmap-cell heat-0">0</div></td>
+                </tr>
+                <tr>
+                  <td style="font-size:var(--font-size-xs);font-weight:600;text-align:left;">치수불량</td>
+                  <td><div class="heatmap-cell heat-1">1</div></td>
+                  <td><div class="heatmap-cell heat-2">2</div></td>
+                  <td><div class="heatmap-cell heat-1">1</div></td>
+                  <td><div class="heatmap-cell heat-0">0</div></td>
+                </tr>
+                <tr>
+                  <td style="font-size:var(--font-size-xs);font-weight:600;text-align:left;">진공불량</td>
+                  <td><div class="heatmap-cell heat-0">0</div></td>
+                  <td><div class="heatmap-cell heat-0">0</div></td>
+                  <td><div class="heatmap-cell heat-3">3</div></td>
+                  <td><div class="heatmap-cell heat-1">1</div></td>
+                </tr>
+                <tr>
+                  <td style="font-size:var(--font-size-xs);font-weight:600;text-align:left;">표면불량</td>
+                  <td><div class="heatmap-cell heat-2">2</div></td>
+                  <td><div class="heatmap-cell heat-1">1</div></td>
+                  <td><div class="heatmap-cell heat-0">0</div></td>
+                  <td><div class="heatmap-cell heat-0">0</div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 월별 클레임 추이 -->
+        <div class="chart-container">
+          <div class="chart-header">
+            <span class="chart-title">월별 클레임 추이</span>
+          </div>
+          <div class="chart-area" id="claim-chart" style="align-items:flex-end;">
+            <!-- JS 렌더 -->
+          </div>
+          <div class="chart-labels" id="claim-labels"></div>
+        </div>
+      </div>
+
+      <!-- 클레임 목록 -->
+      <div class="table-wrapper">
+        <div class="table-header-row">
+          <span class="table-title">클레임 목록</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>클레임 ID</th>
+              <th>고객사</th>
+              <th>LOT</th>
+              <th>불량유형</th>
+              <th>원인공정 (추정)</th>
+              <th>상태</th>
+              <th>등록일</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>CLM-001</strong></td>
+              <td>한국化工</td>
+              <td><a href="#" onclick="showTab('lot-trace');return false;" style="color:var(--color-primary);font-family:var(--font-mono);font-size:var(--font-size-xs);">LOT-25088</a></td>
+              <td>누수</td>
+              <td>용접</td>
+              <td><span class="badge normal">조치완료</span></td>
+              <td>2026-03-15</td>
+              <td><button class="btn btn-ghost btn-sm">상세 →</button></td>
+            </tr>
+            <tr>
+              <td><strong>CLM-002</strong></td>
+              <td>대성산업</td>
+              <td><a href="#" onclick="showTab('lot-trace');return false;" style="color:var(--color-primary);font-family:var(--font-mono);font-size:var(--font-size-xs);">LOT-26001</a></td>
+              <td>진공불량</td>
+              <td>조립</td>
+              <td><span class="badge warning">원인분석중</span></td>
+              <td>2026-05-02</td>
+              <td><button class="btn btn-ghost btn-sm">상세 →</button></td>
+            </tr>
+            <tr>
+              <td><strong>CLM-003</strong></td>
+              <td>동방테크</td>
+              <td><a href="#" onclick="showTab('lot-trace');return false;" style="color:var(--color-primary);font-family:var(--font-mono);font-size:var(--font-size-xs);">LOT-25102</a></td>
+              <td>치수불량</td>
+              <td>가공</td>
+              <td><span class="badge normal">조치완료</span></td>
+              <td>2026-04-10</td>
+              <td><button class="btn btn-ghost btn-sm">상세 →</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- 출하지시 모달 -->
+<div class="modal-overlay hidden" id="shipment-order-modal">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <span class="modal-title">출하지시 등록</span>
+      <button class="btn btn-ghost btn-icon" onclick="closeShipmentOrderModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:#FEF9C3;border:1px solid #FDE047;border-radius:var(--radius-md);padding:var(--space-3);margin-bottom:var(--space-4);font-size:var(--font-size-xs);color:#854D0E;">
+        ⚠ 검사 합격(출하잠금 해제) LOT만 선택 가능합니다. 잠금 LOT은 선택할 수 없습니다.
+      </div>
+      <div class="form-group">
+        <label class="form-label">LOT 번호 <span class="required">*</span></label>
+        <select class="select" id="order-lot">
+          <option value="">LOT 선택 (검사합격 LOT만 표시)…</option>
+          <option value="LOT-26009">LOT-26009 — 동방테크 · 반응기 RX-200 ✅합격</option>
+          <option value="LOT-26015">LOT-26015 — 대성산업 · 건조기 DR-300 ✅합격</option>
+          <option value="LOT-26018">LOT-26018 — 선일공업 · 교반기 MX-200 ✅합격</option>
+          <option value="LOT-26020" disabled>LOT-26020 — 🔒 출하잠금 (기밀시험 미완료)</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);">
+        <div class="form-group">
+          <label class="form-label">거래처</label>
+          <input type="text" class="input" placeholder="거래처명" id="order-customer">
+        </div>
+        <div class="form-group">
+          <label class="form-label">수량</label>
+          <input type="number" class="input" placeholder="1" min="1" id="order-qty">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);">
+        <div class="form-group">
+          <label class="form-label">출하 예정일 <span class="required">*</span></label>
+          <input type="date" class="input" id="order-ship-date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">납기일 <span class="required">*</span></label>
+          <input type="date" class="input" id="order-due-date">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">운송사</label>
+        <select class="select">
+          <option>한진운송</option>
+          <option>CJ대한통운</option>
+          <option>롯데택배</option>
+          <option>직접 배송</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeShipmentOrderModal()">취소</button>
+      <button class="btn btn-primary" onclick="submitShipmentOrder()">출하지시 등록</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI Agent 플로팅 -->
+<div class="agent-fab">
+  <div class="agent-panel" id="agent-panel">
+    <div class="agent-panel-header">
+      <span>💬 출하 AI Agent</span>
+      <div style="display:flex;gap:var(--space-2);">
+        <button class="btn btn-ghost btn-icon btn-sm" onclick="minimizeAgent()">─</button>
+        <button class="btn btn-ghost btn-icon btn-sm" onclick="closeAgent()">✕</button>
+      </div>
+    </div>
+    <div class="agent-messages" id="agent-messages">
+      <div class="msg-user">LOT-26015 출하해도 됩니까?</div>
+      <div class="msg-bot">
+        <div class="verdict">⚠ 조건부 출하 가능 (권고)</div>
+        <div style="color:var(--color-normal);">✅ 수압·기밀·진공 검사 전부 합격</div>
+        <div style="color:var(--color-warning);">⚠ 동일 고객 과거 진공불량 클레임 1건</div>
+        <div style="color:var(--color-normal);">✅ 납기 05-06 — 여유 있음</div>
+        <div style="margin-top:var(--space-2);font-weight:600;">📋 출하 전 체크리스트:</div>
+        <ul class="checklist">
+          <li>☐ 검사성적서 첨부</li>
+          <li>☐ 포장 상태 확인</li>
+          <li>☐ ERP 출하전표 발행</li>
+          <li>☐ 진공부 재확인 (권고)</li>
+        </ul>
+        <div style="margin-top:var(--space-2);">
+          <a href="#" onclick="showTab('lot-trace');closeAgent();return false;" style="font-size:var(--font-size-xs);color:var(--color-primary);">근거 LOT추적 보기 →</a>
+        </div>
+      </div>
+    </div>
+    <div class="agent-input-row">
+      <input type="text" class="input" id="agent-input" placeholder="메시지 입력…" onkeydown="if(event.key==='Enter')sendAgent()">
+      <button class="btn btn-primary btn-sm" onclick="sendAgent()">전송</button>
+    </div>
+  </div>
+  <button class="agent-fab-btn" onclick="toggleAgent()">
+    💬 출하 AI에게 묻기
+  </button>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="../scripts/app.js"></script>
+<script>
+/* ── 출하 데이터 ── */
+const shipments = [
+  { id:'SHP-2605-001', lotId:'LOT-26009', customer:'동방테크',  product:'반응기 RX-200', qty:3, shipDate:'2026-05-04', dueDate:'2026-05-07', status:'completed', erpStatus:'synced' },
+  { id:'SHP-2605-002', lotId:'LOT-26012', customer:'한국化工',  product:'교반기 MX-500', qty:2, shipDate:'2026-05-05', dueDate:'2026-05-04', status:'delayed',   erpStatus:'unsynced' },
+  { id:'SHP-2605-003', lotId:'LOT-26015', customer:'대성산업',  product:'건조기 DR-300', qty:1, shipDate:'2026-05-05', dueDate:'2026-05-06', status:'urgent',    erpStatus:'syncing' },
+  { id:'SHP-2605-004', lotId:'LOT-26020', customer:null,        product:'반응기 RX-100', qty:1, shipDate:null,         dueDate:null,          status:'locked',    erpStatus:'pending' },
+  { id:'SHP-2605-005', lotId:'LOT-26018', customer:'선일공업',  product:'교반기 MX-200', qty:2, shipDate:'2026-05-08', dueDate:'2026-05-10', status:'scheduled', erpStatus:'synced' },
+];
+
+const monthlyData = [
+  { month:'1월', count:12 }, { month:'2월', count:9 }, { month:'3월', count:15 },
+  { month:'4월', count:18 }, { month:'5월', count:8 },
+];
+
+const claimMonthly = [
+  { month:'1월', count:2 }, { month:'2월', count:4 }, { month:'3월', count:6 },
+  { month:'4월', count:3 }, { month:'5월', count:2 },
+];
+
+/* ── 상태 배지 ── */
+function shipStatusBadge(status) {
+  const map = {
+    completed: ['normal',  '🟢 완료'],
+    delayed:   ['critical','🔴 지연'],
+    urgent:    ['warning', '🟡 납기임박'],
+    scheduled: ['info',    '예정'],
+    locked:    ['pending', '🔒 잠금'],
+  };
+  const [cls, label] = map[status] || ['pending', status];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function erpBadge(erpStatus) {
+  if (erpStatus === 'synced')   return `<span class="erp-badge erp-synced">✅ 연계됨</span>`;
+  if (erpStatus === 'syncing')  return `<span class="erp-badge erp-syncing">🔄 동기화</span>`;
+  if (erpStatus === 'unsynced') return `<span class="erp-badge erp-failed">⚠ 미연계</span>`;
+  return `<span class="erp-badge erp-pending">검사대기</span>`;
+}
+
+/* ── 출하 테이블 렌더 ── */
+function renderShipments(data) {
+  const tbody = document.getElementById('shipment-tbody');
+  tbody.innerHTML = data.map(s => {
+    const isLocked = s.status === 'locked';
+    return `
+      <tr class="${isLocked ? 'locked-row' : ''}" onclick="${isLocked ? "showTab('inspection')" : '""'}">
+        <td>${shipStatusBadge(s.status)}</td>
+        <td>
+          <a href="#" onclick="event.stopPropagation();showLotTrace('${s.lotId}')" style="color:var(--color-primary);font-family:var(--font-mono);font-size:var(--font-size-xs);">${s.lotId}</a>
+        </td>
+        <td>${s.customer || '<span style="color:var(--color-text-muted);">미지정</span>'}</td>
+        <td>${s.product}</td>
+        <td style="text-align:right;">${s.qty} set</td>
+        <td>${s.shipDate || '—'}</td>
+        <td>${s.dueDate ? (s.status==='delayed' ? `<span style="color:var(--color-critical);font-weight:700;">${s.dueDate} ⚠</span>` : s.dueDate) : '—'}</td>
+        <td>${erpBadge(s.erpStatus)}</td>
+        <td onclick="event.stopPropagation()">
+          ${isLocked
+            ? `<button class="btn btn-sm btn-danger" onclick="showTab('inspection')">검사로 →</button>`
+            : `<button class="btn btn-sm btn-ghost">상세 →</button>`
+          }
+        </td>
+      </tr>
+    `;
+  }).join('');
+  document.getElementById('ship-count').textContent = `총 ${data.length}건`;
+}
+
+function filterShipments() {
+  const search = document.getElementById('ship-search').value.toLowerCase();
+  const status = document.getElementById('ship-status-filter').value;
+  const filtered = shipments.filter(s =>
+    (!search || s.lotId.toLowerCase().includes(search) || (s.customer||'').toLowerCase().includes(search)) &&
+    (!status || s.status === status)
+  );
+  renderShipments(filtered);
+}
+
+function filterByStatus(status) {
+  document.getElementById('ship-status-filter').value = status;
+  filterShipments();
+  showTab('shipment');
+}
+
+renderShipments(shipments);
+
+/* ── 월별 차트 렌더 ── */
+function renderShipmentBarChart(data, containerId, labelsId, barClass) {
+  const maxVal = Math.max(...data.map(d => d.count));
+  document.getElementById(containerId).innerHTML = data.map(d =>
+    `<div class="chart-bar ${barClass || ''}" style="height:${Math.round(d.count/maxVal*180)}px;" title="${d.month}: ${d.count}건"></div>`
+  ).join('');
+  document.getElementById(labelsId).innerHTML = data.map(d =>
+    `<span class="chart-label">${d.month}</span>`
+  ).join('');
+}
+
+renderShipmentBarChart(monthlyData, 'monthly-chart', 'chart-labels', '');
+renderShipmentBarChart(claimMonthly, 'claim-chart', 'claim-labels', 'warning');
+
+/* ── 달력 뷰 렌더 ── */
+function renderCalendar() {
+  const days = ['일','월','화','수','목','금','토'];
+  const events = {
+    1: [{cls:'normal', text:'🟢 2'}], 2: [{cls:'normal', text:'🟢 3'}],
+    5: [{cls:'critical', text:'🔴 1'}], 4: [{cls:'warning', text:'🟡 3'}, {cls:'pending',text:'D-1'}],
+    6: [{cls:'normal', text:'🟢 4'}], 28: [{cls:'normal', text:'🟢 8'}],
+  };
+  let html = days.map(d => `<div class="cal-header">${d}</div>`).join('');
+  // 2026-05-01 is Friday (index 5)
+  for (let i = 0; i < 5; i++) html += `<div class="cal-cell"></div>`;
+  for (let d = 1; d <= 31; d++) {
+    const evts = events[d] || [];
+    const isToday = d === 28;
+    html += `<div class="cal-cell ${isToday ? 'today' : ''}" onclick="switchView('list')">
+      <div class="cal-date">${d}</div>
+      ${evts.map(e => `<div class="cal-event ${e.cls}">${e.text}</div>`).join('')}
+    </div>`;
+  }
+  document.getElementById('calendar-grid').innerHTML = html;
+}
+
+renderCalendar();
+
+/* ── 뷰 전환 ── */
+function switchView(mode) {
+  const isCalendar = mode === 'calendar';
+  document.getElementById('calendar-view').style.display = isCalendar ? 'block' : 'none';
+  document.getElementById('list-view').style.display      = isCalendar ? 'none'  : 'block';
+  document.getElementById('view-btn-cal').classList.toggle('active', isCalendar);
+  document.getElementById('view-btn-list').classList.toggle('active', !isCalendar);
+}
+
+/* ── 탭 전환 ── */
+function showTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  const tabs = { shipment:0, 'lot-trace':1, inspection:2, claim:3 };
+  const tabBtns = document.querySelectorAll('.tab');
+  if (tabBtns[tabs[id]]) tabBtns[tabs[id]].classList.add('active');
+}
+
+/* ── LOT 추적 이동 ── */
+function showLotTrace(lotId) {
+  document.getElementById('lot-search-input').value = lotId;
+  showTab('lot-trace');
+}
+function searchLot() {
+  const v = document.getElementById('lot-search-input').value.trim();
+  if (!v) { showToast('LOT 번호를 입력해주세요.', 'error'); return; }
+  showToast('LOT ' + v + ' 추적 정보를 불러왔습니다.', 'info');
+}
+
+/* ── 검사 유형 선택 ── */
+const inspStandards = {
+  '수압': { unit:'bar', std:'16.0 ~ 20.0 bar', min:16.0, max:20.0 },
+  '기밀': { unit:'kPa', std:'0 ~ 0.5 kPa (누설량)', min:0, max:0.5 },
+  '진공': { unit:'Pa',  std: '< 1.0 Pa',  min:null, max:1.0 },
+};
+let currentInspType = '수압';
+
+function selectInspType(btn, type) {
+  document.querySelectorAll('.inspection-type-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentInspType = type;
+  const info = inspStandards[type];
+  document.getElementById('insp-unit').textContent = info.unit;
+  document.getElementById('insp-standard').textContent = info.std;
+  document.getElementById('insp-result-row').style.display = 'none';
+  document.getElementById('measured-val').value = '';
+}
+
+function checkInspection() {
+  const val = parseFloat(document.getElementById('measured-val').value);
+  if (isNaN(val)) { document.getElementById('insp-result-row').style.display = 'none'; return; }
+  const info = inspStandards[currentInspType];
+  const pass = (info.min === null || val >= info.min) && (info.max === null || val <= info.max);
+  const el = document.getElementById('insp-result-display');
+  el.textContent = pass ? '🟢 합격' : '🔴 불합격 — 기준 초과';
+  el.style.background = pass ? '#DCFCE7' : '#FEE2E2';
+  el.style.color = pass ? '#166534' : '#991B1B';
+  document.getElementById('insp-result-row').style.display = 'block';
+
+  if (pass) {
+    const panel = document.getElementById('eligibility-panel');
+    panel.classList.remove('locked');
+    panel.classList.add('unlocked');
+    panel.innerHTML = `
+      <div class="eligibility-icon">🔓</div>
+      <div class="eligibility-title eligibility-unlocked-title">출하 가능</div>
+      <div style="margin-top:var(--space-2);display:flex;flex-direction:column;gap:var(--space-2);">
+        <div style="font-size:var(--font-size-sm);color:var(--color-normal);">✅ 수압 합격</div>
+        <div style="font-size:var(--font-size-sm);color:var(--color-normal);">✅ ${currentInspType} 합격</div>
+      </div>
+      <button class="btn btn-primary btn-sm" style="margin-top:var(--space-3);width:100%;" onclick="showTab('shipment')">출하지시로 이동 ▶</button>
+    `;
+  }
+}
+
+function submitInspection() {
+  const val = document.getElementById('measured-val').value;
+  if (!val) { showToast('측정값을 입력해주세요.', 'error'); return; }
+  showToast(`${currentInspType} 검사 결과가 등록되었습니다.`, 'success');
+}
+
+/* ── 출하지시 모달 ── */
+function openShipmentOrderModal() {
+  document.getElementById('shipment-order-modal').classList.remove('hidden');
+}
+function closeShipmentOrderModal() {
+  document.getElementById('shipment-order-modal').classList.add('hidden');
+}
+function submitShipmentOrder() {
+  const lot = document.getElementById('order-lot').value;
+  if (!lot) { showToast('LOT를 선택해주세요.', 'error'); return; }
+  closeShipmentOrderModal();
+  showToast('출하지시가 등록되었습니다. ERP 연계를 시작합니다.', 'success');
+}
+
+/* ── AI Agent ── */
+function toggleAgent() {
+  const panel = document.getElementById('agent-panel');
+  panel.classList.toggle('open');
+}
+function closeAgent() { document.getElementById('agent-panel').classList.remove('open'); }
+function minimizeAgent() { closeAgent(); }
+
+function sendAgent() {
+  const input = document.getElementById('agent-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  const msgs = document.getElementById('agent-messages');
+  msgs.innerHTML += `<div class="msg-user">${msg}</div>`;
+  msgs.innerHTML += `<div class="msg-bot"><span style="color:var(--color-text-muted);">분석 중…</span></div>`;
+  input.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => {
+    const bots = msgs.querySelectorAll('.msg-bot');
+    bots[bots.length-1].innerHTML = `
+      <div class="verdict">ℹ️ AI Agent 응답</div>
+      <div style="font-size:var(--font-size-xs);color:var(--color-text-muted);">질의를 분석하여 출하 이력·검사 데이터·클레임 이력을 종합합니다. 검사 게이트(BR-1)가 최우선 기준입니다.</div>
+    `;
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 1200);
+}
+
+/* ── 토스트 ── */
+function showToast(msg, type='info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.innerHTML = `<span>${type==='success'?'✅':type==='error'?'❌':'ℹ️'}</span><span style="flex:1">${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3500);
+}
+</script>
+</body>
+</html>

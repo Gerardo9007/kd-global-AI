@@ -1,0 +1,2029 @@
+{
+  "timestamp": "2026-06-07T04:49:01.003Z",
+  "reason": "compaction",
+  "status": {
+    "version": "2.0",
+    "lastUpdated": "2026-06-07T04:48:42.197Z",
+    "activeFeatures": [
+      "backend-integration",
+      "backend",
+      "core",
+      "schemas",
+      "alembic",
+      "versions",
+      "seed",
+      "ws",
+      "frontend",
+      "endpoints",
+      "login",
+      "adapters",
+      "tasks",
+      "iot",
+      "iot_simulator",
+      "production",
+      "quality",
+      "equipment",
+      "layout",
+      "shipment",
+      "receiving",
+      "config",
+      "materials",
+      "suppliers",
+      "history",
+      "cad-upload",
+      "list",
+      "bom",
+      "approval",
+      "plan",
+      "performance",
+      "quality-gate",
+      "tracking",
+      "data",
+      "supplier-quality",
+      "ai-agent",
+      "cad-analysis",
+      "recognition",
+      "auto-quote",
+      "ml-analysis",
+      "impact-analysis",
+      "management",
+      "data-monitoring",
+      "data-analysis",
+      "logs",
+      "notifications",
+      "quality-standards",
+      "work-standards",
+      "integration",
+      "search",
+      "visualization",
+      "download",
+      "ai-training",
+      "unified-query",
+      "analysis",
+      "decision-support",
+      "recommendations",
+      "query-history",
+      "productivity",
+      "tests",
+      "handlers",
+      "mocks",
+      "admin"
+    ],
+    "primaryFeature": "m6-user-management",
+    "features": {
+      "m6-user-management": {
+        "phase": "design",
+        "phaseNumber": 2,
+        "matchRate": null,
+        "iterationCount": 0,
+        "documents": {
+          "plan": "docs/01-plan/features/m6-user-management.plan.md",
+          "design": "docs/02-design/features/m6-user-management.design.md"
+        },
+        "timestamps": {
+          "started": "2026-06-07T00:00:00.000Z",
+          "lastUpdated": "2026-06-07T00:10:00.000Z"
+        }
+      },
+      "design-system": {
+        "phase": "completed",
+        "phaseNumber": 5,
+        "matchRate": 97,
+        "documents": {
+          "plan": "docs/01-plan/features/design-system.plan.md",
+          "design": "docs/02-design/features/design-system.design.md",
+          "analysis": "docs/03-analysis/design-system.analysis.md",
+          "report": "docs/04-report/design-system.report.md"
+        },
+        "timestamps": {
+          "started": "2026-05-28T06:00:00.000Z",
+          "lastUpdated": "2026-05-28T08:30:00.000Z"
+        }
+      },
+      "ui-integration": {
+        "phase": "completed",
+        "phaseNumber": 5,
+        "matchRate": 97,
+        "documents": {
+          "plan": "docs/01-plan/features/ui-integration.plan.md",
+          "design": "docs/02-design/features/ui-integration.design.md",
+          "analysis": "docs/03-analysis/ui-integration.analysis.md",
+          "report": "docs/04-report/ui-integration.report.md"
+        },
+        "timestamps": {
+          "started": "2026-05-28T08:35:00.000Z",
+          "lastUpdated": "2026-05-28T11:00:00.000Z"
+        }
+      },
+      "backend-integration": {
+        "phase": "completed",
+        "phaseNumber": 5,
+        "matchRate": 96,
+        "iterationCount": 0,
+        "documents": {
+          "plan": "docs/01-plan/features/backend-integration.plan.md",
+          "design": "docs/02-design/features/backend-integration.design.md",
+          "analysis": "docs/03-analysis/backend-integration.analysis.md",
+          "report": "docs/04-report/backend-integration.report.md"
+        },
+        "timestamps": {
+          "started": "2026-05-28T11:30:00.000Z",
+          "lastUpdated": "2026-06-06T02:40:00.000Z"
+        }
+      },
+      "backend": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-28T12:25:37.112Z",
+          "lastUpdated": "2026-06-07T04:42:53.768Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\backend\\app\\main.py"
+      },
+      "core": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-28T12:25:38.614Z",
+          "lastUpdated": "2026-06-07T04:35:12.146Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\backend\\app\\core\\security.py"
+      },
+      "schemas": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-28T12:26:13.122Z",
+          "lastUpdated": "2026-06-07T04:35:07.482Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\backend\\app\\schemas\\admin.py"
+      },
+      "alembic": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-28T12:26:29.525Z",
+          "lastUpdated": "2026-05-28T12:26:34.193Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\backend\\alembic\\__init__.py"
+      },
+      "versions": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-28T12:26:47.045Z",
+          "lastUpdated": "2026-06-07T04:35:44.499Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\backend\\alembic\\versions\\004_m6_user_management.py"
+      },
+      "seed": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-28T12:27:15.076Z",
+          "lastUpdated": "2026-05-28T12:27:15.076Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\backend\\seed\\initial_data.py"
+      },
+      "ws": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-28T12:28:35.871Z",
+          "lastUpdated": "2026-05-29T04:49:35.237Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\backend\\app\\ws\\manager.py"
+      },
+      "frontend": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T00:26:11.764Z",
+          "lastUpdated": "2026-05-29T07:08:21.945Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\hooks\\use-lnb.ts"
+      },
+      "endpoints": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T00:26:20.275Z",
+          "lastUpdated": "2026-05-29T00:26:20.275Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\lib\\api\\endpoints\\auth.ts"
+      },
+      "login": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T00:26:48.564Z",
+          "lastUpdated": "2026-05-29T00:26:54.557Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\login\\page.tsx"
+      },
+      "adapters": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T04:38:57.058Z",
+          "lastUpdated": "2026-05-29T04:39:23.216Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\backend\\app\\adapters\\cad_analyzer.py"
+      },
+      "tasks": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T04:41:04.735Z",
+          "lastUpdated": "2026-05-29T04:41:32.098Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\backend\\app\\tasks\\analysis_tasks.py"
+      },
+      "iot": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T04:47:00.075Z",
+          "lastUpdated": "2026-05-29T04:48:24.584Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\backend\\app\\services\\iot\\poller.py"
+      },
+      "iot_simulator": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T04:53:59.238Z",
+          "lastUpdated": "2026-05-29T04:54:12.421Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\backend\\scripts\\iot_simulator\\run_simulator.py"
+      },
+      "production": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:03:29.691Z",
+          "lastUpdated": "2026-05-29T07:03:29.691Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\dashboard\\production\\page.tsx"
+      },
+      "quality": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:03:37.364Z",
+          "lastUpdated": "2026-06-05T00:16:07.938Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\kpi\\quality\\page.tsx"
+      },
+      "equipment": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:03:46.311Z",
+          "lastUpdated": "2026-05-29T07:03:46.311Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\dashboard\\equipment\\page.tsx"
+      },
+      "layout": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:03:51.389Z",
+          "lastUpdated": "2026-06-05T00:21:04.984Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\components\\mes\\layout\\Shell.tsx"
+      },
+      "shipment": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:03:54.026Z",
+          "lastUpdated": "2026-05-29T07:03:54.026Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\dashboard\\shipment\\page.tsx"
+      },
+      "receiving": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:04:02.415Z",
+          "lastUpdated": "2026-05-29T07:04:02.415Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\inventory\\receiving\\page.tsx"
+      },
+      "config": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:04:07.666Z",
+          "lastUpdated": "2026-06-05T00:08:18.578Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\config\\navigation.ts"
+      },
+      "materials": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:04:11.414Z",
+          "lastUpdated": "2026-05-29T07:04:11.414Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\inventory\\materials\\page.tsx"
+      },
+      "suppliers": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:04:19.883Z",
+          "lastUpdated": "2026-05-29T07:04:19.883Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\inventory\\suppliers\\page.tsx"
+      },
+      "history": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:04:28.686Z",
+          "lastUpdated": "2026-05-29T07:04:28.686Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\inventory\\history\\page.tsx"
+      },
+      "cad-upload": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:04:36.812Z",
+          "lastUpdated": "2026-05-29T07:04:36.812Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\quotation\\cad-upload\\page.tsx"
+      },
+      "list": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:04:44.537Z",
+          "lastUpdated": "2026-05-29T07:04:44.537Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\quotation\\list\\page.tsx"
+      },
+      "bom": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:04:52.556Z",
+          "lastUpdated": "2026-05-29T07:04:52.556Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\quotation\\bom\\page.tsx"
+      },
+      "approval": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:05:00.164Z",
+          "lastUpdated": "2026-05-29T07:05:00.164Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\quotation\\approval\\page.tsx"
+      },
+      "plan": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:05:11.186Z",
+          "lastUpdated": "2026-05-29T07:05:11.186Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\shipment\\plan\\page.tsx"
+      },
+      "performance": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:05:18.899Z",
+          "lastUpdated": "2026-05-29T07:05:18.899Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\shipment\\performance\\page.tsx"
+      },
+      "quality-gate": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:05:26.383Z",
+          "lastUpdated": "2026-05-29T07:05:26.383Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\shipment\\quality-gate\\page.tsx"
+      },
+      "tracking": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-05-29T07:05:34.861Z",
+          "lastUpdated": "2026-05-29T07:05:34.861Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\shipment\\tracking\\page.tsx"
+      },
+      "data": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:12:34.148Z",
+          "lastUpdated": "2026-06-05T00:12:34.148Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\inventory\\data\\page.tsx"
+      },
+      "supplier-quality": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:12:44.856Z",
+          "lastUpdated": "2026-06-05T00:12:44.856Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\inventory\\supplier-quality\\page.tsx"
+      },
+      "ai-agent": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:12:53.493Z",
+          "lastUpdated": "2026-06-05T00:13:52.986Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\shipment\\ai-agent\\page.tsx"
+      },
+      "cad-analysis": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:12:58.804Z",
+          "lastUpdated": "2026-06-05T00:12:58.804Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\quotation\\cad-analysis\\page.tsx"
+      },
+      "recognition": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:13:08.848Z",
+          "lastUpdated": "2026-06-05T00:13:08.848Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\quotation\\recognition\\page.tsx"
+      },
+      "auto-quote": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:13:17.581Z",
+          "lastUpdated": "2026-06-05T00:13:17.581Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\quotation\\auto-quote\\page.tsx"
+      },
+      "ml-analysis": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:13:26.819Z",
+          "lastUpdated": "2026-06-05T00:13:26.819Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\quotation\\ml-analysis\\page.tsx"
+      },
+      "impact-analysis": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:13:33.440Z",
+          "lastUpdated": "2026-06-05T00:13:33.440Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\quotation\\impact-analysis\\page.tsx"
+      },
+      "management": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:13:43.255Z",
+          "lastUpdated": "2026-06-05T00:16:13.165Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\kpi\\management\\page.tsx"
+      },
+      "data-monitoring": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:14:05.981Z",
+          "lastUpdated": "2026-06-05T00:14:05.981Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\process\\data-monitoring\\page.tsx"
+      },
+      "data-analysis": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:14:19.447Z",
+          "lastUpdated": "2026-06-05T00:14:19.447Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\process\\data-analysis\\page.tsx"
+      },
+      "logs": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:14:24.660Z",
+          "lastUpdated": "2026-06-05T00:14:24.660Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\admin\\logs\\page.tsx"
+      },
+      "notifications": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:14:30.281Z",
+          "lastUpdated": "2026-06-05T00:14:30.281Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\admin\\notifications\\page.tsx"
+      },
+      "quality-standards": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:14:39.022Z",
+          "lastUpdated": "2026-06-05T00:14:39.023Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\master\\quality-standards\\page.tsx"
+      },
+      "work-standards": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:14:44.159Z",
+          "lastUpdated": "2026-06-05T00:14:44.159Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\master\\work-standards\\page.tsx"
+      },
+      "integration": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:14:53.922Z",
+          "lastUpdated": "2026-06-05T00:14:53.922Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\data-mgmt\\integration\\page.tsx"
+      },
+      "search": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:15:01.598Z",
+          "lastUpdated": "2026-06-05T00:15:01.598Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\data-mgmt\\search\\page.tsx"
+      },
+      "visualization": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:15:07.208Z",
+          "lastUpdated": "2026-06-05T00:15:07.208Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\data-mgmt\\visualization\\page.tsx"
+      },
+      "download": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:15:16.556Z",
+          "lastUpdated": "2026-06-05T00:15:16.556Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\data-mgmt\\download\\page.tsx"
+      },
+      "ai-training": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:15:21.879Z",
+          "lastUpdated": "2026-06-05T00:15:21.879Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\data-mgmt\\ai-training\\page.tsx"
+      },
+      "unified-query": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:15:27.520Z",
+          "lastUpdated": "2026-06-05T00:15:27.520Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\ai-agent\\unified-query\\page.tsx"
+      },
+      "analysis": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:15:32.689Z",
+          "lastUpdated": "2026-06-05T00:15:32.689Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\ai-agent\\analysis\\page.tsx"
+      },
+      "decision-support": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:15:38.817Z",
+          "lastUpdated": "2026-06-05T00:15:38.817Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\ai-agent\\decision-support\\page.tsx"
+      },
+      "recommendations": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:15:46.796Z",
+          "lastUpdated": "2026-06-05T00:15:46.796Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\ai-agent\\recommendations\\page.tsx"
+      },
+      "query-history": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:15:52.328Z",
+          "lastUpdated": "2026-06-05T00:15:52.328Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\ai-agent\\query-history\\page.tsx"
+      },
+      "productivity": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-05T00:16:00.175Z",
+          "lastUpdated": "2026-06-05T00:16:00.175Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\app\\(dashboard)\\kpi\\productivity\\page.tsx"
+      },
+      "tests": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-06T03:13:07.924Z",
+          "lastUpdated": "2026-06-06T03:13:13.509Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\backend\\tests\\test_health.py"
+      },
+      "handlers": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-07T04:42:03.917Z",
+          "lastUpdated": "2026-06-07T04:42:03.917Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\mocks\\handlers\\admin.ts"
+      },
+      "mocks": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-07T04:42:14.720Z",
+          "lastUpdated": "2026-06-07T04:42:14.720Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\mocks\\browser.ts"
+      },
+      "admin": {
+        "phase": "do",
+        "phaseNumber": 3,
+        "matchRate": null,
+        "iterationCount": 0,
+        "requirements": [],
+        "documents": {},
+        "timestamps": {
+          "started": "2026-06-07T04:44:45.633Z",
+          "lastUpdated": "2026-06-07T04:48:42.197Z"
+        },
+        "lastFile": "C:\\gerardo\\01 SmallSF\\KD-Global-Tec\\frontend\\src\\components\\mes\\admin\\UserEditModal.tsx"
+      }
+    },
+    "pipeline": {
+      "currentPhase": 7,
+      "level": "Dynamic",
+      "phaseHistory": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "session": {
+      "startedAt": "2026-05-25T13:36:59.707Z",
+      "onboardingCompleted": true,
+      "lastActivity": "2026-06-07T04:48:42.197Z"
+    },
+    "history": [
+      {
+        "timestamp": "2026-05-28T08:30:00.000Z",
+        "feature": "design-system",
+        "phase": "completed",
+        "action": "reported"
+      },
+      {
+        "timestamp": "2026-05-28T11:00:00.000Z",
+        "feature": "ui-integration",
+        "phase": "completed",
+        "action": "reported"
+      },
+      {
+        "timestamp": "2026-05-28T11:30:00.000Z",
+        "feature": "backend-integration",
+        "phase": "plan",
+        "action": "created"
+      },
+      {
+        "timestamp": "2026-05-28T12:25:37.112Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:25:38.614Z",
+        "feature": "core",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:25:45.756Z",
+        "feature": "core",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:25:50.404Z",
+        "feature": "core",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:25:57.578Z",
+        "feature": "core",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:25:59.498Z",
+        "feature": "core",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:26:08.050Z",
+        "feature": "core",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:26:13.122Z",
+        "feature": "schemas",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:26:18.319Z",
+        "feature": "schemas",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:26:29.525Z",
+        "feature": "alembic",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:26:34.193Z",
+        "feature": "alembic",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:26:47.045Z",
+        "feature": "versions",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:26:53.758Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:26:59.408Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:27:06.948Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:27:15.076Z",
+        "feature": "seed",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:27:21.809Z",
+        "feature": "schemas",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:27:29.639Z",
+        "feature": "schemas",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:27:34.469Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:27:49.388Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:28:19.233Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:28:29.870Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:28:35.871Z",
+        "feature": "ws",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:28:38.459Z",
+        "feature": "ws",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:28:42.749Z",
+        "feature": "ws",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:29:06.557Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-28T12:29:21.652Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T00:26:11.764Z",
+        "feature": "frontend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T00:26:20.275Z",
+        "feature": "endpoints",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T00:26:29.923Z",
+        "feature": "frontend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T00:26:48.564Z",
+        "feature": "login",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T00:26:54.557Z",
+        "feature": "login",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T00:53:33.541Z",
+        "feature": "core",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T02:42:57.058Z",
+        "feature": "core",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T02:50:09.024Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T02:50:16.261Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T02:50:22.267Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T03:37:45.089Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T03:37:54.982Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T03:38:03.495Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:38:57.058Z",
+        "feature": "adapters",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:39:23.216Z",
+        "feature": "adapters",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:39:51.034Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:40:12.022Z",
+        "feature": "schemas",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:40:55.689Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:41:04.736Z",
+        "feature": "tasks",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:41:32.098Z",
+        "feature": "tasks",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:42:31.166Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:42:55.761Z",
+        "feature": "versions",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:43:04.180Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:43:09.776Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:43:14.966Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:43:24.981Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:43:38.379Z",
+        "feature": "core",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:47:00.075Z",
+        "feature": "iot",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:47:18.682Z",
+        "feature": "iot",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:47:39.289Z",
+        "feature": "iot",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:48:12.933Z",
+        "feature": "iot",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:48:24.584Z",
+        "feature": "iot",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:48:40.530Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:49:00.541Z",
+        "feature": "schemas",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:49:20.716Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:49:35.237Z",
+        "feature": "ws",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:50:17.799Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:50:50.822Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:51:11.085Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:51:34.725Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:52:10.803Z",
+        "feature": "versions",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:52:19.691Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:52:27.631Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:52:47.723Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:52:54.815Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:53:21.298Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:53:26.235Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:53:31.382Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:53:38.378Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:53:52.383Z",
+        "feature": "core",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:53:59.239Z",
+        "feature": "iot_simulator",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:54:12.421Z",
+        "feature": "iot_simulator",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:54:23.044Z",
+        "feature": "versions",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T04:56:07.062Z",
+        "feature": "versions",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:03:18.616Z",
+        "feature": "frontend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:03:29.691Z",
+        "feature": "production",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:03:37.365Z",
+        "feature": "quality",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:03:46.311Z",
+        "feature": "equipment",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:03:51.389Z",
+        "feature": "layout",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:03:54.026Z",
+        "feature": "shipment",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:04:02.415Z",
+        "feature": "receiving",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:04:05.240Z",
+        "feature": "frontend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:04:07.666Z",
+        "feature": "config",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:04:11.414Z",
+        "feature": "materials",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:04:19.883Z",
+        "feature": "suppliers",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:04:28.686Z",
+        "feature": "history",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:04:36.812Z",
+        "feature": "cad-upload",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:04:44.537Z",
+        "feature": "list",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:04:52.556Z",
+        "feature": "bom",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:05:00.164Z",
+        "feature": "approval",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:05:11.186Z",
+        "feature": "plan",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:05:18.899Z",
+        "feature": "performance",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:05:26.384Z",
+        "feature": "quality-gate",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:05:34.861Z",
+        "feature": "tracking",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:08:08.107Z",
+        "feature": "layout",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:08:21.945Z",
+        "feature": "frontend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:09:15.162Z",
+        "feature": "layout",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-05-29T07:09:22.453Z",
+        "feature": "layout",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:08:18.578Z",
+        "feature": "config",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:12:34.149Z",
+        "feature": "data",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:12:44.856Z",
+        "feature": "supplier-quality",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:12:53.493Z",
+        "feature": "ai-agent",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:12:58.804Z",
+        "feature": "cad-analysis",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:13:08.848Z",
+        "feature": "recognition",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:13:17.581Z",
+        "feature": "auto-quote",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:13:26.819Z",
+        "feature": "ml-analysis",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:13:33.440Z",
+        "feature": "impact-analysis",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:13:43.255Z",
+        "feature": "management",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:13:52.986Z",
+        "feature": "ai-agent",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:14:05.981Z",
+        "feature": "data-monitoring",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:14:19.447Z",
+        "feature": "data-analysis",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:14:24.660Z",
+        "feature": "logs",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:14:30.281Z",
+        "feature": "notifications",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:14:39.023Z",
+        "feature": "quality-standards",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:14:44.159Z",
+        "feature": "work-standards",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:14:53.922Z",
+        "feature": "integration",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:15:01.598Z",
+        "feature": "search",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:15:07.208Z",
+        "feature": "visualization",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:15:16.556Z",
+        "feature": "download",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:15:21.879Z",
+        "feature": "ai-training",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:15:27.521Z",
+        "feature": "unified-query",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:15:32.689Z",
+        "feature": "analysis",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:15:38.817Z",
+        "feature": "decision-support",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:15:46.796Z",
+        "feature": "recommendations",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:15:52.328Z",
+        "feature": "query-history",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:16:00.175Z",
+        "feature": "productivity",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:16:07.938Z",
+        "feature": "quality",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:16:13.166Z",
+        "feature": "management",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T00:21:04.985Z",
+        "feature": "layout",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:01:58.800Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:03:13.045Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:03:26.333Z",
+        "feature": "schemas",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:03:34.780Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:03:51.266Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:04:00.142Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:04:14.673Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:04:27.197Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:04:42.029Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:04:57.113Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:05:12.751Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:05:23.129Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:05:57.406Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:17:09.084Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:17:23.112Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:17:47.639Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:17:52.629Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:18:07.142Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:18:12.849Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-05T08:18:29.855Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-06T03:13:07.925Z",
+        "feature": "tests",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-06T03:13:13.509Z",
+        "feature": "tests",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:34:27.301Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:34:36.342Z",
+        "feature": "versions",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:34:49.647Z",
+        "feature": "core",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:35:04.950Z",
+        "feature": "versions",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:35:07.482Z",
+        "feature": "schemas",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:35:12.146Z",
+        "feature": "core",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:35:44.499Z",
+        "feature": "versions",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:42:03.917Z",
+        "feature": "handlers",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:42:14.720Z",
+        "feature": "mocks",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:42:36.387Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:42:44.787Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:42:53.768Z",
+        "feature": "backend",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:44:45.633Z",
+        "feature": "admin",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:45:13.013Z",
+        "feature": "admin",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:45:40.909Z",
+        "feature": "admin",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:45:43.702Z",
+        "feature": "admin",
+        "phase": "do",
+        "action": "updated"
+      },
+      {
+        "timestamp": "2026-06-07T04:48:42.197Z",
+        "feature": "admin",
+        "phase": "do",
+        "action": "updated"
+      }
+    ]
+  }
+}

@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>공정관리 — 경동글로벌텍 MES</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    /* ── 서브탭 ── */
+    .sub-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--color-border); margin-bottom: var(--space-6); }
+    .sub-tab { padding: var(--space-3) var(--space-5); font-size: var(--font-size-sm); font-weight: 500; color: var(--color-text-secondary); background: none; border: none; border-bottom: 3px solid transparent; cursor: pointer; transition: all var(--transition-fast); margin-bottom: -2px; white-space: nowrap; }
+    .sub-tab:hover { color: var(--color-primary); }
+    .sub-tab.active { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── 실적등록 POP ── */
+    .pop-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-5); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); margin-bottom: var(--space-5); }
+    .pop-worker-info { display: flex; align-items: center; gap: var(--space-3); }
+    .pop-worker-avatar { width: 44px; height: 44px; border-radius: var(--radius-full); background: var(--color-primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--font-size-lg); }
+    .pop-worker-name { font-weight: 700; font-size: var(--font-size-lg); color: var(--color-text-primary); }
+    .pop-worker-line { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+    .pop-stats { text-align: right; }
+    .pop-stat-count { font-size: var(--font-size-2xl); font-weight: 700; color: var(--color-primary); }
+    .pop-stat-label { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+
+    .pop-section { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); margin-bottom: var(--space-4); }
+    .pop-section-title { font-size: var(--font-size-sm); font-weight: 600; color: var(--color-text-secondary); margin-bottom: var(--space-4); display: flex; align-items: center; gap: var(--space-2); }
+    .pop-section-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; background: var(--color-primary); color: #fff; border-radius: var(--radius-full); font-size: var(--font-size-xs); font-weight: 700; }
+
+    /* 공정 선택 그리드 */
+    .process-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); }
+    .process-btn { padding: var(--space-5) var(--space-3); border: 2px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-bg); font-size: var(--font-size-base); font-weight: 600; color: var(--color-text-secondary); cursor: pointer; transition: all var(--transition-fast); min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1); }
+    .process-btn:hover { border-color: var(--color-primary-light); color: var(--color-primary); background: #EFF6FF; }
+    .process-btn.selected { border-color: var(--color-primary); background: var(--color-primary); color: #fff; }
+    .process-btn .process-icon { font-size: 24px; }
+
+    /* 설비/LOT */
+    .equip-lot-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    .form-group label { display: block; font-size: var(--font-size-xs); font-weight: 600; color: var(--color-text-secondary); margin-bottom: var(--space-2); }
+    .input-with-btn { display: flex; gap: var(--space-2); }
+    .input-with-btn select, .input-with-btn input { flex: 1; }
+    .scan-btn { padding: var(--space-2) var(--space-3); background: var(--color-secondary); color: #fff; border: none; border-radius: var(--radius-md); cursor: pointer; font-size: var(--font-size-sm); white-space: nowrap; }
+
+    /* 수량 입력 + 키패드 */
+    .qty-layout { display: grid; grid-template-columns: 1fr auto; gap: var(--space-6); align-items: start; }
+    .qty-inputs { display: flex; flex-direction: column; gap: var(--space-4); }
+    .qty-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    .qty-field { display: flex; flex-direction: column; gap: var(--space-2); }
+    .qty-label { font-size: var(--font-size-sm); font-weight: 600; }
+    .qty-label.good { color: var(--color-normal); }
+    .qty-label.defect { color: var(--color-critical); }
+    .qty-display { font-size: var(--font-size-3xl); font-weight: 800; padding: var(--space-3) var(--space-4); border: 2px solid var(--color-border); border-radius: var(--radius-md); text-align: center; background: var(--color-bg); color: var(--color-text-primary); cursor: pointer; transition: border-color var(--transition-fast); }
+    .qty-display.focused { border-color: var(--color-primary); background: #EFF6FF; }
+
+    /* 큰 키패드 */
+    .big-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); width: 200px; }
+    .kp-btn { padding: var(--space-4); font-size: var(--font-size-xl); font-weight: 700; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-primary); cursor: pointer; transition: all var(--transition-fast); min-height: 56px; }
+    .kp-btn:hover { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+    .kp-btn:active { transform: scale(0.95); }
+    .kp-btn.kp-zero { grid-column: span 2; }
+    .kp-btn.kp-del { background: #FEF2F2; border-color: #FECACA; color: var(--color-critical); }
+    .kp-btn.kp-del:hover { background: var(--color-critical); color: #fff; }
+
+    /* 등록 버튼 */
+    .pop-actions { display: grid; grid-template-columns: 1fr auto; gap: var(--space-3); margin-top: var(--space-5); }
+    .btn-register { padding: var(--space-4) var(--space-8); font-size: var(--font-size-xl); font-weight: 700; background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius-lg); cursor: pointer; transition: background var(--transition-fast); }
+    .btn-register:hover { background: var(--color-primary-dark); }
+    .btn-reset-pop { padding: var(--space-4) var(--space-6); font-size: var(--font-size-base); font-weight: 600; background: var(--color-bg); color: var(--color-text-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-lg); cursor: pointer; }
+
+    /* ── 실적현황 ── */
+    .summary-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); margin-bottom: var(--space-5); }
+    .summary-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); }
+    .summary-card .process-name { font-size: var(--font-size-sm); font-weight: 600; color: var(--color-text-secondary); margin-bottom: var(--space-2); }
+    .summary-card .rate { font-size: var(--font-size-3xl); font-weight: 800; margin-bottom: var(--space-1); }
+    .summary-card.normal .rate { color: var(--color-normal); }
+    .summary-card.warning .rate { color: var(--color-warning); }
+    .summary-card .rate-bar-bg { height: 6px; background: var(--color-border); border-radius: var(--radius-full); margin: var(--space-3) 0; }
+    .summary-card .rate-bar-fill { height: 100%; border-radius: var(--radius-full); }
+    .summary-card.normal .rate-bar-fill { background: var(--color-normal); }
+    .summary-card.warning .rate-bar-fill { background: var(--color-warning); }
+    .summary-card .target-actual { display: flex; justify-content: space-between; font-size: var(--font-size-xs); color: var(--color-text-muted); }
+
+    /* ── 실시간 모니터링 ── */
+    .alert-banner { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5); background: #FEF2F2; border: 1px solid #FECACA; border-radius: var(--radius-md); margin-bottom: var(--space-5); }
+    .alert-banner .alert-icon { font-size: 20px; flex-shrink: 0; }
+    .alert-banner .alert-text { flex: 1; font-size: var(--font-size-sm); font-weight: 500; color: #991B1B; }
+    .alert-banner .alert-time { font-size: var(--font-size-xs); color: #B91C1C; }
+    .alert-banner .alert-actions { display: flex; gap: var(--space-2); }
+    .alert-banner .btn-ack { padding: var(--space-1) var(--space-3); font-size: var(--font-size-xs); background: var(--color-critical); color: #fff; border: none; border-radius: var(--radius-sm); cursor: pointer; }
+    .alert-banner .btn-goto { padding: var(--space-1) var(--space-3); font-size: var(--font-size-xs); background: none; border: 1px solid #FECACA; color: #991B1B; border-radius: var(--radius-sm); cursor: pointer; }
+
+    .monitor-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-5); }
+    .connection-status { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-xs); color: var(--color-text-muted); }
+    .conn-dot { width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--color-normal); }
+
+    /* 설비 그리드 */
+    .equipment-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); margin-bottom: var(--space-6); }
+    .equip-card { background: var(--color-surface); border: 2px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); }
+    .equip-card.critical { border-color: var(--color-critical); background: #FFF5F5; }
+    .equip-card.warning { border-color: var(--color-warning); background: #FFFBEB; }
+    .equip-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
+    .equip-name { font-size: var(--font-size-sm); font-weight: 600; color: var(--color-text-primary); }
+    .status-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-full); font-size: var(--font-size-xs); font-weight: 600; }
+    .status-badge.normal { background: #DCFCE7; color: #166534; }
+    .status-badge.warning { background: #FEF9C3; color: #854D0E; }
+    .status-badge.critical { background: #FEE2E2; color: #991B1B; }
+    .utilization-label { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-bottom: var(--space-1); }
+    .utilization-bar-bg { height: 8px; background: var(--color-border); border-radius: var(--radius-full); margin-bottom: var(--space-2); }
+    .utilization-bar-fill { height: 100%; border-radius: var(--radius-full); transition: width 0.5s ease; }
+    .util-normal { background: var(--color-normal); }
+    .util-warning { background: var(--color-warning); }
+    .util-critical { background: var(--color-critical); }
+    .utilization-value { font-size: var(--font-size-lg); font-weight: 700; color: var(--color-text-primary); }
+    .equip-alarm-text { font-size: var(--font-size-xs); color: var(--color-critical); margin-top: var(--space-2); font-weight: 500; }
+
+    /* IoT 게이지 */
+    .monitor-lower { display: grid; grid-template-columns: 1fr 320px; gap: var(--space-5); }
+    .sensor-panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); }
+    .sensor-panel-title { font-size: var(--font-size-sm); font-weight: 600; color: var(--color-text-secondary); margin-bottom: var(--space-4); }
+    .sensor-gauges { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+    .gauge-card { background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4); text-align: center; }
+    .gauge-metric { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-bottom: var(--space-2); }
+    .gauge-value-big { font-size: var(--font-size-3xl); font-weight: 800; line-height: 1; margin-bottom: var(--space-1); }
+    .gauge-value-big.normal { color: var(--color-normal); }
+    .gauge-value-big.warning { color: var(--color-warning); }
+    .gauge-value-big.critical { color: var(--color-critical); }
+    .gauge-bar-bg { height: 10px; background: var(--color-border); border-radius: var(--radius-full); margin: var(--space-2) 0; position: relative; }
+    .gauge-bar-fill { height: 100%; border-radius: var(--radius-full); }
+    .gauge-threshold { position: absolute; top: -3px; width: 2px; height: 16px; background: var(--color-critical); border-radius: 1px; }
+    .gauge-status-text { font-size: var(--font-size-xs); font-weight: 600; margin-top: var(--space-1); }
+    .gauge-status-text.normal { color: var(--color-normal); }
+    .gauge-status-text.warning { color: var(--color-warning); }
+    .gauge-status-text.critical { color: var(--color-critical); }
+    .gauge-limit { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+
+    /* 경보 이력 */
+    .alarm-log { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); }
+    .alarm-log-title { font-size: var(--font-size-sm); font-weight: 600; margin-bottom: var(--space-3); }
+    .alarm-item { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+    .alarm-item:last-child { border-bottom: none; }
+    .alarm-severity-dot { width: 8px; height: 8px; border-radius: var(--radius-full); flex-shrink: 0; margin-top: 5px; }
+    .alarm-severity-dot.critical { background: var(--color-critical); }
+    .alarm-severity-dot.warning { background: var(--color-warning); }
+    .alarm-msg { flex: 1; }
+    .alarm-equip { font-size: var(--font-size-xs); font-weight: 600; color: var(--color-text-primary); }
+    .alarm-desc { font-size: var(--font-size-xs); color: var(--color-text-secondary); margin-top: 2px; }
+    .alarm-meta { text-align: right; }
+    .alarm-time { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+    .alarm-ack-badge { display: inline-block; font-size: 10px; padding: 1px 5px; background: #DCFCE7; color: #166534; border-radius: var(--radius-full); margin-top: 2px; }
+    .alarm-unack-badge { display: inline-block; font-size: 10px; padding: 1px 5px; background: #FEE2E2; color: #991B1B; border-radius: var(--radius-full); margin-top: 2px; }
+
+    /* ── 공통 필터바 ── */
+    .filter-bar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-5); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+    .filter-bar select, .filter-bar input[type="date"], .filter-bar input[type="search"] { height: 36px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: var(--font-size-sm); background: var(--color-bg); color: var(--color-text-primary); }
+    .filter-bar .btn-refresh { margin-left: auto; padding: var(--space-2) var(--space-4); background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius-md); font-size: var(--font-size-sm); cursor: pointer; }
+
+    /* ── 데이터 테이블 공통 ── */
+    .data-table-wrap { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { padding: var(--space-3) var(--space-4); text-align: left; font-size: var(--font-size-xs); font-weight: 600; color: var(--color-text-secondary); background: var(--color-bg); border-bottom: 1px solid var(--color-border); white-space: nowrap; }
+    .data-table td { padding: var(--space-3) var(--space-4); font-size: var(--font-size-sm); color: var(--color-text-primary); border-bottom: 1px solid var(--color-border); }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--color-bg); }
+    .badge-normal { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; background: #DCFCE7; color: #166534; border-radius: var(--radius-full); font-size: var(--font-size-xs); font-weight: 600; }
+    .badge-warning { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; background: #FEF9C3; color: #854D0E; border-radius: var(--radius-full); font-size: var(--font-size-xs); font-weight: 600; }
+    .defect-count { font-weight: 700; color: var(--color-critical); }
+
+    /* 페이지 헤더 */
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-5); }
+    .page-title { font-size: var(--font-size-xl); font-weight: 700; color: var(--color-text-primary); }
+    .page-breadcrumb { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-bottom: var(--space-1); }
+    .page-meta { font-size: var(--font-size-xs); color: var(--color-text-muted); display: flex; align-items: center; gap: var(--space-3); }
+    .auto-refresh-toggle { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-xs); }
+    .toggle-switch { position: relative; display: inline-block; width: 36px; height: 20px; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; cursor: pointer; inset: 0; background: var(--color-border); border-radius: var(--radius-full); transition: var(--transition-fast); }
+    .toggle-slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background: white; border-radius: var(--radius-full); transition: var(--transition-fast); }
+    input:checked + .toggle-slider { background: var(--color-normal); }
+    input:checked + .toggle-slider:before { transform: translateX(16px); }
+
+    /* dark mode overrides */
+    [data-theme="dark"] .pop-section,
+    [data-theme="dark"] .pop-header,
+    [data-theme="dark"] .data-table-wrap,
+    [data-theme="dark"] .filter-bar,
+    [data-theme="dark"] .sensor-panel,
+    [data-theme="dark"] .alarm-log { background: var(--color-surface-dark); border-color: var(--color-border-dark); }
+    [data-theme="dark"] .process-btn { background: var(--color-bg-dark); border-color: var(--color-border-dark); color: var(--color-text-dark); }
+    [data-theme="dark"] .process-btn:hover { background: #1E3A5F; border-color: var(--color-primary-light); }
+    [data-theme="dark"] .process-btn.selected { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+    [data-theme="dark"] .kp-btn { background: var(--color-surface-dark); border-color: var(--color-border-dark); color: var(--color-text-dark); }
+    [data-theme="dark"] .qty-display { background: var(--color-bg-dark); border-color: var(--color-border-dark); color: var(--color-text-dark); }
+    [data-theme="dark"] .equip-card { background: var(--color-surface-dark); border-color: var(--color-border-dark); }
+    [data-theme="dark"] .equip-card.critical { background: #2D1515; border-color: var(--color-critical); }
+    [data-theme="dark"] .equip-card.warning { background: #2D2510; border-color: var(--color-warning); }
+    [data-theme="dark"] .gauge-card { background: var(--color-bg-dark); border-color: var(--color-border-dark); }
+    [data-theme="dark"] .summary-card { background: var(--color-surface-dark); border-color: var(--color-border-dark); }
+    [data-theme="dark"] .data-table th { background: var(--color-bg-dark); color: var(--color-text-dark); }
+    [data-theme="dark"] .data-table td { color: var(--color-text-dark); }
+    [data-theme="dark"] .data-table tr:hover td { background: var(--color-bg-dark); }
+    [data-theme="dark"] .filter-bar select,
+    [data-theme="dark"] .filter-bar input { background: var(--color-bg-dark); color: var(--color-text-dark); border-color: var(--color-border-dark); }
+    [data-theme="dark"] .alert-banner { background: #2D1515; border-color: #7F1D1D; }
+    [data-theme="dark"] .alert-banner .alert-text { color: #FCA5A5; }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- GNB -->
+  <header class="gnb">
+    <a href="index.html" class="gnb-logo">⚙️ 경동글로벌텍 MES</a>
+    <div class="gnb-search">
+      <span class="icon">🔍</span>
+      <input type="search" placeholder="LOT번호, 주문번호, 설비명 검색…" aria-label="전체 검색">
+    </div>
+    <div class="gnb-actions">
+      <div class="gnb-alarm-badge">🔴 위험 2건</div>
+      <button class="gnb-icon-btn" aria-label="알림">🔔<span class="gnb-badge">3</span></button>
+      <button class="gnb-user">
+        <div class="gnb-user-avatar">용</div>용접반장 ▾
+      </button>
+      <button class="gnb-icon-btn" data-theme-toggle aria-label="다크모드 전환">🌙</button>
+    </div>
+  </header>
+
+  <!-- LNB -->
+  <nav class="lnb" aria-label="주 메뉴">
+    <a href="dashboard.html" class="lnb-item"><span class="lnb-icon">📊</span><span>AI 대시보드</span></a>
+    <a href="inventory.html" class="lnb-item"><span class="lnb-icon">📦</span><span>입고재고관리</span></a>
+    <a href="quotation.html" class="lnb-item"><span class="lnb-icon">💰</span><span>수주견적AI</span></a>
+    <a href="shipment.html" class="lnb-item"><span class="lnb-icon">🚚</span><span>출하물류</span></a>
+    <a href="process.html" class="lnb-item active"><span class="lnb-icon">⚙️</span><span>공정관리</span></a>
+    <a href="admin.html" class="lnb-item"><span class="lnb-icon">👤</span><span>사용자/시스템</span></a>
+    <a href="master.html" class="lnb-item"><span class="lnb-icon">📋</span><span>기준정보</span></a>
+    <a href="data-mgmt.html" class="lnb-item"><span class="lnb-icon">🗄️</span><span>데이터관리</span></a>
+    <a href="ai-agent.html" class="lnb-item"><span class="lnb-icon">🤖</span><span>AI Agent</span></a>
+    <a href="kpi.html" class="lnb-item"><span class="lnb-icon">📈</span><span>KPI 관리</span></a>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="content" id="main-content">
+    <!-- 페이지 헤더 -->
+    <div class="page-header">
+      <div>
+        <div class="page-breadcrumb">공정관리</div>
+        <h1 class="page-title">공정관리</h1>
+      </div>
+      <div class="page-meta">
+        <span>기준시각 <strong id="current-time">09:30</strong></span>
+        <label class="auto-refresh-toggle">
+          <span>자동갱신</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="auto-refresh" checked>
+            <span class="toggle-slider"></span>
+          </label>
+          <span id="refresh-label">ON</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- 서브탭 -->
+    <div class="sub-tabs" role="tablist" aria-label="공정관리 서브 메뉴">
+      <button class="sub-tab active" role="tab" aria-selected="true" aria-controls="tab-entry" data-tab="entry">실적등록</button>
+      <button class="sub-tab" role="tab" aria-selected="false" aria-controls="tab-status" data-tab="status">실적현황</button>
+      <button class="sub-tab" role="tab" aria-selected="false" aria-controls="tab-monitor" data-tab="monitor">실시간모니터링</button>
+      <button class="sub-tab" role="tab" aria-selected="false" aria-controls="tab-condition" data-tab="condition">작업조건</button>
+      <button class="sub-tab" role="tab" aria-selected="false" aria-controls="tab-history" data-tab="history">이력</button>
+      <button class="sub-tab" role="tab" aria-selected="false" aria-controls="tab-analysis" data-tab="analysis">분석</button>
+    </div>
+
+    <!-- ============================
+         탭 1: 실적등록 (POP)
+         ============================ -->
+    <div id="tab-entry" class="tab-panel active" role="tabpanel">
+      <!-- 작업자 정보 -->
+      <div class="pop-header">
+        <div class="pop-worker-info">
+          <div class="pop-worker-avatar">김</div>
+          <div>
+            <div class="pop-worker-name">김용접</div>
+            <div class="pop-worker-line">용접 1라인 · 오늘 09:00 출근</div>
+          </div>
+        </div>
+        <div class="pop-stats">
+          <div class="pop-stat-count" id="today-count">12</div>
+          <div class="pop-stat-label">오늘 등록 건수</div>
+        </div>
+      </div>
+
+      <!-- ① 공정 선택 -->
+      <div class="pop-section">
+        <div class="pop-section-title">
+          <span class="pop-section-num">①</span>
+          공정 선택
+        </div>
+        <div class="process-grid" role="group" aria-label="공정 선택">
+          <button class="process-btn" data-process="절단" aria-pressed="false">
+            <span class="process-icon">✂️</span>
+            절단
+          </button>
+          <button class="process-btn selected" data-process="용접" aria-pressed="true">
+            <span class="process-icon">🔥</span>
+            용접
+          </button>
+          <button class="process-btn" data-process="가공" aria-pressed="false">
+            <span class="process-icon">⚙️</span>
+            가공
+          </button>
+          <button class="process-btn" data-process="조립" aria-pressed="false">
+            <span class="process-icon">🔧</span>
+            조립
+          </button>
+        </div>
+      </div>
+
+      <!-- ② 설비 / LOT -->
+      <div class="pop-section">
+        <div class="pop-section-title">
+          <span class="pop-section-num">②</span>
+          설비 / LOT 선택
+        </div>
+        <div class="equip-lot-row">
+          <div class="form-group">
+            <label for="equip-select">설비</label>
+            <select id="equip-select">
+              <option value="WELD-01">용접로봇1 (WELD-01)</option>
+              <option value="WELD-02" selected>용접로봇2 (WELD-02)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="lot-select">LOT 번호</label>
+            <div class="input-with-btn">
+              <select id="lot-select">
+                <option value="LOT-2026-0512" selected>LOT-2026-0512</option>
+                <option value="LOT-2026-0513">LOT-2026-0513</option>
+                <option value="LOT-2026-0514">LOT-2026-0514</option>
+              </select>
+              <button class="scan-btn" onclick="toast.show('QR 스캔 기능 — 카메라 접근 필요', 'info')" aria-label="QR 코드 스캔">📷 스캔</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ 수량 입력 -->
+      <div class="pop-section">
+        <div class="pop-section-title">
+          <span class="pop-section-num">③</span>
+          수량 입력
+        </div>
+        <div class="qty-layout">
+          <div class="qty-inputs">
+            <div class="qty-row">
+              <div class="qty-field">
+                <div class="qty-label good">양품 수량</div>
+                <div class="qty-display focused" id="qty-good" tabindex="0" role="spinbutton" aria-label="양품 수량" aria-valuenow="28">28</div>
+              </div>
+              <div class="qty-field">
+                <div class="qty-label defect">불량 수량</div>
+                <div class="qty-display" id="qty-defect" tabindex="0" role="spinbutton" aria-label="불량 수량" aria-valuenow="2">2</div>
+              </div>
+            </div>
+            <div class="form-group" id="defect-reason-wrap">
+              <label for="defect-reason">불량 사유</label>
+              <select id="defect-reason">
+                <option value="">선택하세요</option>
+                <option value="기공" selected>기공</option>
+                <option value="균열">균열</option>
+                <option value="치수불량">치수불량</option>
+                <option value="외관불량">외관불량</option>
+                <option value="기타">기타</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 큰 키패드 -->
+          <div class="big-keypad" role="group" aria-label="숫자 키패드">
+            <button class="kp-btn" data-val="7" aria-label="7">7</button>
+            <button class="kp-btn" data-val="8" aria-label="8">8</button>
+            <button class="kp-btn" data-val="9" aria-label="9">9</button>
+            <button class="kp-btn" data-val="4" aria-label="4">4</button>
+            <button class="kp-btn" data-val="5" aria-label="5">5</button>
+            <button class="kp-btn" data-val="6" aria-label="6">6</button>
+            <button class="kp-btn" data-val="1" aria-label="1">1</button>
+            <button class="kp-btn" data-val="2" aria-label="2">2</button>
+            <button class="kp-btn" data-val="3" aria-label="3">3</button>
+            <button class="kp-btn kp-zero" data-val="0" aria-label="0">0</button>
+            <button class="kp-btn kp-del" data-val="del" aria-label="지우기">⌫</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 등록/초기화 버튼 -->
+      <div class="pop-actions">
+        <button class="btn-register" id="btn-submit-pop" onclick="submitRecord()">✓ 저장 (등록)</button>
+        <button class="btn-reset-pop" onclick="resetPop()">초기화</button>
+      </div>
+    </div>
+
+    <!-- ============================
+         탭 2: 실적현황
+         ============================ -->
+    <div id="tab-status" class="tab-panel" role="tabpanel">
+      <!-- 공정별 달성률 카드 -->
+      <div class="summary-cards" id="summary-cards">
+        <!-- JS로 렌더 -->
+      </div>
+
+      <!-- 필터 -->
+      <div class="filter-bar">
+        <label>기간
+          <select aria-label="기간 선택">
+            <option>오늘</option>
+            <option>이번 주</option>
+            <option>이번 달</option>
+          </select>
+        </label>
+        <label>공정
+          <select aria-label="공정 선택">
+            <option>전체</option>
+            <option>절단</option>
+            <option>용접</option>
+            <option>가공</option>
+            <option>조립</option>
+          </select>
+        </label>
+        <label>작업자
+          <select aria-label="작업자 선택">
+            <option>전체</option>
+            <option>김용접</option>
+            <option>이절단</option>
+            <option>박가공</option>
+          </select>
+        </label>
+        <button class="btn-refresh" onclick="toast.show('데이터를 새로고침했습니다', 'success')">새로고침</button>
+        <button style="padding:var(--space-2) var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-md);background:none;font-size:var(--font-size-sm);cursor:pointer;" onclick="toast.show('엑셀 내보내기 중…', 'info')">⬇ 내보내기</button>
+      </div>
+
+      <!-- 실적 테이블 -->
+      <div class="data-table-wrap">
+        <table class="data-table" id="records-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>LOT 번호</th>
+              <th>공정</th>
+              <th>설비</th>
+              <th>작업자</th>
+              <th>양품</th>
+              <th>불량</th>
+              <th>불량사유</th>
+              <th>등록시각</th>
+              <th>상태</th>
+            </tr>
+          </thead>
+          <tbody id="records-tbody">
+            <!-- JS로 렌더 -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============================
+         탭 3: 실시간 모니터링
+         ============================ -->
+    <div id="tab-monitor" class="tab-panel" role="tabpanel">
+      <!-- 위험 알람 배너 -->
+      <div class="alert-banner" role="alert" aria-live="assertive">
+        <span class="alert-icon">🔴</span>
+        <div class="alert-text">위험 — 용접로봇2 전류 280A 임계초과 (250A) / 레이저커팅2 온도 82℃ 임계초과 (80℃)</div>
+        <span class="alert-time">09:29</span>
+        <div class="alert-actions">
+          <button class="btn-ack" onclick="toast.show('경보를 확인했습니다', 'success')">확인</button>
+          <button class="btn-goto" onclick="switchTab('monitor')">이동</button>
+        </div>
+      </div>
+
+      <!-- 모니터링 헤더 -->
+      <div class="monitor-header">
+        <div style="display:flex;align-items:center;gap:var(--space-3);">
+          <label style="font-size:var(--font-size-sm);">설비 선택:
+            <select style="margin-left:var(--space-2);" aria-label="모니터링 설비 선택">
+              <option>용접로봇2 (WELD-02) ▾</option>
+              <option>용접로봇1 (WELD-01)</option>
+              <option>레이저커팅1 (LASER-01)</option>
+            </select>
+          </label>
+        </div>
+        <div class="connection-status">
+          <span class="conn-dot"></span>
+          <span>통신 정상 · 마지막 수신 09:30:01</span>
+          <span style="margin-left:var(--space-3);">⚙ 임계값 설정</span>
+        </div>
+      </div>
+
+      <!-- 설비 현황 그리드 -->
+      <div class="equipment-grid" id="equipment-grid">
+        <!-- JS로 렌더 -->
+      </div>
+
+      <!-- 하단: 센서 게이지 + 경보 이력 -->
+      <div class="monitor-lower">
+        <!-- 센서 게이지 -->
+        <div class="sensor-panel">
+          <div class="sensor-panel-title">IoT 실시간 데이터 — 용접로봇2 (WELD-02)</div>
+          <div class="sensor-gauges">
+            <!-- 전류 -->
+            <div class="gauge-card">
+              <div class="gauge-metric">전류 (A)</div>
+              <div class="gauge-value-big critical" aria-label="전류 280암페어, 임계 250 초과">280</div>
+              <div class="gauge-bar-bg">
+                <div class="gauge-bar-fill util-critical" style="width:100%;"></div>
+                <div class="gauge-threshold" style="left:89%;" aria-hidden="true"></div>
+              </div>
+              <div class="gauge-status-text critical">🔴 위험 — 초과</div>
+              <div class="gauge-limit">임계: 250A</div>
+            </div>
+            <!-- 전압 -->
+            <div class="gauge-card">
+              <div class="gauge-metric">전압 (V)</div>
+              <div class="gauge-value-big normal" aria-label="전압 28볼트, 정상">28</div>
+              <div class="gauge-bar-bg">
+                <div class="gauge-bar-fill util-normal" style="width:56%;"></div>
+              </div>
+              <div class="gauge-status-text normal">🟢 정상</div>
+              <div class="gauge-limit">범위: 20~30V</div>
+            </div>
+            <!-- 온도 -->
+            <div class="gauge-card">
+              <div class="gauge-metric">온도 (℃)</div>
+              <div class="gauge-value-big warning" aria-label="온도 71도, 주의 수준">71</div>
+              <div class="gauge-bar-bg">
+                <div class="gauge-bar-fill util-warning" style="width:81%;"></div>
+                <div class="gauge-threshold" style="left:90%;" aria-hidden="true"></div>
+              </div>
+              <div class="gauge-status-text warning">🟡 주의</div>
+              <div class="gauge-limit">임계: 80℃</div>
+            </div>
+            <!-- 속도 -->
+            <div class="gauge-card">
+              <div class="gauge-metric">용접속도 (m/min)</div>
+              <div class="gauge-value-big normal" aria-label="용접속도 1.2미터퍼분, 정상">1.2</div>
+              <div class="gauge-bar-bg">
+                <div class="gauge-bar-fill util-normal" style="width:60%;"></div>
+              </div>
+              <div class="gauge-status-text normal">🟢 정상</div>
+              <div class="gauge-limit">범위: 0.8~1.5 m/min</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 경보 이력 -->
+        <div class="alarm-log" aria-label="경보 이력">
+          <div class="alarm-log-title">경보 이력</div>
+          <div id="alarm-list">
+            <!-- JS로 렌더 -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================
+         탭 4: 작업조건
+         ============================ -->
+    <div id="tab-condition" class="tab-panel" role="tabpanel">
+      <div style="margin-bottom:var(--space-5);display:flex;align-items:center;gap:var(--space-4);">
+        <label>공정:
+          <select style="margin-left:var(--space-2);">
+            <option>용접</option><option>절단</option><option>가공</option>
+          </select>
+        </label>
+        <label>조인트:
+          <select style="margin-left:var(--space-2);">
+            <option>맞대기</option><option>필렛</option>
+          </select>
+        </label>
+        <button style="margin-left:auto;padding:var(--space-2) var(--space-4);background:var(--color-primary);color:#fff;border:none;border-radius:var(--radius-md);cursor:pointer;" onclick="toast.show('WPS/PQR 문서 뷰어 열림', 'info')">WPS/PQR 문서 ▾</button>
+      </div>
+
+      <!-- 표준 vs 실측 비교 -->
+      <div class="data-table-wrap" style="margin-bottom:var(--space-5);">
+        <div style="padding:var(--space-4) var(--space-5);font-size:var(--font-size-sm);font-weight:600;border-bottom:1px solid var(--color-border);">표준 vs 실측 비교 — 용접 맞대기 (WPS-001)</div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>항목</th><th>표준값</th><th>허용오차</th><th>실측 (평균)</th><th>판정</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>전류</td><td>250 A</td><td>±10</td><td>262 A</td>
+              <td><span class="badge-warning">🔴 초과 (+12)</span></td>
+            </tr>
+            <tr>
+              <td>전압</td><td>28 V</td><td>±2</td><td>28.3 V</td>
+              <td><span class="badge-normal">🟢 정상</span></td>
+            </tr>
+            <tr>
+              <td>용접속도</td><td>1.2 m/min</td><td>±0.2</td><td>1.15 m/min</td>
+              <td><span class="badge-normal">🟢 정상</span></td>
+            </tr>
+            <tr>
+              <td>입열량</td><td>1.2 kJ/mm</td><td>±0.1</td><td>1.31 kJ/mm</td>
+              <td><span class="badge-warning">🟡 주의 (+0.11)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- WPS/PQR 목록 -->
+      <div class="data-table-wrap">
+        <div style="padding:var(--space-4) var(--space-5);font-size:var(--font-size-sm);font-weight:600;border-bottom:1px solid var(--color-border);">WPS/PQR 목록</div>
+        <table class="data-table">
+          <thead>
+            <tr><th>WPS 번호</th><th>PQR 번호</th><th>조인트</th><th>재질</th><th>상태</th><th>버전</th><th>관리</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>WPS-001</td><td>PQR-001</td><td>맞대기</td><td>SS400</td>
+              <td><span class="badge-normal">✅ 승인</span></td><td>v2</td>
+              <td><button style="padding:2px 8px;background:none;border:1px solid var(--color-border);border-radius:var(--radius-sm);font-size:var(--font-size-xs);cursor:pointer;" onclick="toast.show('WPS-001 문서 뷰어', 'info')">보기</button></td>
+            </tr>
+            <tr>
+              <td>WPS-002</td><td>PQR-002</td><td>필렛</td><td>STS304</td>
+              <td><span class="badge-warning">📝 검토중</span></td><td>v1</td>
+              <td><button style="padding:2px 8px;background:none;border:1px solid var(--color-border);border-radius:var(--radius-sm);font-size:var(--font-size-xs);cursor:pointer;" onclick="toast.show('WPS-002 문서 뷰어', 'info')">보기</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============================
+         탭 5: 이력
+         ============================ -->
+    <div id="tab-history" class="tab-panel" role="tabpanel">
+      <div class="filter-bar" style="margin-bottom:var(--space-5);">
+        <label>LOT 번호:
+          <div class="input-with-btn" style="display:inline-flex;margin-left:var(--space-2);">
+            <select>
+              <option>LOT-2026-0512</option>
+              <option>LOT-2026-0511</option>
+            </select>
+            <button class="scan-btn" onclick="toast.show('QR 스캔', 'info')">📷 스캔</button>
+          </div>
+        </label>
+      </div>
+
+      <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-5);margin-bottom:var(--space-5);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-2);">
+          <div style="font-size:var(--font-size-sm);font-weight:600;">LOT-2026-0512 — 반응기 본체 (현재: 용접 진행중)</div>
+        </div>
+        <!-- 타임라인 시각화 -->
+        <div style="display:flex;align-items:center;gap:0;margin:var(--space-5) 0;overflow-x:auto;padding:var(--space-2) 0;">
+          <div style="text-align:center;min-width:80px;">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--color-normal);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:18px;">✓</div>
+            <div style="font-size:var(--font-size-xs);margin-top:var(--space-2);font-weight:600;">입고</div>
+            <div style="font-size:10px;color:var(--color-text-muted);">08:00</div>
+          </div>
+          <div style="flex:1;height:3px;background:var(--color-normal);min-width:40px;"></div>
+          <div style="text-align:center;min-width:80px;">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--color-normal);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:18px;">✓</div>
+            <div style="font-size:var(--font-size-xs);margin-top:var(--space-2);font-weight:600;">절단</div>
+            <div style="font-size:10px;color:var(--color-text-muted);">08:40</div>
+            <div style="font-size:10px;color:var(--color-text-muted);">체류 0.7h</div>
+          </div>
+          <div style="flex:1;height:3px;background:var(--color-warning);min-width:40px;"></div>
+          <div style="text-align:center;min-width:80px;">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--color-critical);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:18px;animation:pulse 1.5s infinite;">⚠</div>
+            <div style="font-size:var(--font-size-xs);margin-top:var(--space-2);font-weight:700;color:var(--color-critical);">용접</div>
+            <div style="font-size:10px;color:var(--color-critical);">09:10~</div>
+            <div style="font-size:10px;color:var(--color-critical);font-weight:600;">체류 4.2h 🔴</div>
+          </div>
+          <div style="flex:1;height:3px;background:var(--color-border);min-width:40px;"></div>
+          <div style="text-align:center;min-width:80px;opacity:.5;">
+            <div style="width:36px;height:36px;border-radius:50%;border:2px dashed var(--color-border);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:18px;color:var(--color-text-muted);">◌</div>
+            <div style="font-size:var(--font-size-xs);margin-top:var(--space-2);">가공</div>
+            <div style="font-size:10px;color:var(--color-text-muted);">대기</div>
+          </div>
+          <div style="flex:1;height:3px;background:var(--color-border);min-width:40px;"></div>
+          <div style="text-align:center;min-width:80px;opacity:.5;">
+            <div style="width:36px;height:36px;border-radius:50%;border:2px dashed var(--color-border);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:18px;color:var(--color-text-muted);">◌</div>
+            <div style="font-size:var(--font-size-xs);margin-top:var(--space-2);">조립</div>
+            <div style="font-size:10px;color:var(--color-text-muted);">대기</div>
+          </div>
+          <div style="flex:1;height:3px;background:var(--color-border);min-width:40px;"></div>
+          <div style="text-align:center;min-width:80px;opacity:.5;">
+            <div style="width:36px;height:36px;border-radius:50%;border:2px dashed var(--color-border);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:18px;color:var(--color-text-muted);">◌</div>
+            <div style="font-size:var(--font-size-xs);margin-top:var(--space-2);">검사</div>
+            <div style="font-size:10px;color:var(--color-text-muted);">대기</div>
+          </div>
+        </div>
+        <div style="padding:var(--space-3) var(--space-4);background:#FEF2F2;border-radius:var(--radius-md);border:1px solid #FECACA;">
+          <span style="font-size:var(--font-size-sm);color:var(--color-critical);font-weight:600;">🔴 병목 감지: 용접 체류시간 4.2h — 기준(2h) 초과. 원인 추정: 전류 조건 편차 + 대기</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================
+         탭 6: 분석
+         ============================ -->
+    <div id="tab-analysis" class="tab-panel" role="tabpanel">
+      <div class="filter-bar">
+        <label>기간: <input type="date" value="2026-05-01"> ~ <input type="date" value="2026-05-28"></label>
+        <label>공정: <select><option>용접</option><option>전체</option></select></label>
+        <label>설비: <select><option>전체</option><option>WELD-02</option></select></label>
+        <button style="margin-left:auto;padding:var(--space-2) var(--space-4);background:var(--color-critical);color:#fff;border:none;border-radius:var(--radius-md);font-size:var(--font-size-sm);cursor:pointer;" onclick="toast.show('PDF 생성 중…', 'info')">PDF 출력</button>
+        <button style="padding:var(--space-2) var(--space-4);background:var(--color-normal);color:#fff;border:none;border-radius:var(--radius-md);font-size:var(--font-size-sm);cursor:pointer;" onclick="toast.show('Excel 다운로드 중…', 'info')">Excel 출력</button>
+      </div>
+
+      <!-- 요약 카드 -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr) 1fr;gap:var(--space-4);margin-bottom:var(--space-5);">
+        <div class="summary-card normal" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-4);">
+          <div style="font-size:var(--font-size-xs);color:var(--color-text-muted);">수율</div>
+          <div style="font-size:var(--font-size-3xl);font-weight:800;color:var(--color-normal);">96.8%</div>
+        </div>
+        <div class="summary-card warning" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-4);">
+          <div style="font-size:var(--font-size-xs);color:var(--color-text-muted);">불량률</div>
+          <div style="font-size:var(--font-size-3xl);font-weight:800;color:var(--color-warning);">2.3%</div>
+        </div>
+        <div class="summary-card" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-4);">
+          <div style="font-size:var(--font-size-xs);color:var(--color-text-muted);">주요 병목</div>
+          <div style="font-size:var(--font-size-xl);font-weight:800;color:var(--color-critical);">용접</div>
+        </div>
+        <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-4);">
+          <div style="font-size:var(--font-size-xs);color:var(--color-text-muted);margin-bottom:var(--space-2);font-weight:600;">개선 우선순위</div>
+          <ol style="margin:0;padding-left:var(--space-5);font-size:var(--font-size-xs);line-height:1.8;color:var(--color-text-secondary);">
+            <li>용접 전류 상한 재설정 (영향↑)</li>
+            <li>용접 대기시간 단축</li>
+            <li>가공 표준 재검토</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- 불량 분포 -->
+      <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-5);">
+        <div style="font-size:var(--font-size-sm);font-weight:600;margin-bottom:var(--space-4);">불량 유형 분포 (이번 달)</div>
+        <div style="display:flex;flex-direction:column;gap:var(--space-3);">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:var(--font-size-xs);margin-bottom:4px;"><span>기공</span><span style="font-weight:600;">41%</span></div>
+            <div style="height:8px;background:var(--color-border);border-radius:var(--radius-full);"><div style="width:41%;height:100%;background:var(--color-critical);border-radius:var(--radius-full);"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:var(--font-size-xs);margin-bottom:4px;"><span>균열</span><span style="font-weight:600;">22%</span></div>
+            <div style="height:8px;background:var(--color-border);border-radius:var(--radius-full);"><div style="width:22%;height:100%;background:var(--color-warning);border-radius:var(--radius-full);"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:var(--font-size-xs);margin-bottom:4px;"><span>치수불량</span><span style="font-weight:600;">18%</span></div>
+            <div style="height:8px;background:var(--color-border);border-radius:var(--radius-full);"><div style="width:18%;height:100%;background:var(--color-primary-light);border-radius:var(--radius-full);"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:var(--font-size-xs);margin-bottom:4px;"><span>기타</span><span style="font-weight:600;">19%</span></div>
+            <div style="height:8px;background:var(--color-border);border-radius:var(--radius-full);"><div style="width:19%;height:100%;background:var(--color-disabled);border-radius:var(--radius-full);"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="../scripts/app.js"></script>
+<script>
+/* ── 공정관리 페이지 스크립트 ── */
+
+let activeQtyField = 'good';
+const qtyValues = { good: '28', defect: '2' };
+
+/* 서브탭 전환 */
+function switchTab(name) {
+  document.querySelectorAll('.sub-tab').forEach(t => {
+    t.classList.remove('active');
+    t.setAttribute('aria-selected', 'false');
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+  const tab = document.querySelector(`[data-tab="${name}"]`);
+  const panel = document.getElementById(`tab-${name}`);
+  if (tab) { tab.classList.add('active'); tab.setAttribute('aria-selected', 'true'); }
+  if (panel) panel.classList.add('active');
+}
+
+document.querySelectorAll('.sub-tab').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+/* 공정 버튼 선택 */
+document.querySelectorAll('.process-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.process-btn').forEach(b => {
+      b.classList.remove('selected');
+      b.setAttribute('aria-pressed', 'false');
+    });
+    btn.classList.add('selected');
+    btn.setAttribute('aria-pressed', 'true');
+  });
+});
+
+/* 수량 필드 포커스 */
+document.getElementById('qty-good').addEventListener('click', () => {
+  activeQtyField = 'good';
+  document.getElementById('qty-good').classList.add('focused');
+  document.getElementById('qty-defect').classList.remove('focused');
+});
+document.getElementById('qty-defect').addEventListener('click', () => {
+  activeQtyField = 'defect';
+  document.getElementById('qty-defect').classList.add('focused');
+  document.getElementById('qty-good').classList.remove('focused');
+});
+
+/* 키패드 */
+document.querySelectorAll('.kp-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const val = btn.dataset.val;
+    const el = document.getElementById(`qty-${activeQtyField}`);
+    if (val === 'del') {
+      qtyValues[activeQtyField] = qtyValues[activeQtyField].slice(0, -1) || '0';
+    } else {
+      if (qtyValues[activeQtyField] === '0') {
+        qtyValues[activeQtyField] = val;
+      } else {
+        if (qtyValues[activeQtyField].length < 4) {
+          qtyValues[activeQtyField] += val;
+        }
+      }
+    }
+    el.textContent = qtyValues[activeQtyField];
+    el.setAttribute('aria-valuenow', qtyValues[activeQtyField]);
+  });
+});
+
+/* 실적 등록 */
+function submitRecord() {
+  const process = document.querySelector('.process-btn.selected')?.dataset.process || '-';
+  const good = parseInt(qtyValues.good) || 0;
+  const defect = parseInt(qtyValues.defect) || 0;
+  if (good + defect === 0) {
+    toast.show('수량을 입력해주세요', 'error');
+    return;
+  }
+  const count = parseInt(document.getElementById('today-count').textContent);
+  document.getElementById('today-count').textContent = count + 1;
+  toast.show(`${process} 실적 등록 완료 — 양품 ${good}개 / 불량 ${defect}개`, 'success');
+  setTimeout(resetPop, 500);
+}
+
+function resetPop() {
+  qtyValues.good = '0';
+  qtyValues.defect = '0';
+  document.getElementById('qty-good').textContent = '0';
+  document.getElementById('qty-defect').textContent = '0';
+}
+
+/* JSON 로드 후 렌더 */
+fetch('../data/process.json')
+  .then(r => r.json())
+  .then(data => {
+    renderSummaryCards(data.summaryByProcess);
+    renderRecordsTable(data.records);
+    renderEquipmentGrid(data.equipment);
+    renderAlarmList(data.alarms);
+  })
+  .catch(() => {
+    /* fallback: 데이터 없을 때 빈 상태 */
+  });
+
+function renderSummaryCards(items) {
+  const wrap = document.getElementById('summary-cards');
+  if (!wrap || !items) return;
+  wrap.innerHTML = items.map(item => `
+    <div class="summary-card ${item.status}">
+      <div class="process-name">${item.process}</div>
+      <div class="rate">${item.rate}%</div>
+      <div class="rate-bar-bg"><div class="rate-bar-fill" style="width:${item.rate}%;"></div></div>
+      <div class="target-actual"><span>목표 ${item.target}</span><span>실적 ${item.actual}</span></div>
+    </div>
+  `).join('');
+}
+
+function renderRecordsTable(records) {
+  const tbody = document.getElementById('records-tbody');
+  if (!tbody || !records) return;
+  tbody.innerHTML = records.map(r => `
+    <tr>
+      <td>${r.id}</td>
+      <td><code style="font-size:var(--font-size-xs);">${r.lot}</code></td>
+      <td>${r.process}</td>
+      <td>${r.equipment}</td>
+      <td>${r.worker}</td>
+      <td style="font-weight:600;color:var(--color-normal);">${r.good}</td>
+      <td class="${r.defect > 0 ? 'defect-count' : ''}">${r.defect}</td>
+      <td>${r.defectReason || '-'}</td>
+      <td style="color:var(--color-text-muted);">${r.time}</td>
+      <td><span class="${r.status === 'normal' ? 'badge-normal' : 'badge-warning'}">${r.status === 'normal' ? '🟢 정상' : '🟡 주의'}</span></td>
+    </tr>
+  `).join('');
+}
+
+function renderEquipmentGrid(equipment) {
+  const grid = document.getElementById('equipment-grid');
+  if (!grid || !equipment) return;
+  grid.innerHTML = equipment.map(eq => {
+    const utilClass = eq.status === 'critical' ? 'util-critical' : eq.status === 'warning' ? 'util-warning' : 'util-normal';
+    return `
+      <div class="equip-card ${eq.status}">
+        <div class="equip-card-header">
+          <div class="equip-name">${eq.name}</div>
+          <span class="status-badge ${eq.status}">${eq.status === 'normal' ? '🟢 정상' : eq.status === 'warning' ? '🟡 주의' : '🔴 위험'}</span>
+        </div>
+        <div class="utilization-label">가동률</div>
+        <div class="utilization-bar-bg">
+          <div class="utilization-bar-fill ${utilClass}" style="width:${eq.utilization}%;"></div>
+        </div>
+        <div class="utilization-value">${eq.utilization}%</div>
+        ${eq.alarm ? `<div class="equip-alarm-text">⚠ ${eq.alarm}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderAlarmList(alarms) {
+  const list = document.getElementById('alarm-list');
+  if (!list || !alarms) return;
+  list.innerHTML = alarms.map(a => `
+    <div class="alarm-item">
+      <div class="alarm-severity-dot ${a.severity}"></div>
+      <div class="alarm-msg">
+        <div class="alarm-equip">${a.equipmentName}</div>
+        <div class="alarm-desc">${a.message}</div>
+      </div>
+      <div class="alarm-meta">
+        <div class="alarm-time">${a.time}</div>
+        <div>${a.ack ? '<span class="alarm-ack-badge">확인됨</span>' : '<span class="alarm-unack-badge">미확인</span>'}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* 시계 */
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const el = document.getElementById('current-time');
+  if (el) el.textContent = `${h}:${m}`;
+}
+setInterval(updateClock, 60000);
+updateClock();
+
+/* 자동갱신 토글 */
+document.getElementById('auto-refresh')?.addEventListener('change', function() {
+  document.getElementById('refresh-label').textContent = this.checked ? 'ON' : 'OFF';
+  toast.show(`자동갱신 ${this.checked ? '켜짐' : '꺼짐'}`, 'info');
+});
+</script>
+</body>
+</html>

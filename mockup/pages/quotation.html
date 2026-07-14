@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>수주견적AI관리 — 경동글로벌텍 MES</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    /* ── 모듈 3 전용 스타일 ── */
+
+    /* 스텝퍼 */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: var(--space-6);
+      padding: var(--space-4) var(--space-5);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex: 1;
+      font-size: var(--font-size-xs);
+      color: var(--color-text-muted);
+      font-weight: 500;
+    }
+    .step-item.active { color: var(--color-primary); }
+    .step-item.done { color: var(--color-normal); }
+    .step-num {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: var(--font-size-xs); font-weight: 700;
+      background: var(--color-border); color: var(--color-text-muted);
+      flex-shrink: 0;
+    }
+    .step-item.active .step-num { background: var(--color-primary); color: white; }
+    .step-item.done .step-num { background: var(--color-normal); color: white; }
+    .step-connector {
+      flex: 1; height: 2px; background: var(--color-border);
+      margin: 0 var(--space-2);
+    }
+    .step-connector.done { background: var(--color-normal); }
+
+    /* 정확도 배지 */
+    .accuracy-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: var(--font-size-xs); font-weight: 700;
+      white-space: nowrap;
+    }
+    .accuracy-badge.normal  { background: #DCFCE7; color: #166534; }
+    .accuracy-badge.warning { background: #FEF9C3; color: #854D0E; }
+    .accuracy-badge.analyzing { background: #F3F4F6; color: #6B7280; }
+    .accuracy-badge.rejected  { background: #FEE2E2; color: #991B1B; }
+
+    /* 업로드 드롭존 */
+    .dropzone {
+      border: 2px dashed var(--color-border-strong);
+      border-radius: var(--radius-lg);
+      padding: var(--space-12) var(--space-8);
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition-base);
+      background: var(--color-bg);
+    }
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--color-primary);
+      background: #EFF6FF;
+    }
+    .dropzone-icon { font-size: 48px; margin-bottom: var(--space-4); }
+    .dropzone-title {
+      font-size: var(--font-size-lg); font-weight: 600;
+      color: var(--color-text-primary); margin-bottom: var(--space-2);
+    }
+    .dropzone-hint { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+    .dropzone-divider {
+      display: flex; align-items: center; gap: var(--space-3);
+      margin: var(--space-4) 0;
+      color: var(--color-text-muted); font-size: var(--font-size-sm);
+    }
+    .dropzone-divider::before,
+    .dropzone-divider::after { content: ''; flex: 1; height: 1px; background: var(--color-border); }
+
+    /* 업로드 파일 진행 */
+    .upload-file-row {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      margin-top: var(--space-3);
+    }
+    .upload-file-name { font-size: var(--font-size-sm); font-weight: 500; flex: 1; }
+    .upload-file-meta { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+
+    /* 원가 구성 테이블 */
+    .cost-table th,
+    .cost-table td { padding: var(--space-2) var(--space-3); font-size: var(--font-size-sm); }
+    .cost-table .ai-mark { color: var(--color-info); font-size: var(--font-size-xs); }
+    .cost-table .human-mark { color: var(--color-warning); font-size: var(--font-size-xs); }
+    .cost-table .subtotal-row td { border-top: 2px solid var(--color-border); font-weight: 600; }
+    .cost-table .total-row td { border-top: 2px solid var(--color-primary); font-weight: 700; font-size: var(--font-size-base); }
+
+    /* 이윤율 스테퍼 */
+    .profit-stepper {
+      display: flex; align-items: center; gap: var(--space-2);
+    }
+    .profit-stepper .profit-val {
+      min-width: 56px; text-align: center;
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-weight: 700; font-size: var(--font-size-base);
+    }
+    .profit-stepper button {
+      width: 28px; height: 28px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      cursor: pointer; font-size: 16px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      transition: background var(--transition-fast);
+    }
+    .profit-stepper button:hover { background: var(--color-bg); }
+
+    /* 유사 사례 카드 */
+    .similar-case-card {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-2);
+      background: var(--color-bg);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .similar-case-card:hover { border-color: var(--color-primary); background: #EFF6FF; }
+    .similar-similarity {
+      display: inline-block; padding: 2px 8px;
+      background: #DBEAFE; color: var(--color-info);
+      border-radius: var(--radius-full);
+      font-size: var(--font-size-xs); font-weight: 700;
+    }
+
+    /* SHAP 막대 차트 */
+    .shap-bar-row {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .shap-bar-row:last-child { border-bottom: none; }
+    .shap-factor { width: 160px; font-size: var(--font-size-sm); color: var(--color-text-secondary); flex-shrink: 0; }
+    .shap-bar-track { flex: 1; height: 18px; background: var(--color-bg); border-radius: var(--radius-full); overflow: hidden; }
+    .shap-bar-fill { height: 100%; border-radius: var(--radius-full); transition: width 0.6s ease; }
+    .shap-bar-fill.up   { background: #FCA5A5; }
+    .shap-bar-fill.down { background: #86EFAC; }
+    .shap-val { min-width: 80px; text-align: right; font-size: var(--font-size-xs); font-weight: 600; }
+    .shap-val.up   { color: var(--color-critical); }
+    .shap-val.down { color: var(--color-normal); }
+
+    /* 분석 진행 상태 */
+    .analysis-step-row {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-2);
+      background: var(--color-bg);
+    }
+    .analysis-step-row.done  { background: #F0FDF4; }
+    .analysis-step-row.active { background: #EFF6FF; }
+    .analysis-step-icon { font-size: 20px; flex-shrink: 0; }
+    .analysis-step-label { font-size: var(--font-size-sm); font-weight: 600; flex: 1; }
+    .analysis-step-detail { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+
+    /* 상세 패널 (테이블 클릭 시) */
+    .detail-panel {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      margin-top: var(--space-5);
+      box-shadow: var(--shadow-md);
+      display: none;
+    }
+    .detail-panel.visible { display: block; }
+
+    /* 테이블 행 — 선택 상태 */
+    tbody tr.selected { background: #EFF6FF; }
+
+    /* 하단 요약 바 */
+    .table-summary {
+      padding: var(--space-3) var(--space-5);
+      background: var(--color-bg);
+      border-top: 1px solid var(--color-border);
+      font-size: var(--font-size-sm); color: var(--color-text-muted);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .table-summary strong { color: var(--color-text-secondary); font-weight: 600; }
+
+    /* AI Agent 플로팅 버튼 */
+    .ai-fab {
+      position: fixed; bottom: var(--space-8); right: var(--space-8);
+      background: var(--color-primary); color: white;
+      border-radius: var(--radius-full);
+      padding: var(--space-3) var(--space-5);
+      font-size: var(--font-size-sm); font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      cursor: pointer; border: none;
+      display: flex; align-items: center; gap: var(--space-2);
+      z-index: 50;
+      transition: all var(--transition-base);
+    }
+    .ai-fab:hover { background: var(--color-primary-dark); transform: translateY(-2px); }
+
+    /* 두 컬럼 레이아웃 */
+    .two-col-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: var(--space-5);
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .two-col-layout { grid-template-columns: 1fr; }
+    }
+
+    .section-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      box-shadow: var(--shadow-sm);
+    }
+    .section-card-title {
+      font-size: var(--font-size-base); font-weight: 700;
+      margin-bottom: var(--space-4);
+      display: flex; align-items: center; gap: var(--space-2);
+    }
+
+    /* 경고 인라인 */
+    .inline-warning {
+      display: flex; align-items: center; gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      background: #FEF9C3; border: 1px solid #FDE047;
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-xs); color: #854D0E;
+      margin-top: var(--space-2);
+    }
+
+    .total-row-highlight {
+      background: #EFF6FF;
+    }
+
+    .locked-row { opacity: 0.6; cursor: default; }
+    .locked-row:hover { background: transparent; }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- GNB -->
+  <header class="gnb">
+    <a href="index.html" class="gnb-logo">⚙️ 경동글로벌텍 MES</a>
+    <div class="gnb-search">
+      <span class="icon">🔍</span>
+      <input type="search" placeholder="LOT번호, 주문번호, 도면번호 검색…">
+    </div>
+    <div class="gnb-actions">
+      <div class="gnb-alarm-badge">🔴 위험 2건</div>
+      <button class="gnb-icon-btn">🔔<span class="gnb-badge">3</span></button>
+      <button class="gnb-user">
+        <div class="gnb-user-avatar">영</div>
+        영업 김OO ▾
+      </button>
+      <button class="gnb-icon-btn" data-theme-toggle>🌙</button>
+    </div>
+  </header>
+
+  <!-- LNB -->
+  <nav class="lnb">
+    <a href="dashboard.html" class="lnb-item"><span class="lnb-icon">📊</span><span>AI 대시보드</span></a>
+    <a href="inventory.html" class="lnb-item"><span class="lnb-icon">📦</span><span>입고재고관리</span></a>
+    <a href="quotation.html" class="lnb-item active"><span class="lnb-icon">💰</span><span>수주견적AI</span></a>
+    <a href="shipment.html" class="lnb-item"><span class="lnb-icon">🚚</span><span>출하물류</span></a>
+    <a href="process.html" class="lnb-item"><span class="lnb-icon">⚙️</span><span>공정관리</span></a>
+    <a href="admin.html" class="lnb-item"><span class="lnb-icon">👤</span><span>사용자/시스템</span></a>
+    <a href="master.html" class="lnb-item"><span class="lnb-icon">📋</span><span>기준정보</span></a>
+    <a href="data-mgmt.html" class="lnb-item"><span class="lnb-icon">🗄️</span><span>데이터관리</span></a>
+    <a href="ai-agent.html" class="lnb-item"><span class="lnb-icon">🤖</span><span>AI Agent</span></a>
+    <a href="kpi.html" class="lnb-item"><span class="lnb-icon">📈</span><span>KPI 관리</span></a>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="content">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">수주견적AI관리</h1>
+        <p class="page-subtitle">CAD 도면 업로드 → AI 자동 견적 · BOM 생성 · 승인 워크플로우</p>
+      </div>
+      <div style="display:flex;gap:var(--space-3);align-items:center;">
+        <button class="btn btn-secondary btn-sm" onclick="showShapPanel()">📊 ML 성능</button>
+        <button class="btn btn-primary" onclick="openNewQuotationModal()">+ 새 견적</button>
+      </div>
+    </div>
+
+    <!-- 견적 목록 뷰 (S1) -->
+    <div id="view-list">
+
+      <!-- Alert Banner -->
+      <div class="alert-banner">
+        <span class="alert-icon">⚠️</span>
+        <span class="alert-text">Q-2405-2 (DWG-B-007) — AI 정확도 ±9.2%: 목표 ±5% 초과. 검토가 권장됩니다.</span>
+        <div class="alert-actions">
+          <button class="btn btn-sm btn-danger" onclick="selectRow('Q-2405-2')">검토하기</button>
+        </div>
+      </div>
+
+      <!-- 필터 바 -->
+      <div class="filter-bar">
+        <div class="filter-search">
+          <span class="icon">🔍</span>
+          <input type="text" placeholder="도면번호, 고객명 검색…" id="search-input" oninput="filterTable()">
+        </div>
+        <div class="filter-sep"></div>
+        <span style="font-size:var(--font-size-sm);color:var(--color-text-muted);">상태</span>
+        <select class="select" style="width:auto;" id="status-filter" onchange="filterTable()">
+          <option value="">전체</option>
+          <option value="draft">작성</option>
+          <option value="submitted">제출</option>
+          <option value="approved">승인</option>
+          <option value="rejected">반려</option>
+        </select>
+        <div class="filter-sep"></div>
+        <span style="font-size:var(--font-size-sm);color:var(--color-text-muted);">기간</span>
+        <select class="select" style="width:auto;">
+          <option>이번달</option>
+          <option>지난달</option>
+          <option>3개월</option>
+        </select>
+        <div class="ml-auto">
+          <button class="btn btn-primary" onclick="openNewQuotationModal()">+ 새 견적</button>
+        </div>
+      </div>
+
+      <!-- 견적 목록 테이블 -->
+      <div class="table-wrapper">
+        <table id="quotation-table">
+          <thead>
+            <tr>
+              <th>견적번호</th>
+              <th>도면번호</th>
+              <th>고객</th>
+              <th>총액 (천원)</th>
+              <th>AI 정확도</th>
+              <th>상태</th>
+              <th>액션</th>
+            </tr>
+          </thead>
+          <tbody id="quotation-tbody">
+            <!-- JS로 렌더링 -->
+          </tbody>
+        </table>
+        <div class="table-summary" id="table-summary"></div>
+        <div class="pagination">
+          <span class="pagination-info">총 5건</span>
+          <div class="pagination-pages">
+            <button class="page-btn active">1</button>
+            <button class="page-btn">2</button>
+            <button class="page-btn">3</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 상세 패널 (행 클릭 시 노출) -->
+      <div class="detail-panel" id="detail-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-5);">
+          <h2 style="font-size:var(--font-size-lg);font-weight:700;" id="detail-title">견적 상세</h2>
+          <button class="btn btn-secondary btn-sm" onclick="closeDetail()">✕ 닫기</button>
+        </div>
+
+        <!-- 6단계 스텝퍼 (상세 뷰에서 현황 표시) -->
+        <div class="stepper" id="detail-stepper" style="margin-bottom:var(--space-5);">
+          <div class="step-item done">
+            <span class="step-num">✓</span>
+            <span class="step-label">업로드</span>
+          </div>
+          <div class="step-connector done"></div>
+          <div class="step-item done">
+            <span class="step-num">✓</span>
+            <span class="step-label">AI분석</span>
+          </div>
+          <div class="step-connector done"></div>
+          <div class="step-item done">
+            <span class="step-num">✓</span>
+            <span class="step-label">검토</span>
+          </div>
+          <div class="step-connector done"></div>
+          <div class="step-item active">
+            <span class="step-num">4</span>
+            <span class="step-label">견적/BOM</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-item">
+            <span class="step-num">5</span>
+            <span class="step-label">승인</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-item">
+            <span class="step-num">6</span>
+            <span class="step-label">출력</span>
+          </div>
+        </div>
+
+        <div class="two-col-layout">
+
+          <!-- 원가 구성 -->
+          <div>
+            <div class="section-card">
+              <div class="section-card-title">
+                💰 원가 구성
+                <span style="font-size:var(--font-size-xs);color:var(--color-text-muted);font-weight:400;">🤖=AI산출 ✎=사람보정</span>
+              </div>
+              <div class="table-wrapper" style="margin-bottom:var(--space-3);">
+                <table class="cost-table">
+                  <thead>
+                    <tr>
+                      <th>공정</th>
+                      <th style="text-align:right;">수량</th>
+                      <th style="text-align:right;">단가(천원)</th>
+                      <th style="text-align:right;">금액(천원)</th>
+                      <th>출처</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cost-tbody">
+                    <tr>
+                      <td>재료(SUS304)</td>
+                      <td style="text-align:right;">1</td>
+                      <td style="text-align:right;">
+                        <input type="number" value="4200" style="width:80px;text-align:right;" class="input" onchange="recalcTotal()">
+                      </td>
+                      <td style="text-align:right;" id="line-material">4,200</td>
+                      <td><span class="ai-mark">🤖 AI</span></td>
+                    </tr>
+                    <tr>
+                      <td>레이저 커팅</td>
+                      <td style="text-align:right;">12</td>
+                      <td style="text-align:right;">
+                        <input type="number" value="35" style="width:80px;text-align:right;" class="input" onchange="recalcTotal()">
+                      </td>
+                      <td style="text-align:right;" id="line-laser">420</td>
+                      <td><span class="ai-mark">🤖 AI</span></td>
+                    </tr>
+                    <tr>
+                      <td>용접</td>
+                      <td style="text-align:right;">8</td>
+                      <td style="text-align:right;">
+                        <input type="number" value="60" style="width:80px;text-align:right;" class="input" onchange="recalcTotal()">
+                      </td>
+                      <td style="text-align:right;" id="line-welding">480</td>
+                      <td><span class="human-mark">✎ 보정</span></td>
+                    </tr>
+                    <tr>
+                      <td>가공/밀링</td>
+                      <td style="text-align:right;">20</td>
+                      <td style="text-align:right;">
+                        <input type="number" value="28" style="width:80px;text-align:right;" class="input" onchange="recalcTotal()">
+                      </td>
+                      <td style="text-align:right;" id="line-machining">560</td>
+                      <td><span class="ai-mark">🤖 AI</span></td>
+                    </tr>
+                    <tr>
+                      <td>표면처리</td>
+                      <td style="text-align:right;">1</td>
+                      <td style="text-align:right;">
+                        <input type="number" value="350" style="width:80px;text-align:right;" class="input" onchange="recalcTotal()">
+                      </td>
+                      <td style="text-align:right;" id="line-surface">350</td>
+                      <td><span class="ai-mark">🤖 AI</span></td>
+                    </tr>
+                    <tr class="subtotal-row">
+                      <td colspan="3" style="text-align:right;font-weight:600;">소계</td>
+                      <td style="text-align:right;font-weight:600;" id="subtotal">6,010</td>
+                      <td></td>
+                    </tr>
+                    <tr>
+                      <td colspan="2" style="text-align:right;">이윤율</td>
+                      <td style="text-align:center;">
+                        <div class="profit-stepper">
+                          <button onclick="changeProfitRate(-1)">−</button>
+                          <span class="profit-val" id="profit-rate">18</span>%
+                          <button onclick="changeProfitRate(1)">+</button>
+                        </div>
+                      </td>
+                      <td style="text-align:right;" id="profit-amount">1,082</td>
+                      <td></td>
+                    </tr>
+                    <tr class="total-row total-row-highlight">
+                      <td colspan="3" style="text-align:right;font-weight:700;">총 견적가</td>
+                      <td style="text-align:right;font-weight:700;font-size:var(--font-size-base);" id="total-amount">₩7,092천</td>
+                      <td></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="inline-warning" id="profit-warning" style="display:none;">
+                ⚠ 이윤율이 기준(15%) 이상입니다. 승인 시 사유 입력이 필요합니다.
+              </div>
+              <div style="display:flex;gap:var(--space-3);margin-top:var(--space-4);justify-content:flex-end;">
+                <button class="btn btn-secondary btn-sm" onclick="showBomPanel()">📋 BOM 보기</button>
+                <button class="btn btn-secondary btn-sm">💾 임시저장</button>
+                <button class="btn btn-primary btn-sm" onclick="showApprovalPanel()">제출 ▶</button>
+              </div>
+            </div>
+
+            <!-- BOM 패널 -->
+            <div class="section-card" id="bom-panel" style="margin-top:var(--space-5);display:none;">
+              <div class="section-card-title">📋 BOM 트리 + 공정 라우팅</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);">
+                <div>
+                  <p style="font-size:var(--font-size-xs);color:var(--color-text-muted);margin-bottom:var(--space-3);">GNN 자동생성</p>
+                  <div style="font-size:var(--font-size-sm);line-height:2;font-family:var(--font-mono);">
+                    <div>▾ 반응기 본체 ASSY &nbsp; 1 EA</div>
+                    <div style="padding-left:16px;">▾ 동체 SUS304 &nbsp;&nbsp;&nbsp; 1 EA</div>
+                    <div style="padding-left:32px;">• 판재 6t 2000×1000 &nbsp; 2 EA</div>
+                    <div style="padding-left:32px;">• 용접봉 Ø3.2 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 0.8 kg</div>
+                    <div style="padding-left:16px;">▸ 플랜지 ASSY &nbsp;&nbsp;&nbsp; 2 EA</div>
+                    <div style="padding-left:16px;">▸ 노즐 SET &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 4 EA</div>
+                  </div>
+                </div>
+                <div>
+                  <p style="font-size:var(--font-size-xs);color:var(--color-text-muted);margin-bottom:var(--space-3);">공정 라우팅 (제안)</p>
+                  <table style="font-size:var(--font-size-xs);width:100%;">
+                    <thead><tr><th style="text-align:left;padding:4px;">순번</th><th style="text-align:left;padding:4px;">공정</th><th style="text-align:right;padding:4px;">예상시간</th></tr></thead>
+                    <tbody>
+                      <tr><td style="padding:4px;">1</td><td style="padding:4px;">절단</td><td style="text-align:right;padding:4px;">0.5h</td></tr>
+                      <tr><td style="padding:4px;">2</td><td style="padding:4px;">성형</td><td style="text-align:right;padding:4px;">1.2h</td></tr>
+                      <tr><td style="padding:4px;">3</td><td style="padding:4px;">용접</td><td style="text-align:right;padding:4px;">2.0h</td></tr>
+                      <tr><td style="padding:4px;">4</td><td style="padding:4px;">가공</td><td style="text-align:right;padding:4px;">1.5h</td></tr>
+                      <tr><td style="padding:4px;">5</td><td style="padding:4px;">표면처리</td><td style="text-align:right;padding:4px;">3.0h</td></tr>
+                      <tr style="font-weight:700;border-top:1px solid var(--color-border);"><td colspan="2" style="padding:4px;">Σ 예상</td><td style="text-align:right;padding:4px;">8.2h</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div style="margin-top:var(--space-3);padding:var(--space-3);background:#FEF9C3;border-radius:var(--radius-md);font-size:var(--font-size-xs);color:#854D0E;">
+                ⚠ BOM 승인 전에는 생산계획 연계가 불가합니다.
+                <button class="btn btn-sm btn-primary" style="margin-left:var(--space-3);">BOM 승인 (생산)</button>
+              </div>
+            </div>
+
+            <!-- 승인 워크플로우 패널 -->
+            <div class="section-card" id="approval-panel" style="margin-top:var(--space-5);display:none;">
+              <div class="section-card-title">✅ 승인 워크플로우</div>
+              <div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4);font-size:var(--font-size-sm);">
+                <span style="color:var(--color-normal);">● 작성 (김영업 05-28 14:02)</span>
+                <span style="color:var(--color-border-strong);">──▶</span>
+                <span style="color:var(--color-normal);">● 제출 (김영업 05-28 14:10)</span>
+                <span style="color:var(--color-border-strong);">──▶</span>
+                <span style="color:var(--color-warning);">○ 승인 대기</span>
+              </div>
+              <div style="padding:var(--space-4);background:var(--color-bg);border-radius:var(--radius-md);margin-bottom:var(--space-4);font-size:var(--font-size-sm);">
+                <div style="font-weight:600;margin-bottom:var(--space-2);">결재 요약 (경영진용)</div>
+                <div style="color:var(--color-text-secondary);line-height:1.8;">
+                  고객: 대성ENG · 총액: ₩7,092천 · 이윤율: <strong>18%</strong> · 정확도: <span class="accuracy-badge warning">🟡 ±9.2%</span><br>
+                  원가구성: 재료 59% / 가공 26% / 표면 6% / 이윤 15%<br>
+                  리스크: 저신뢰 형상 6건 보정완료 · 유사사례 대비 −2.5%
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">결재 의견</label>
+                <textarea class="input" rows="2" placeholder="의견을 입력하세요…" style="resize:vertical;"></textarea>
+              </div>
+              <div style="display:flex;gap:var(--space-3);justify-content:flex-end;">
+                <button class="btn btn-danger btn-sm">반려 (사유 필수)</button>
+                <button class="btn btn-primary btn-sm" onclick="approveQuotation()">승인 ✓</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 우측 패널 -->
+          <div style="display:flex;flex-direction:column;gap:var(--space-4);">
+
+            <!-- 정확도 배지 -->
+            <div class="section-card">
+              <div class="section-card-title">🎯 AI 정확도</div>
+              <div style="text-align:center;padding:var(--space-3) 0;">
+                <div class="accuracy-badge warning" style="font-size:var(--font-size-lg);padding:var(--space-2) var(--space-4);">🟡 ±9.2%</div>
+                <p style="font-size:var(--font-size-xs);color:var(--color-text-muted);margin-top:var(--space-2);">목표 ±5% — 검토 권장</p>
+                <p style="font-size:var(--font-size-xs);color:var(--color-text-muted);margin-top:var(--space-1);">근거: 저신뢰 형상 6건 반영</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" style="width:100%;margin-top:var(--space-2);" onclick="showShapPanel()">
+                📊 영향요인 보기 (SHAP) →
+              </button>
+            </div>
+
+            <!-- 유사 사례 -->
+            <div class="section-card">
+              <div class="section-card-title">🔗 유사 견적 사례</div>
+              <div class="similar-case-card">
+                <div>
+                  <div style="font-size:var(--font-size-sm);font-weight:600;">Q-2312-8</div>
+                  <div style="font-size:var(--font-size-xs);color:var(--color-text-muted);">대성ENG · DWG-B-005</div>
+                </div>
+                <div style="text-align:right;">
+                  <span class="similar-similarity">유사 92%</span>
+                  <div style="font-size:var(--font-size-sm);font-weight:700;margin-top:4px;">₩9,100천</div>
+                </div>
+              </div>
+              <div class="similar-case-card">
+                <div>
+                  <div style="font-size:var(--font-size-sm);font-weight:600;">Q-2401-2</div>
+                  <div style="font-size:var(--font-size-xs);color:var(--color-text-muted);">선일공업 · DWG-B-003</div>
+                </div>
+                <div style="text-align:right;">
+                  <span class="similar-similarity">유사 87%</span>
+                  <div style="font-size:var(--font-size-sm);font-weight:700;margin-top:4px;">₩8,600천</div>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:var(--space-2);">현재 견적과 비교 ▦</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SHAP 패널 -->
+        <div class="section-card" id="shap-panel" style="margin-top:var(--space-5);display:none;">
+          <div class="section-card-title">📊 영향요인 분석 (SHAP) — 이 견적가에 무엇이 얼마나 영향을 줬을까요?</div>
+          <div id="shap-bars"></div>
+          <div style="margin-top:var(--space-4);padding:var(--space-3);background:#F0FDF4;border-radius:var(--radius-md);font-size:var(--font-size-sm);color:#166534;">
+            💡 절감 인사이트: 재질을 SUS304→SUS316L 대체 검토 시 −8% 가능성. 두께 5t 변경 시 강도 검토 필요. 수량 ↑ 시 단가 12% 절감 구간 진입.
+          </div>
+        </div>
+      </div>
+    </div><!-- /view-list -->
+
+  </main><!-- /content -->
+</div><!-- /shell -->
+
+<!-- 새 견적 모달 -->
+<div class="modal-overlay hidden" id="new-quotation-modal">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <span class="modal-title">새 견적 — 도면 업로드</span>
+      <button class="btn btn-ghost btn-icon" onclick="closeNewQuotationModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- 6단계 스텝퍼 -->
+      <div class="stepper" style="margin-bottom:var(--space-5);">
+        <div class="step-item active">
+          <span class="step-num">1</span>
+          <span class="step-label">업로드</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step-item"><span class="step-num">2</span><span class="step-label">AI분석</span></div>
+        <div class="step-connector"></div>
+        <div class="step-item"><span class="step-num">3</span><span class="step-label">검토</span></div>
+        <div class="step-connector"></div>
+        <div class="step-item"><span class="step-num">4</span><span class="step-label">견적/BOM</span></div>
+        <div class="step-connector"></div>
+        <div class="step-item"><span class="step-num">5</span><span class="step-label">승인</span></div>
+        <div class="step-connector"></div>
+        <div class="step-item"><span class="step-num">6</span><span class="step-label">출력</span></div>
+      </div>
+
+      <!-- 드롭존 -->
+      <div class="dropzone" id="dropzone"
+           ondragover="event.preventDefault();this.classList.add('dragover')"
+           ondragleave="this.classList.remove('dragover')"
+           ondrop="handleFileDrop(event)"
+           onclick="document.getElementById('file-input').click()">
+        <div class="dropzone-icon">⬆️</div>
+        <div class="dropzone-title">도면을 여기에 끌어다 놓으세요</div>
+        <div class="dropzone-hint">DWG · DXF · PDF (최대 500MB)</div>
+        <div class="dropzone-divider">또는</div>
+        <button class="btn btn-secondary" onclick="event.stopPropagation();document.getElementById('file-input').click()">파일 선택</button>
+        <input type="file" id="file-input" accept=".dwg,.dxf,.pdf" style="display:none;" onchange="handleFileSelect(event)">
+      </div>
+
+      <!-- 업로드 진행 -->
+      <div id="upload-progress" style="display:none;margin-top:var(--space-3);">
+        <div class="upload-file-row">
+          <span style="font-size:20px;">📄</span>
+          <div style="flex:1;">
+            <div class="upload-file-name" id="upload-filename">DWG-C-051.dwg</div>
+            <div style="display:flex;align-items:center;gap:var(--space-3);margin-top:4px;">
+              <div class="progress" style="flex:1;">
+                <div class="progress-bar" id="upload-bar" style="width:62%;"></div>
+              </div>
+              <span class="upload-file-meta" id="upload-pct">62%</span>
+              <span class="upload-file-meta">4.2 MB/s</span>
+              <span class="upload-file-meta">남은시간 0:18</span>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-icon btn-sm" title="취소">✕</button>
+        </div>
+      </div>
+
+      <!-- 메타 입력 -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);margin-top:var(--space-5);">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">도면번호 <span class="required">*</span></label>
+          <input type="text" class="input" placeholder="DWG-C-051" id="drawing-no">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">고객 <span class="required">*</span></label>
+          <select class="select" id="customer-select">
+            <option value="">고객 선택…</option>
+            <option>한국重工</option>
+            <option>대성ENG</option>
+            <option>선일공업</option>
+            <option>동방테크</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:var(--space-4);">
+        <label class="form-label">비고</label>
+        <input type="text" class="input" placeholder="특기사항 입력…">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeNewQuotationModal()">취소</button>
+      <button class="btn btn-primary" onclick="startUpload()">업로드 후 분석 ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI 분석 진행 모달 -->
+<div class="modal-overlay hidden" id="analysis-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">AI 분석 진행 중 (2/6)</span>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:var(--font-size-sm);color:var(--color-text-secondary);margin-bottom:var(--space-4);">
+        도면을 분석하고 있어요. 보통 1~3분 걸립니다. (창을 닫아도 진행됩니다)
+      </p>
+
+      <div style="margin-bottom:var(--space-4);">
+        <div style="display:flex;justify-content:space-between;margin-bottom:var(--space-2);font-size:var(--font-size-sm);">
+          <span>전체 진행률</span>
+          <span id="total-pct">68%</span>
+        </div>
+        <div class="progress">
+          <div class="progress-bar" id="analysis-bar" style="width:68%;"></div>
+        </div>
+      </div>
+
+      <div id="analysis-steps">
+        <div class="analysis-step-row done">
+          <span class="analysis-step-icon">✅</span>
+          <div>
+            <div class="analysis-step-label">① Autodesk 도면 파싱</div>
+            <div class="analysis-step-detail">완료 (3.1s)</div>
+          </div>
+        </div>
+        <div class="analysis-step-row done">
+          <span class="analysis-step-icon">✅</span>
+          <div>
+            <div class="analysis-step-label">② YOLO v8 형상 인식</div>
+            <div class="analysis-step-detail">완료 · 객체 47개 인식</div>
+          </div>
+        </div>
+        <div class="analysis-step-row active">
+          <span class="analysis-step-icon">🔄</span>
+          <div>
+            <div class="analysis-step-label">③ OCR 치수·문자 추출</div>
+            <div style="margin-top:4px;">
+              <div class="progress" style="height:6px;">
+                <div class="progress-bar" id="ocr-bar" style="width:71%;"></div>
+              </div>
+              <div class="analysis-step-detail" style="margin-top:4px;">진행 중 71%</div>
+            </div>
+          </div>
+        </div>
+        <div class="analysis-step-row">
+          <span class="analysis-step-icon">⏳</span>
+          <div>
+            <div class="analysis-step-label">④ Feature 정제·신뢰도 산출</div>
+            <div class="analysis-step-detail">대기</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:var(--space-4);padding:var(--space-3);background:#FEF9C3;border-radius:var(--radius-md);font-size:var(--font-size-xs);color:#854D0E;">
+        ⚠ 일부 영역 해상도가 낮습니다. 인식이 끝나면 빨강 항목을 확인해 주세요.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeAnalysisModal()">백그라운드로</button>
+      <button class="btn btn-danger btn-sm">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- AI FAB -->
+<button class="ai-fab" onclick="showToast('AI Agent에 연결 중…', 'info')">
+  🤖 AI 견적 도우미
+</button>
+
+<script src="../scripts/app.js"></script>
+<script>
+/* ── 견적 데이터 ── */
+const quotations = [
+  { id:'Q-2405-1', drawingNo:'DWG-A-102', customer:'한국重工', amount:12400, accuracy:3.1,  accStatus:'normal',    status:'approved',  createdAt:'2024-05-20' },
+  { id:'Q-2405-2', drawingNo:'DWG-B-007', customer:'대성ENG',  amount:8900,  accuracy:9.2,  accStatus:'warning',   status:'submitted', createdAt:'2024-05-22' },
+  { id:'Q-2405-3', drawingNo:'DWG-C-051', customer:'대성ENG',  amount:null,  accuracy:null, accStatus:'analyzing', status:'draft',     createdAt:'2024-05-24' },
+  { id:'Q-2405-4', drawingNo:'DWG-A-099', customer:'한국重工', amount:5100,  accuracy:null, accStatus:'rejected',  status:'rejected',  createdAt:'2024-05-25' },
+  { id:'Q-2405-5', drawingNo:'DWG-D-031', customer:'선일공업', amount:3200,  accuracy:2.8,  accStatus:'normal',    status:'approved',  createdAt:'2024-05-26' },
+];
+
+const shapData = [
+  { factor:'재질 SUS304',       value:1850, dir:'up'   },
+  { factor:'두께 6t',           value:720,  dir:'up'   },
+  { factor:'용접 길이 2.4m',    value:540,  dir:'up'   },
+  { factor:'가공 홀 24개',      value:380,  dir:'up'   },
+  { factor:'수량 1 EA (소량)',  value:290,  dir:'up'   },
+  { factor:'표면처리 피클링',   value:150,  dir:'up'   },
+  { factor:'유사사례 대비 효율',value:210,  dir:'down' },
+];
+
+/* ── 테이블 렌더 ── */
+function accBadgeHtml(q) {
+  if (q.accStatus === 'normal')    return `<span class="accuracy-badge normal">🟢 ±${q.accuracy}%</span>`;
+  if (q.accStatus === 'warning')   return `<span class="accuracy-badge warning">🟡 ±${q.accuracy}%</span>`;
+  if (q.accStatus === 'analyzing') return `<span class="accuracy-badge analyzing">⏳ 분석중</span>`;
+  if (q.accStatus === 'rejected')  return `<span class="accuracy-badge rejected">🔴 반려</span>`;
+  return '—';
+}
+
+function statusBadgeHtml(status) {
+  const map = {
+    approved:  ['approved', '승인'],
+    submitted: ['info',    '제출'],
+    draft:     ['pending', '작성'],
+    rejected:  ['rejected','반려'],
+  };
+  const [cls, label] = map[status] || ['pending', status];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function actionBtnHtml(q) {
+  if (q.status === 'draft')    return `<button class="btn btn-sm btn-secondary" onclick="selectRow('${q.id}')">이어하기</button>`;
+  if (q.status === 'rejected') return `<button class="btn btn-sm btn-danger"    onclick="selectRow('${q.id}')">수정</button>`;
+  return `<button class="btn btn-sm btn-ghost" onclick="selectRow('${q.id}')">보기 →</button>`;
+}
+
+function renderQuotationTable(data) {
+  const tbody = document.getElementById('quotation-tbody');
+  tbody.innerHTML = data.map(q => `
+    <tr id="row-${q.id}" onclick="selectRow('${q.id}')">
+      <td><strong>${q.id}</strong></td>
+      <td style="font-family:var(--font-mono);font-size:var(--font-size-xs);">${q.drawingNo}</td>
+      <td>${q.customer}</td>
+      <td style="text-align:right;">${q.amount ? '₩' + q.amount.toLocaleString() : '—'}</td>
+      <td>${accBadgeHtml(q)}</td>
+      <td>${statusBadgeHtml(q.status)}</td>
+      <td onclick="event.stopPropagation()">${actionBtnHtml(q)}</td>
+    </tr>
+  `).join('');
+
+  const sum = document.getElementById('table-summary');
+  sum.innerHTML = `Σ 이번달 견적 <strong>24건</strong> · 승인 <strong>18건</strong> · 평균 처리 <strong>6분</strong>`;
+}
+
+function filterTable() {
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const status = document.getElementById('status-filter').value;
+  const filtered = quotations.filter(q =>
+    (!search || q.drawingNo.toLowerCase().includes(search) || q.customer.toLowerCase().includes(search) || q.id.toLowerCase().includes(search)) &&
+    (!status || q.status === status)
+  );
+  renderQuotationTable(filtered);
+}
+
+renderQuotationTable(quotations);
+
+/* ── 행 선택 / 상세 패널 ── */
+function selectRow(id) {
+  document.querySelectorAll('tbody tr').forEach(r => r.classList.remove('selected'));
+  const row = document.getElementById('row-' + id);
+  if (row) row.classList.add('selected');
+
+  const q = quotations.find(x => x.id === id);
+  if (!q) return;
+
+  document.getElementById('detail-title').textContent = `견적 상세 — ${q.id} · ${q.drawingNo} · ${q.customer}`;
+  document.getElementById('detail-panel').classList.add('visible');
+  document.getElementById('detail-panel').scrollIntoView({ behavior:'smooth', block:'start' });
+
+  // BOM/승인 패널 초기 상태
+  document.getElementById('bom-panel').style.display = 'none';
+  document.getElementById('approval-panel').style.display = 'none';
+  document.getElementById('shap-panel').style.display = 'none';
+}
+
+function closeDetail() {
+  document.getElementById('detail-panel').classList.remove('visible');
+  document.querySelectorAll('tbody tr').forEach(r => r.classList.remove('selected'));
+}
+
+/* ── BOM / 승인 / SHAP 패널 토글 ── */
+function showBomPanel() {
+  document.getElementById('bom-panel').style.display = 'block';
+  document.getElementById('bom-panel').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function showApprovalPanel() {
+  document.getElementById('approval-panel').style.display = 'block';
+  document.getElementById('approval-panel').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function showShapPanel() {
+  const panel = document.getElementById('shap-panel');
+  panel.style.display = 'block';
+
+  // SHAP 막대 렌더
+  const max = Math.max(...shapData.map(d => d.value));
+  document.getElementById('shap-bars').innerHTML = shapData.map(d => `
+    <div class="shap-bar-row">
+      <span class="shap-factor">${d.factor}</span>
+      <div class="shap-bar-track">
+        <div class="shap-bar-fill ${d.dir}" style="width:${Math.round(d.value/max*100)}%"></div>
+      </div>
+      <span class="shap-val ${d.dir}">${d.dir==='up' ? '+' : '−'}${d.value.toLocaleString()}천</span>
+    </div>
+  `).join('');
+
+  panel.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function approveQuotation() {
+  showToast('견적 Q-2405-2 승인이 완료되었습니다.', 'success');
+  document.getElementById('approval-panel').style.display = 'none';
+}
+
+/* ── 이윤율 / 금액 재계산 ── */
+let profitRate = 18;
+
+function changeProfitRate(delta) {
+  profitRate = Math.max(1, profitRate + delta);
+  document.getElementById('profit-rate').textContent = profitRate;
+  recalcTotal();
+  if (profitRate < 15) {
+    document.getElementById('profit-warning').style.display = 'none';
+  } else {
+    document.getElementById('profit-warning').style.display = 'flex';
+  }
+}
+
+function recalcTotal() {
+  const rows = [
+    { id:'line-material', qty:1,   unitId:0 },
+    { id:'line-laser',    qty:12,  unitId:1 },
+    { id:'line-welding',  qty:8,   unitId:2 },
+    { id:'line-machining',qty:20,  unitId:3 },
+    { id:'line-surface',  qty:1,   unitId:4 },
+  ];
+  const inputs = document.querySelectorAll('.cost-table input[type=number]');
+  let subtotal = 0;
+  rows.forEach((r, i) => {
+    const val = parseFloat(inputs[i]?.value || 0);
+    const amount = r.qty * val;
+    subtotal += amount;
+    const el = document.getElementById(r.id);
+    if (el) el.textContent = amount.toLocaleString();
+  });
+  const profit = Math.round(subtotal * profitRate / 100);
+  const total  = subtotal + profit;
+  document.getElementById('subtotal').textContent       = subtotal.toLocaleString();
+  document.getElementById('profit-amount').textContent  = profit.toLocaleString();
+  document.getElementById('total-amount').textContent   = '₩' + total.toLocaleString() + '천';
+}
+
+/* ── 모달 제어 ── */
+function openNewQuotationModal() {
+  document.getElementById('new-quotation-modal').classList.remove('hidden');
+}
+function closeNewQuotationModal() {
+  document.getElementById('new-quotation-modal').classList.add('hidden');
+  document.getElementById('upload-progress').style.display = 'none';
+}
+
+/* ── 파일 업로드 시뮬레이션 ── */
+function handleFileDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropzone').classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) simulateUpload(file.name);
+}
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) simulateUpload(file.name);
+}
+function simulateUpload(filename) {
+  document.getElementById('upload-filename').textContent = filename;
+  const prog = document.getElementById('upload-progress');
+  const bar  = document.getElementById('upload-bar');
+  const pct  = document.getElementById('upload-pct');
+  prog.style.display = 'block';
+  let p = 0;
+  const iv = setInterval(() => {
+    p = Math.min(p + 4, 100);
+    bar.style.width = p + '%';
+    pct.textContent  = p + '%';
+    if (p >= 100) {
+      clearInterval(iv);
+      showToast(filename + ' 업로드 완료. 분석을 시작합니다.', 'success');
+    }
+  }, 120);
+}
+function startUpload() {
+  const drawing = document.getElementById('drawing-no').value;
+  const customer = document.getElementById('customer-select').value;
+  if (!drawing || !customer) {
+    showToast('도면번호와 고객을 입력해주세요.', 'error');
+    return;
+  }
+  closeNewQuotationModal();
+  document.getElementById('analysis-modal').classList.remove('hidden');
+  simulateAnalysis();
+}
+function simulateAnalysis() {
+  let p = 0;
+  const bar   = document.getElementById('analysis-bar');
+  const total = document.getElementById('total-pct');
+  const ocrBar = document.getElementById('ocr-bar');
+  const iv = setInterval(() => {
+    p = Math.min(p + 2, 100);
+    bar.style.width  = p + '%';
+    total.textContent = p + '%';
+    if (ocrBar) ocrBar.style.width = Math.min(p * 1.3, 100) + '%';
+    if (p >= 100) {
+      clearInterval(iv);
+      closeAnalysisModal();
+      showToast('AI 분석 완료. 인식 결과를 검토하세요.', 'success');
+    }
+  }, 80);
+}
+function closeAnalysisModal() {
+  document.getElementById('analysis-modal').classList.add('hidden');
+}
+
+/* ── 토스트 ── */
+function showToast(msg, type='info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.innerHTML = `<span>${type==='success'?'✅':type==='error'?'❌':'ℹ️'}</span><span style="flex:1">${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3500);
+}
+</script>
+</body>
+</html>

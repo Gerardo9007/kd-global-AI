@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 대시보드 — 경동글로벌텍 MES</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <style>
+    /* ── 대시보드 전용 스타일 ── */
+
+    /* 페이지 헤더 메타 */
+    .dashboard-meta {
+      display: flex; align-items: center; gap: var(--space-4);
+      font-size: var(--font-size-sm); color: var(--color-text-muted);
+      flex-wrap: wrap;
+    }
+    .auto-refresh-toggle {
+      display: flex; align-items: center; gap: var(--space-2);
+      cursor: pointer; padding: 4px 10px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      font-size: var(--font-size-xs);
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+      transition: all var(--transition-fast);
+    }
+    .auto-refresh-toggle.on { border-color: var(--color-normal); color: var(--color-normal); }
+    .auto-refresh-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-normal); }
+
+    /* 세그먼트 컨트롤 */
+    .segment-group {
+      display: flex; border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); overflow: hidden;
+      background: var(--color-surface);
+    }
+    .segment-btn {
+      padding: var(--space-2) var(--space-3);
+      font-size: var(--font-size-xs); font-weight: 500;
+      cursor: pointer; border: none; background: transparent;
+      color: var(--color-text-secondary);
+      transition: all var(--transition-fast);
+    }
+    .segment-btn.active {
+      background: var(--color-primary);
+      color: white;
+    }
+    .segment-btn:not(.active):hover { background: var(--color-bg); }
+
+    /* 차트 그리드 */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-4);
+      margin-bottom: var(--space-5);
+    }
+    @media (max-width: 1024px) { .chart-grid { grid-template-columns: 1fr; } }
+
+    /* 설비 현황판 그리드 */
+    .equipment-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-3);
+      padding: var(--space-3);
+      background: var(--color-bg);
+      border-radius: var(--radius-md);
+    }
+    @media (max-width: 768px) { .equipment-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .equip-cell {
+      display: flex; flex-direction: column; align-items: center;
+      gap: var(--space-1);
+      padding: var(--space-3) var(--space-2);
+      background: var(--color-surface);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .equip-cell:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+    .equip-cell.critical { border-color: var(--color-critical); background: #FFF5F5; }
+    .equip-cell.warning  { border-color: var(--color-warning);  background: #FFFBEB; }
+
+    .equip-icon { font-size: 22px; }
+    .equip-name { font-size: var(--font-size-xs); font-weight: 600; color: var(--color-text-primary); line-height: 1.3; }
+    .equip-status-txt { font-size: 10px; font-weight: 600; }
+    .equip-status-txt.normal   { color: var(--color-normal); }
+    .equip-status-txt.warning  { color: var(--color-warning); }
+    .equip-status-txt.critical { color: var(--color-critical); }
+
+    /* 불량 트렌드 (선 차트 CSS 근사) */
+    .trend-chart-wrap {
+      height: 160px; position: relative;
+      background: var(--color-bg);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      padding: var(--space-3) var(--space-4) var(--space-5);
+    }
+    .trend-threshold-line {
+      position: absolute;
+      left: var(--space-4); right: var(--space-4);
+      height: 1px; background: var(--color-critical);
+      border-top: 2px dashed var(--color-critical);
+    }
+    .trend-label {
+      position: absolute; right: 8px;
+      font-size: 10px; color: var(--color-critical); font-weight: 600;
+    }
+    .trend-bars {
+      display: flex; align-items: flex-end; gap: 4px;
+      height: 100%; padding-bottom: 20px;
+    }
+    .trend-col {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 2px; height: 100%; justify-content: flex-end;
+    }
+    .trend-bar-fill {
+      width: 100%; border-radius: 3px 3px 0 0;
+      transition: height .4s ease;
+    }
+    .trend-bar-fill.over-threshold { background: var(--color-critical); opacity: .8; }
+    .trend-bar-fill.normal { background: var(--color-primary-light); opacity: .8; }
+    .trend-col-label { font-size: 9px; color: var(--color-text-muted); }
+
+    /* 출하 일정 뷰 */
+    .shipment-item {
+      display: flex; align-items: center; gap: var(--space-3);
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .shipment-item:last-child { border-bottom: none; }
+    .shipment-info { flex: 1; min-width: 0; }
+    .shipment-order { font-size: var(--font-size-xs); color: var(--color-text-muted); font-family: var(--font-mono); }
+    .shipment-name  { font-size: var(--font-size-sm); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .shipment-progress-wrap { width: 80px; }
+    .shipment-pct { font-size: var(--font-size-xs); text-align: right; margin-bottom: 2px; color: var(--color-text-secondary); }
+
+    /* 알람 테이블 행 강조 */
+    tbody tr.alarm-critical td { background: #FFF5F5; }
+    tbody tr.alarm-critical td:first-child { border-left: 3px solid var(--color-critical); }
+    tbody tr.alarm-warning td:first-child  { border-left: 3px solid var(--color-warning); }
+
+    /* 차트 X축 레이블 */
+    .chart-x-labels {
+      display: flex; justify-content: space-around;
+      padding: 4px var(--space-4) 0;
+    }
+    .chart-x-label { flex: 1; text-align: center; font-size: 10px; color: var(--color-text-muted); }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- GNB -->
+  <header class="gnb">
+    <a href="index.html" class="gnb-logo">⚙️ 경동글로벌텍 MES</a>
+    <div class="gnb-search">
+      <span class="icon">🔍</span>
+      <input type="search" placeholder="LOT번호, 주문번호, 설비명 검색…" aria-label="통합 검색">
+    </div>
+    <div class="gnb-actions">
+      <div class="gnb-alarm-badge" role="status" aria-label="위험 알람 2건">🔴 위험 2건</div>
+      <button class="gnb-icon-btn" aria-label="알림 3건">🔔<span class="gnb-badge" aria-hidden="true">3</span></button>
+      <button class="gnb-user" aria-label="사용자 메뉴">
+        <div class="gnb-user-avatar" aria-hidden="true">생</div>
+        생산팀장 ▾
+      </button>
+      <button class="gnb-icon-btn" data-theme-toggle aria-label="다크모드 전환">🌙</button>
+    </div>
+  </header>
+
+  <!-- LNB -->
+  <nav class="lnb" aria-label="모듈 네비게이션">
+    <a href="dashboard.html" class="lnb-item active" aria-current="page"><span class="lnb-icon" aria-hidden="true">📊</span><span>AI 대시보드</span></a>
+    <a href="inventory.html" class="lnb-item"><span class="lnb-icon" aria-hidden="true">📦</span><span>입고재고관리</span></a>
+    <a href="quotation.html" class="lnb-item"><span class="lnb-icon" aria-hidden="true">💰</span><span>수주견적AI</span></a>
+    <a href="shipment.html"  class="lnb-item"><span class="lnb-icon" aria-hidden="true">🚚</span><span>출하물류</span></a>
+    <a href="process.html"   class="lnb-item"><span class="lnb-icon" aria-hidden="true">⚙️</span><span>공정관리</span></a>
+    <a href="admin.html"     class="lnb-item"><span class="lnb-icon" aria-hidden="true">👤</span><span>사용자/시스템</span></a>
+    <a href="master.html"    class="lnb-item"><span class="lnb-icon" aria-hidden="true">📋</span><span>기준정보</span></a>
+    <a href="data-mgmt.html" class="lnb-item"><span class="lnb-icon" aria-hidden="true">🗄️</span><span>데이터관리</span></a>
+    <a href="ai-agent.html"  class="lnb-item"><span class="lnb-icon" aria-hidden="true">🤖</span><span>AI Agent</span></a>
+    <a href="kpi.html"       class="lnb-item"><span class="lnb-icon" aria-hidden="true">📈</span><span>KPI 관리</span></a>
+  </nav>
+
+  <!-- Content -->
+  <main class="content" id="main-content">
+
+    <!-- 알람 배너 (critical — 강제 노출) -->
+    <div class="alert-banner" id="alert-banner" role="alert" aria-live="assertive">
+      <span class="alert-icon" aria-hidden="true">🔴</span>
+      <span class="alert-text">
+        <strong>[위험]</strong> 레이저커팅기2 — 온도 임계 초과 (85℃ / 기준 70℃)
+      </span>
+      <span class="alert-meta">09:12</span>
+      <div class="alert-actions">
+        <button class="btn btn-sm btn-danger" id="btn-ack-alarm">확인</button>
+        <button class="btn btn-sm btn-secondary" onclick="window.location.href='process.html'">설비 이동</button>
+      </div>
+    </div>
+
+    <!-- 페이지 헤더 -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">AI 대시보드</h1>
+        <p class="page-subtitle">경동글로벌텍 MES — 생산·품질·설비·출하 통합 현황</p>
+      </div>
+      <div class="dashboard-meta">
+        <span class="auto-refresh-status" aria-live="polite">09:30 기준</span>
+        <button class="auto-refresh-toggle on" id="btn-auto-refresh" aria-pressed="true" aria-label="자동갱신 토글">
+          <span class="auto-refresh-dot" aria-hidden="true"></span>
+          <span id="refresh-label">자동갱신 ON</span>
+        </button>
+        <button class="btn btn-sm btn-secondary" id="btn-manual-refresh">🔄 새로고침</button>
+      </div>
+    </div>
+
+    <!-- 필터 바 -->
+    <div class="filter-bar" role="search" aria-label="기간·공정 필터">
+      <div class="segment-group" role="group" aria-label="기간 선택">
+        <button class="segment-btn active" data-period="today">오늘</button>
+        <button class="segment-btn" data-period="week">주</button>
+        <button class="segment-btn" data-period="month">월</button>
+        <button class="segment-btn" data-period="custom">지정</button>
+      </div>
+      <div class="filter-sep" aria-hidden="true"></div>
+      <select class="select" style="width:auto" aria-label="공정 선택">
+        <option>전체 공정</option>
+        <option>절단</option>
+        <option>성형</option>
+        <option>용접</option>
+        <option>가공</option>
+        <option>조립</option>
+        <option>검사</option>
+      </select>
+      <select class="select" style="width:auto" aria-label="라인 선택">
+        <option>전체 라인</option>
+        <option>A라인</option>
+        <option>B라인</option>
+        <option>C라인</option>
+      </select>
+    </div>
+
+    <!-- 4대 요약 카드 -->
+    <div class="card-grid" role="region" aria-label="주요 지표 요약" id="summary-cards">
+
+      <!-- 생산현황 -->
+      <article class="summary-card normal" tabindex="0" aria-label="생산현황, 정상, 128건, 진행률 86%" onclick="MES.toast.show('생산현황 상세 화면으로 이동합니다.', 'info')">
+        <span class="card-arrow" aria-hidden="true">›</span>
+        <div class="card-header">
+          <span class="card-title">생산현황</span>
+          <span class="card-status-dot normal" title="정상" aria-label="상태: 정상"></span>
+        </div>
+        <div class="card-value">128 <span class="card-unit">건</span></div>
+        <div class="card-sub">
+          <span>진행률</span>
+          <span class="card-trend up" aria-label="전일 대비 증가">▲ 86%</span>
+          <span class="badge normal" aria-label="정상">정상</span>
+        </div>
+        <div class="card-footer">
+          <div class="progress" style="margin-bottom:4px"><div class="progress-bar normal" data-value="86" style="width:0" aria-valuenow="86" aria-valuemin="0" aria-valuemax="100" role="progressbar"></div></div>
+          목표 90% · 오늘 기준
+        </div>
+      </article>
+
+      <!-- 품질현황 -->
+      <article class="summary-card warning" tabindex="0" aria-label="품질현황, 주의, 불량률 3.1%, 전일 대비 증가" onclick="MES.toast.show('품질현황 상세 화면으로 이동합니다.', 'warning')">
+        <span class="card-arrow" aria-hidden="true">›</span>
+        <div class="card-header">
+          <span class="card-title">품질현황 (불량률)</span>
+          <span class="card-status-dot warning" title="주의" aria-label="상태: 주의"></span>
+        </div>
+        <div class="card-value">3.1 <span class="card-unit">%</span></div>
+        <div class="card-sub">
+          <span>Top: 용접부 기공</span>
+          <span class="card-trend down" aria-label="기준치 초과 증가">▲ +0.4%p</span>
+          <span class="badge warning" aria-label="주의">주의</span>
+        </div>
+        <div class="card-footer">기준 3.0% · 임계 초과 중</div>
+      </article>
+
+      <!-- 설비상태 -->
+      <article class="summary-card critical" tabindex="0" aria-label="설비상태, 위험, 가동률 78%, 알람 2건" onclick="MES.toast.show('설비상태 상세 화면으로 이동합니다.', 'error')">
+        <span class="card-arrow" aria-hidden="true">›</span>
+        <div class="card-header">
+          <span class="card-title">설비상태 (가동률)</span>
+          <span class="card-status-dot critical" title="위험" aria-label="상태: 위험"></span>
+        </div>
+        <div class="card-value">78 <span class="card-unit">%</span></div>
+        <div class="card-sub">
+          <span>알람</span>
+          <span class="card-trend down" aria-label="위험 알람 2건">🔴 2건</span>
+          <span class="badge critical" aria-label="위험">위험</span>
+        </div>
+        <div class="card-footer">
+          <div class="progress" style="margin-bottom:4px"><div class="progress-bar critical" data-value="78" style="width:0" role="progressbar" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100"></div></div>
+          가동 6대 / 전체 8대
+        </div>
+      </article>
+
+      <!-- 출하현황 -->
+      <article class="summary-card normal" tabindex="0" aria-label="출하현황, 정상, 24건, 지연 1건" onclick="MES.toast.show('출하현황 상세 화면으로 이동합니다.', 'info')">
+        <span class="card-arrow" aria-hidden="true">›</span>
+        <div class="card-header">
+          <span class="card-title">출하현황</span>
+          <span class="card-status-dot normal" title="정상" aria-label="상태: 정상"></span>
+        </div>
+        <div class="card-value">24 <span class="card-unit">건</span></div>
+        <div class="card-sub">
+          <span>납기 지연</span>
+          <span class="card-trend down" aria-label="지연 1건">⚠ 1건</span>
+          <span class="badge normal" aria-label="정상">정상</span>
+        </div>
+        <div class="card-footer">
+          <div class="progress" style="margin-bottom:4px"><div class="progress-bar normal" data-value="75" style="width:0" role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div></div>
+          납기 준수 75% · 이번달 기준
+        </div>
+      </article>
+    </div>
+
+    <!-- 차트 2×2 그리드 -->
+    <div class="chart-grid">
+
+      <!-- 공정별 생산량 -->
+      <div class="chart-container">
+        <div class="chart-header">
+          <span class="chart-title">공정별 생산량</span>
+          <button class="btn btn-sm btn-ghost">데이터 표</button>
+        </div>
+        <div id="chart-production" style="height:180px"></div>
+        <div class="chart-x-labels" id="chart-production-labels"></div>
+        <!-- 접근성: 대체 데이터 테이블 -->
+        <table id="chart-production-table" style="display:none" aria-label="공정별 생산량 데이터 테이블">
+          <thead><tr><th>공정</th><th>생산량</th><th>목표</th></tr></thead>
+          <tbody id="chart-production-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- 설비 가동 현황판 -->
+      <div class="chart-container">
+        <div class="chart-header">
+          <span class="chart-title">설비 가동 현황판</span>
+          <span class="text-xs text-muted">🟢 정상 &nbsp; 🟡 주의 &nbsp; 🔴 위험</span>
+        </div>
+        <div class="equipment-grid" id="equipment-grid" role="list" aria-label="설비 상태 목록"></div>
+      </div>
+
+      <!-- 불량 트렌드 -->
+      <div class="chart-container">
+        <div class="chart-header">
+          <span class="chart-title">불량률 트렌드</span>
+          <span class="badge critical" aria-label="임계치 초과">임계 초과</span>
+        </div>
+        <div class="trend-chart-wrap" id="trend-chart-wrap" role="img" aria-label="7일간 불량률 트렌드 차트">
+          <!-- threshold line은 JS로 위치 계산 -->
+        </div>
+        <div class="chart-x-labels" id="trend-labels"></div>
+      </div>
+
+      <!-- 출하 일정 -->
+      <div class="chart-container">
+        <div class="chart-header">
+          <span class="chart-title">출하 일정 현황</span>
+          <button class="btn btn-sm btn-ghost" onclick="window.location.href='shipment.html'">전체 보기</button>
+        </div>
+        <div id="shipment-schedule" role="list" aria-label="출하 일정 목록"></div>
+      </div>
+    </div>
+
+    <!-- 활성 알람 목록 -->
+    <div class="table-wrapper" role="region" aria-label="활성 이상 알람 목록">
+      <div class="table-header-row">
+        <span class="table-title">🔴 활성 이상 알람 <span id="alarm-count" style="font-size:var(--font-size-sm);color:var(--color-critical);font-weight:700"></span></span>
+        <div class="flex gap-2">
+          <button class="btn btn-sm btn-secondary" id="btn-ack-all">전체 확인</button>
+          <button class="btn btn-sm btn-secondary" onclick="window.location.href='process.html'">설비 관리</button>
+        </div>
+      </div>
+      <table aria-label="알람 목록">
+        <thead>
+          <tr>
+            <th>구분</th>
+            <th>설비</th>
+            <th>LOT</th>
+            <th>내용</th>
+            <th>발생시각</th>
+            <th>상태</th>
+            <th>조치</th>
+          </tr>
+        </thead>
+        <tbody id="alarm-tbody"></tbody>
+      </table>
+      <div class="pagination">
+        <span class="pagination-info" id="alarm-pagination-info"></span>
+        <div class="pagination-pages">
+          <button class="page-btn active">1</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script src="../scripts/app.js"></script>
+<script>
+/* ── 대시보드 페이지 초기화 ── */
+
+const statusIcon  = { normal: '🟢', warning: '🟡', critical: '🔴' };
+const statusLabel = { normal: '정상', warning: '주의', critical: '위험' };
+
+/* ── 알람 배너 확인 ── */
+document.getElementById('btn-ack-alarm').addEventListener('click', () => {
+  document.getElementById('alert-banner').style.display = 'none';
+  MES.toast.success('알람이 확인 처리되었습니다. (레이저커팅기2)');
+});
+
+/* ── 전체 확인 ── */
+document.getElementById('btn-ack-all').addEventListener('click', () => {
+  document.querySelectorAll('#alarm-tbody .btn-ack').forEach(btn => {
+    btn.textContent = '확인됨';
+    btn.disabled = true;
+    btn.classList.remove('btn-danger');
+    btn.classList.add('btn-secondary');
+  });
+  MES.toast.success('모든 알람이 확인 처리되었습니다.');
+});
+
+/* ── 자동갱신 토글 ── */
+let refreshOn = true;
+document.getElementById('btn-auto-refresh').addEventListener('click', function () {
+  refreshOn = !refreshOn;
+  this.classList.toggle('on', refreshOn);
+  this.setAttribute('aria-pressed', String(refreshOn));
+  document.getElementById('refresh-label').textContent = refreshOn ? '자동갱신 ON' : '자동갱신 OFF';
+  MES.toast.show(refreshOn ? '자동갱신이 활성화되었습니다.' : '자동갱신이 중지되었습니다.', refreshOn ? 'success' : 'info');
+});
+
+document.getElementById('btn-manual-refresh').addEventListener('click', () => {
+  MES.toast.show('데이터를 갱신하고 있습니다…', 'info', 1500);
+  setTimeout(() => {
+    document.querySelector('.auto-refresh-status').textContent =
+      new Date().toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit' }) + ' 기준';
+  }, 800);
+});
+
+/* ── 설비 현황판 렌더 ── */
+function renderEquipmentGrid(equipment) {
+  const grid = document.getElementById('equipment-grid');
+  if (!grid) return;
+  grid.innerHTML = equipment.map(eq => `
+    <div class="equip-cell ${eq.status}" role="listitem"
+         tabindex="0"
+         aria-label="${eq.name}, ${statusLabel[eq.status]}, 가동률 ${eq.uptime}%"
+         onclick="MES.toast.show('${eq.name} 설비 상세로 이동합니다.', '${eq.status === 'critical' ? 'error' : eq.status === 'warning' ? 'warning' : 'info'}')">
+      <span class="equip-icon" aria-hidden="true">${statusIcon[eq.status]}</span>
+      <span class="equip-name">${eq.name}</span>
+      <span class="equip-status-txt ${eq.status}">${statusLabel[eq.status]}</span>
+      <span style="font-size:10px;color:var(--color-text-muted)">${eq.uptime}%</span>
+    </div>
+  `).join('');
+}
+
+/* ── 불량 트렌드 차트 렌더 ── */
+function renderTrendChart(wrap, labelsEl, data, threshold) {
+  if (!wrap) return;
+  const max = Math.max(...data.map(d => d.value), threshold * 1.3);
+  const containerH = 130; // 실제 바 영역 높이(px)
+
+  // 임계선 위치
+  const thresholdPct = (1 - threshold / max) * 100;
+  wrap.innerHTML = `
+    <div class="trend-threshold-line" style="top:${thresholdPct}%" aria-hidden="true">
+      <span class="trend-label">기준 ${threshold}%</span>
+    </div>
+    <div class="trend-bars" style="height:${containerH}px">
+      ${data.map(d => {
+        const pct = (d.value / max) * 100;
+        const over = d.value > threshold;
+        return `
+          <div class="trend-col">
+            <div class="trend-bar-fill ${over ? 'over-threshold' : 'normal'}"
+                 style="height:${pct}%"
+                 title="${d.label}: ${d.value}%"
+                 aria-label="${d.label} 불량률 ${d.value}%${over ? ' (임계 초과)' : ''}">
+            </div>
+          </div>`;
+      }).join('')}
+    </div>
+  `;
+  if (labelsEl) {
+    labelsEl.innerHTML = data.map(d =>
+      `<span class="chart-x-label">${d.label}</span>`
+    ).join('');
+  }
+}
+
+/* ── 출하 일정 렌더 ── */
+function renderShipmentSchedule(container, schedules) {
+  if (!container) return;
+  container.innerHTML = schedules.map(s => `
+    <div class="shipment-item" role="listitem" tabindex="0"
+         aria-label="${s.order}, ${s.customer}, ${s.item}, 납기 ${s.dueDate}, ${statusLabel[s.status] || s.status}">
+      <span style="font-size:18px" aria-hidden="true">${statusIcon[s.status] || '⚪'}</span>
+      <div class="shipment-info">
+        <div class="shipment-order">${s.order} · ${s.customer}</div>
+        <div class="shipment-name">${s.item}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:var(--font-size-xs);color:var(--color-text-muted);margin-bottom:2px">납기 ${s.dueDate}</div>
+        <span class="badge ${s.status}">${statusLabel[s.status] || s.status}</span>
+      </div>
+      <div class="shipment-progress-wrap">
+        <div class="shipment-pct">${s.progress}%</div>
+        <div class="progress">
+          <div class="progress-bar ${s.status}" data-value="${s.progress}" style="width:0"
+               role="progressbar" aria-valuenow="${s.progress}" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  // 애니메이션
+  container.querySelectorAll('.progress-bar[data-value]').forEach(bar => {
+    MES.animateProgress(bar, parseInt(bar.dataset.value));
+  });
+}
+
+/* ── 알람 테이블 렌더 ── */
+function renderAlarmTable(tbody, alarms) {
+  if (!tbody) return;
+  tbody.innerHTML = alarms.map(a => `
+    <tr class="alarm-${a.type}" tabindex="0"
+        aria-label="${statusLabel[a.type]} 알람, ${a.equipment}, ${a.message}, ${a.time}">
+      <td><span class="badge ${a.type === 'critical' ? 'critical' : 'warning'}"
+               aria-label="${statusLabel[a.type]}">${statusIcon[a.type]} ${statusLabel[a.type]}</span></td>
+      <td><strong>${a.equipment}</strong></td>
+      <td><span style="font-family:var(--font-mono);font-size:var(--font-size-xs)">${a.lot}</span></td>
+      <td>${a.message}</td>
+      <td><span style="font-family:var(--font-mono)">${a.time}</span></td>
+      <td>${a.acked ? '<span class="badge pending">확인됨</span>' : '<span class="badge critical">미확인</span>'}</td>
+      <td>
+        <button class="btn btn-sm btn-danger btn-ack" ${a.acked ? 'disabled' : ''}
+                onclick="handleAck(${a.id}, this)" aria-label="${a.equipment} 알람 확인">
+          ${a.acked ? '확인됨' : '확인'}
+        </button>
+        <button class="btn btn-sm btn-secondary" style="margin-left:4px"
+                onclick="MES.toast.show('설비 상세로 이동합니다.', 'info')" aria-label="${a.equipment} 설비 이동">
+          이동
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function handleAck(id, btn) {
+  btn.textContent = '확인됨';
+  btn.disabled = true;
+  btn.classList.remove('btn-danger');
+  btn.classList.add('btn-secondary');
+  const row = btn.closest('tr');
+  const statusCell = row.querySelector('td:nth-child(6)');
+  if (statusCell) statusCell.innerHTML = '<span class="badge pending">확인됨</span>';
+  MES.toast.success(`알람 #${id}이 확인 처리되었습니다.`);
+}
+
+/* ── 공정별 생산량 차트 ── */
+function renderProductionChart(data) {
+  const container = document.getElementById('chart-production');
+  const labelsEl  = document.getElementById('chart-production-labels');
+  const tbody      = document.getElementById('chart-production-tbody');
+
+  MES.renderBarChart(container, data, {
+    height: 180,
+    colorFn: d => d.value >= d.target ? 'var(--color-normal)' : 'var(--color-primary-light)'
+  });
+  if (labelsEl) {
+    labelsEl.innerHTML = data.map(d =>
+      `<span class="chart-x-label">${d.label}</span>`
+    ).join('');
+  }
+  if (tbody) {
+    tbody.innerHTML = data.map(d =>
+      `<tr><td>${d.label}</td><td>${d.value}</td><td>${d.target}</td></tr>`
+    ).join('');
+  }
+}
+
+/* ── 차트 데이터 표 토글 ── */
+document.querySelectorAll('.chart-container .btn-ghost').forEach(btn => {
+  if (btn.textContent.includes('데이터 표')) {
+    btn.addEventListener('click', () => {
+      const tbl = document.getElementById('chart-production-table');
+      const chart = document.getElementById('chart-production');
+      if (!tbl) return;
+      const visible = tbl.style.display !== 'none';
+      tbl.style.display = visible ? 'none' : '';
+      chart.style.display = visible ? '' : 'none';
+      btn.textContent = visible ? '데이터 표' : '차트 보기';
+    });
+  }
+});
+
+/* ── 데이터 로드 & 렌더 ── */
+async function initDashboard() {
+  const data = await MES.loadData('dashboard.json');
+  if (!data) {
+    MES.toast.error('대시보드 데이터를 불러오지 못했습니다.');
+    return;
+  }
+
+  // 알람 카운트
+  const unacked = data.alarms.filter(a => !a.acked).length;
+  const alarmCountEl = document.getElementById('alarm-count');
+  if (alarmCountEl) alarmCountEl.textContent = `(${unacked}건 미확인)`;
+  const paginationInfo = document.getElementById('alarm-pagination-info');
+  if (paginationInfo) paginationInfo.textContent = `총 ${data.alarms.length}건`;
+
+  // 렌더
+  renderProductionChart(data.productionChart);
+  renderEquipmentGrid(data.equipment);
+  renderTrendChart(
+    document.getElementById('trend-chart-wrap'),
+    document.getElementById('trend-labels'),
+    data.qualityTrend,
+    data.qualityThreshold
+  );
+  renderShipmentSchedule(document.getElementById('shipment-schedule'), data.shipmentSchedule);
+  renderAlarmTable(document.getElementById('alarm-tbody'), data.alarms);
+
+  // progress bar 애니메이션
+  document.querySelectorAll('#summary-cards .progress-bar[data-value]').forEach(bar => {
+    MES.animateProgress(bar, parseInt(bar.dataset.value));
+  });
+
+  // 자동갱신 시작
+  MES.startAutoRefresh(30000, () => {
+    const status = document.querySelector('.auto-refresh-status');
+    if (status) {
+      status.textContent = new Date().toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit' }) + ' 기준';
+    }
+  });
+}
+
+initDashboard();
+</script>
+</body>
+</html>
